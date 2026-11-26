@@ -1,0 +1,136 @@
+import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import Home from "./pages/Home";
+import Shop from "./pages/Shop";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import Terms from "./pages/Terms";
+import Faq from "./pages/Faq";
+import About from "./pages/About";
+import HowItWorks from "./pages/HowItWorks";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+
+
+export default function App() {
+  // Cart state synced with localStorage
+  const [cart, setCart] = useState(() => {
+    const savedCart = localStorage.getItem("gazran_cart");
+    return savedCart ? JSON.parse(savedCart) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem("gazran_cart", JSON.stringify(cart));
+  }, [cart]);
+
+  // Add item to cart (checks id + selectedSize)
+  const addToCart = (product, selectedSize = "100ml", quantity = 1) => {
+    const price = product.prices[selectedSize];
+    setCart((prev) => {
+      const existingIndex = prev.findIndex(
+        (item) => item.id === product.id && item.selectedSize === selectedSize
+      );
+      if (existingIndex > -1) {
+        return prev.map((item, index) =>
+          index === existingIndex
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: product.id,
+          name: product.name,
+          image: product.image,
+          selectedSize,
+          price,
+          quantity,
+        },
+      ];
+    });
+  };
+
+  // Update quantity (+1 / -1)
+  const updateQuantity = (id, selectedSize, delta) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.id === id && item.selectedSize === selectedSize
+            ? { ...item, quantity: item.quantity + delta }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  // Remove item
+  const removeFromCart = (id, selectedSize) => {
+    setCart((prev) =>
+      prev.filter(
+        (item) => !(item.id === id && item.selectedSize === selectedSize)
+      )
+    );
+  };
+
+  // Clear cart after checkout
+  const clearCart = () => setCart([]);
+
+  // Total items count for Header badge
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  // Total price
+  const cartTotal = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+
+  return (
+    <BrowserRouter>
+      <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+        {/* Common Header */}
+        <Header cartCount={cartCount} />
+
+        {/* Page Routes */}
+        <main style={{ flex: 1 }}>
+          <Routes>
+            <Route path="/" element={<Home addToCart={addToCart} />} />
+            <Route path="/shop" element={<Shop addToCart={addToCart} />} />
+            <Route
+              path="/cart"
+              element={
+                <Cart
+                  cart={cart}
+                  cartTotal={cartTotal}
+                  updateQuantity={updateQuantity}
+                  removeFromCart={removeFromCart}
+                />
+              }
+            />
+            <Route
+              path="/checkout"
+              element={
+                <Checkout
+                  cart={cart}
+                  cartTotal={cartTotal}
+                  clearCart={clearCart}
+                />
+              }
+            />
+
+            {/* Footer Help Pages */}
+            <Route path="/terms-and-conditions" element={<Terms />} />
+            <Route path="/faq" element={<Faq />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/how-it-works" element={<HowItWorks />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          </Routes>
+        </main>
+
+        {/* Common Footer */}
+        <Footer />
+      </div>
+    </BrowserRouter>
+  );
+}

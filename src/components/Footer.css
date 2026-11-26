@@ -1,0 +1,202 @@
+/* Dark Charcoal Luxury Footer */
+.gz-footer {
+  background-color: #181b1e;
+  color: #e2e2e2;
+  padding: 56px 24px 28px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  position: relative;
+}
+
+.gz-footer-container {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* Top Centered GAZRAN Logo */
+.gz-footer-top {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 36px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.gz-footer-logo-box {
+  background-color: #cfc3af;
+  color: #141414;
+  padding: 8px 18px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* 3-Column Middle Grid */
+.gz-footer-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.2fr;
+  gap: 48px;
+  padding: 46px 20px 52px;
+}
+
+.gz-footer-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 16px;
+  letter-spacing: 0.03em;
+}
+
+.gz-footer-tagline {
+  font-size: 13px;
+  color: #d4d4d4;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+/* Social Icons Row */
+.gz-footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.gz-footer-socials a {
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.gz-footer-socials a:hover {
+  color: #c5a059;
+  transform: translateY(-2px);
+}
+
+/* Help Links List */
+.gz-footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.gz-footer-links a {
+  color: #d8d8d8;
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.25s ease;
+}
+
+.gz-footer-links a:hover {
+  color: #c5a059;
+}
+
+/* Get in Touch List */
+.gz-footer-contact {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gz-footer-contact li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #d8d8d8;
+  line-height: 1.5;
+}
+
+.gz-footer-contact a {
+  color: #d8d8d8;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.gz-footer-contact a:hover {
+  color: #c5a059;
+}
+
+.gz-contact-icon {
+  color: #a89f91;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Bottom Copyright Bar */
+.gz-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 24px;
+  text-align: center;
+  font-size: 12px;
+  color: #9e9e9e;
+  letter-spacing: 0.02em;
+}
+
+/* Bottom-Right Orange Scroll-to-Top Button */
+.gz-scroll-top-btn {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 50;
+  width: 38px;
+  height: 38px;
+  border-radius: 4px;
+  background-color: #f38b1c;
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.gz-scroll-top-btn:hover {
+  background-color: #d9770e;
+  transform: translateY(-2px);
+}
+
+/* Mobile & Tablet Responsive */
+@media (max-width: 860px) {
+  .gz-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 36px 8px;
+  }
+}
+/* Floating WhatsApp Button Right Above Scroll-to-Top */
+.gz-whatsapp-float-btn {
+  position: fixed;
+  bottom: 70px;
+  right: 22px;
+  z-index: 50;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #25d366;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gz-whatsapp-float-btn:hover {
+  background-color: #1ebe5d;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.45);
+}

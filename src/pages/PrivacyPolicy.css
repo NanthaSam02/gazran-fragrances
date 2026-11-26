@@ -1,0 +1,108 @@
+.gz-policy-page {
+  background-color: #141414;
+  color: #f5f1e8;
+  min-height: 100vh;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.gz-policy-hero {
+  position: relative;
+  text-align: center;
+  padding: 68px 20px 44px;
+  background: radial-gradient(circle at 50% 0%, #1d3027 0%, #16231d 55%, #141414 100%);
+  border-bottom: 1px solid rgba(212, 175, 106, 0.16);
+  overflow: hidden;
+}
+
+.gz-policy-hero-glow {
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 460px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(212, 175, 106, 0.18), transparent 70%);
+  pointer-events: none;
+}
+
+.gz-policy-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #d4af6a;
+  margin-bottom: 12px;
+}
+
+.gz-policy-title {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(32px, 5vw, 50px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #f8f4eb;
+  margin: 0 0 12px;
+}
+
+.gz-policy-subtitle {
+  max-width: 580px;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(245, 241, 232, 0.72);
+}
+
+.gz-policy-container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 44px 24px 84px;
+}
+
+.gz-policy-card {
+  padding: 34px 30px;
+  background: linear-gradient(160deg, rgba(22, 35, 29, 0.68), rgba(20, 20, 20, 0.96));
+  border: 1px solid rgba(212, 175, 106, 0.22);
+  border-radius: 16px;
+}
+
+.gz-policy-block {
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.14);
+}
+
+.gz-policy-block:last-of-type {
+  border-bottom: none;
+  margin-bottom: 28px;
+  padding-bottom: 0;
+}
+
+.gz-policy-block h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: #f3d58d;
+  margin: 0 0 8px;
+}
+
+.gz-policy-block p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(245, 241, 232, 0.82);
+}
+
+.gz-policy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 580px) {
+  .gz-policy-container {
+    padding: 28px 14px 64px;
+  }
+
+  .gz-policy-card {
+    padding: 24px 18px;
+  }
+}

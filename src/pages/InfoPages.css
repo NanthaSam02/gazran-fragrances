@@ -1,0 +1,64 @@
+    .gz-info-page {
+  background-color: #f5efe6;
+  color: #1a1a1a;
+  min-height: 75vh;
+  padding: 72px 24px 96px;
+}
+
+.gz-info-container {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.gz-info-kicker {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #8c6222;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.gz-info-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(32px, 4.5vw, 48px);
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 42px;
+}
+
+.gz-info-card {
+  background: #ffffff;
+  padding: 40px 44px;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.gz-info-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #21332a;
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.gz-info-card h3:first-child {
+  margin-top: 0;
+}
+
+.gz-info-card p {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #4a4a4a;
+}
+
+@media (max-width: 600px) {
+  .gz-info-card {
+    padding: 26px 22px;
+  }
+}

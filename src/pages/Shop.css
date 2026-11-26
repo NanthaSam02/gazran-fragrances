@@ -1,0 +1,276 @@
+.gz-shop-page {
+  background-color: #141414;
+  color: #f4ece1;
+  min-height: 100vh;
+}
+
+/* Hero Banner */
+.gz-shop-hero {
+    padding-top: 64px;
+  padding-bottom: 48px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 72px 24px 64px;
+  background: radial-gradient(circle at 50% 20%, #263b31 0%, #16231d 55%, #111412 100%);
+  border-bottom: 1px solid rgba(212, 175, 106, 0.22);
+}
+
+.gz-shop-hero-glow {
+  position: absolute;
+  width: 520px;
+  height: 260px;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(212, 175, 106, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.gz-shop-kicker {
+    margin-top: 12px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 2;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #d4af6a;
+  margin-bottom: 12px;
+}
+
+.gz-shop-title {
+  position: relative;
+  z-index: 2;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #f8f2e8;
+  margin: 0 auto 14px;
+}
+
+.gz-shop-subtitle {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  margin: 0 auto;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.75;
+  color: rgba(244, 236, 225, 0.78);
+}
+
+/* Catalog Container */
+.gz-shop-catalog {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 52px 32px 92px;
+}
+
+/* Toolbar: Category Pills + Search + Sort */
+.gz-shop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.18);
+}
+
+.gz-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gz-filter-pill {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 106, 0.35);
+  background: rgba(22, 35, 29, 0.55);
+  color: #e8dfd5;
+  cursor: pointer;
+  transition: all 0.28s ease;
+}
+
+.gz-filter-pill:hover {
+  border-color: #d4af6a;
+  color: #f3d58d;
+  transform: translateY(-1px);
+}
+
+.gz-filter-pill.active {
+  background: linear-gradient(135deg, #d4af6a 0%, #b88a44 100%);
+  color: #141414;
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(212, 175, 106, 0.25);
+}
+
+.gz-shop-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gz-shop-search,
+.gz-shop-select {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  color: #f4ece1;
+  background: #1b241f;
+  border: 1px solid rgba(212, 175, 106, 0.3);
+  border-radius: 10px;
+  padding: 10px 16px;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gz-shop-search {
+  min-width: 220px;
+}
+
+.gz-shop-search::placeholder {
+  color: rgba(244, 236, 225, 0.45);
+}
+
+.gz-shop-search:focus,
+.gz-shop-select:focus {
+  border-color: #d4af6a;
+  box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.14);
+}
+
+/* Meta Bar */
+.gz-shop-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 0 30px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  color: rgba(244, 236, 225, 0.72);
+}
+
+.gz-shop-meta strong {
+  color: #e3c178;
+}
+
+.gz-reset-btn {
+  background: transparent;
+  border: none;
+  color: #d4af6a;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Product Grid */
+.gz-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+/* Empty State */
+.gz-shop-empty {
+  text-align: center;
+  padding: 72px 24px;
+  border: 1px dashed rgba(212, 175, 106, 0.3);
+  border-radius: 16px;
+  background: rgba(22, 35, 29, 0.35);
+}
+
+.gz-shop-empty h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  color: #f4ece1;
+  margin-bottom: 10px;
+}
+
+.gz-shop-empty p {
+  color: rgba(244, 236, 225, 0.7);
+  margin-bottom: 24px;
+}
+
+/* Bottom CTA Strip */
+.gz-shop-bottom-cta {
+  margin-top: 72px;
+  padding: 32px 36px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #1b2b24 0%, #141916 100%);
+  border: 1px solid rgba(212, 175, 106, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.gz-shop-bottom-cta h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  color: #f8f2e8;
+  margin: 4px 0 0;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .gz-shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .gz-shop-catalog {
+    padding: 28px 14px 64px;
+  }
+
+  .gz-shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .gz-shop-search {
+    width: 100%;
+    min-width: 0;
+  }
+}
+.gz-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 48px;
+}
+
+.gz-load-more-btn {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 14px 32px;
+  border-radius: 999px;
+  border: 1px solid #d4af6a;
+  background: rgba(22, 35, 29, 0.8);
+  color: #f3d58d;
+  cursor: pointer;
+  transition: all 0.28s ease;
+}
+
+.gz-load-more-btn:hover {
+  background: linear-gradient(135deg, #d4af6a 0%, #b88a44 100%);
+  color: #141414;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(212, 175, 106, 0.25);
+}

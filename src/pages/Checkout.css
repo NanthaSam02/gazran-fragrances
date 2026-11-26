@@ -1,0 +1,444 @@
+.gz-checkout-page {
+  background-color: #141414;
+  color: #f5f1e8;
+  min-height: 100vh;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+/* Hero */
+.gz-checkout-hero {
+  padding-top: 72px;
+  padding-bottom: 44px;
+  position: relative;
+  text-align: center;
+  padding: 68px 20px 44px;
+  background: radial-gradient(circle at 50% 0%, #1d3027 0%, #16231d 55%, #141414 100%);
+  border-bottom: 1px solid rgba(212, 175, 106, 0.16);
+  overflow: hidden;
+}
+
+.gz-checkout-hero-glow {
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 460px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(212, 175, 106, 0.18), transparent 70%);
+  pointer-events: none;
+}
+
+.gz-checkout-kicker {
+  margin-top: 14px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #d4af6a;
+  margin-bottom: 12px;
+}
+
+.gz-checkout-title {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(32px, 5vw, 50px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #f8f4eb;
+  margin: 0 0 12px;
+}
+
+.gz-checkout-subtitle {
+  max-width: 560px;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(245, 241, 232, 0.72);
+}
+
+/* Container */
+.gz-checkout-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 84px;
+}
+
+/* 2-Column Layout */
+.gz-checkout-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.gz-billing-card,
+.gz-order-card,
+.gz-payment-card {
+  padding: 28px 24px;
+  background: linear-gradient(160deg, rgba(22, 35, 29, 0.65), rgba(20, 20, 20, 0.96));
+  border: 1px solid rgba(212, 175, 106, 0.22);
+  border-radius: 16px;
+}
+
+.gz-order-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  position: sticky;
+  top: 96px;
+}
+
+.gz-section-heading {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 28px;
+  font-weight: 500;
+  color: #f8f4eb;
+  margin: 0 0 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.18);
+}
+
+/* Form Fields */
+.gz-form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.gz-field {
+  margin-bottom: 16px;
+}
+
+.gz-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(245, 241, 232, 0.85);
+  margin-bottom: 7px;
+}
+
+.gz-req {
+  color: #d4af6a;
+}
+
+.gz-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 106, 0.26);
+  background: rgba(14, 18, 16, 0.9);
+  color: #f8f4eb;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gz-input:focus {
+  border-color: #d4af6a;
+  box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.14);
+}
+
+.gz-textarea {
+  resize: vertical;
+}
+
+/* Your Order Summary */
+.gz-order-table-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d4af6a;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.16);
+}
+
+.gz-order-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.16);
+}
+
+.gz-order-item-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 13px;
+  color: rgba(245, 241, 232, 0.86);
+}
+
+.gz-order-item-price {
+  font-weight: 600;
+  color: #f8f4eb;
+  flex-shrink: 0;
+}
+
+.gz-order-meta-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 14px;
+  color: rgba(245, 241, 232, 0.8);
+  border-bottom: 1px solid rgba(212, 175, 106, 0.14);
+}
+
+.gz-order-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 16px;
+}
+
+.gz-order-total-row span {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(245, 241, 232, 0.8);
+}
+
+.gz-order-total-row strong {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 30px;
+  color: #f3d58d;
+}
+
+/* Pickup In Our Shop & Pay Card */
+.gz-payment-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gz-radio-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #d4af6a;
+  background: radial-gradient(circle, #d4af6a 45%, transparent 50%);
+  flex-shrink: 0;
+}
+
+.gz-payment-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f8f4eb;
+}
+
+.gz-pickup-address-box {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(14, 18, 16, 0.88);
+  border-left: 3px solid #d4af6a;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(245, 241, 232, 0.84);
+  margin-bottom: 16px;
+}
+
+.gz-pickup-address-box p {
+  margin: 0;
+}
+
+.gz-privacy-copy {
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(245, 241, 232, 0.65);
+  margin: 0 0 20px;
+}
+
+.gz-privacy-copy a {
+  color: #d4af6a;
+}
+
+.gz-place-order-btn {
+  width: 100%;
+  padding: 15px 24px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d4af6a 0%, #b88a44 100%);
+  color: #141414;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gz-place-order-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(212, 175, 106, 0.32);
+}
+
+/* Order Receipt & Empty State */
+.gz-checkout-empty,
+.gz-order-receipt {
+  max-width: 580px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 48px 28px;
+  background: linear-gradient(160deg, rgba(22, 35, 29, 0.78), rgba(20, 20, 20, 0.96));
+  border: 1px solid rgba(212, 175, 106, 0.28);
+  border-radius: 18px;
+}
+
+.gz-receipt-badge {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d4af6a, #b88a44);
+  color: #141414;
+  font-size: 24px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.gz-order-receipt h2,
+.gz-checkout-empty h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 32px;
+  margin: 0 0 8px;
+  color: #f8f4eb;
+}
+
+.gz-receipt-lead {
+  font-size: 14px;
+  color: rgba(245, 241, 232, 0.75);
+  margin: 0 0 22px;
+}
+
+.gz-receipt-pickup-box {
+  text-align: left;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(14, 18, 16, 0.85);
+  border: 1px solid rgba(212, 175, 106, 0.25);
+  margin-bottom: 22px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.gz-pickup-label {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d4af6a;
+  margin-bottom: 6px;
+}
+
+.gz-receipt-items {
+  text-align: left;
+  border-top: 1px solid rgba(212, 175, 106, 0.2);
+  padding-top: 14px;
+  margin-bottom: 26px;
+}
+
+.gz-receipt-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 0;
+  color: rgba(245, 241, 232, 0.82);
+}
+
+.gz-receipt-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(212, 175, 106, 0.2);
+}
+
+.gz-receipt-total strong {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 26px;
+  color: #f3d58d;
+}
+
+.gz-receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.gz-btn-gold {
+  display: inline-block;
+  padding: 13px 26px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d4af6a 0%, #b88a44 100%);
+  color: #141414;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gz-btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(212, 175, 106, 0.28);
+}
+
+.gz-btn-outline {
+  display: inline-block;
+  padding: 13px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  color: #f3d58d;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.gz-btn-outline:hover {
+  border-color: #d4af6a;
+  background: rgba(212, 175, 106, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .gz-checkout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gz-order-col {
+    position: static;
+  }
+}
+
+@media (max-width: 580px) {
+  .gz-checkout-container {
+    padding: 24px 14px 64px;
+  }
+
+  .gz-form-row-2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .gz-billing-card,
+  .gz-order-card,
+  .gz-payment-card {
+    padding: 20px 16px;
+  }
+}
