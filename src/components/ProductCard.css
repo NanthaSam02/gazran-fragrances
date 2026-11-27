@@ -4,141 +4,38 @@
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.gz-card:hover {
-  transform: translateY(-5px);
-}
-
-/* Image Box */
-.gz-card-img-box {
-  position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  background-color: #ffffff;
-  border-radius: 4px;
-  overflow: hidden;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-  cursor: pointer;
-}
-
-/* Front & Hover Swap Images */
-.gz-card-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.gz-card-img.front {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.gz-card-img.hover {
-  opacity: 0;
-  transform: scale(1.06);
-}
-
-.gz-card-img-box:hover .gz-card-img.front {
-  opacity: 0;
-  transform: scale(1.04);
-}
-
-.gz-card-img-box:hover .gz-card-img.hover {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Product Info (Left Aligned) */
-.gz-card-info {
-  padding-top: 14px;
-  width: 100%;
-}
-
-.gz-card-kicker {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 10px;
-  color: #8a8279;
-  margin-bottom: 4px;
-}
-
-.gz-card-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #1a1a1a;
-  margin-bottom: 6px;
-}
-
-.gz-card-price {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  color: #6b635b;
-  margin-bottom: 10px;
-}
-
-.gz-card-add-link {
-  background: none;
+  background: transparent;
   border: none;
-  padding: 0;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  color: #1a1a1a;
-  cursor: pointer;
-  border-bottom: 1px solid transparent;
-  transition: all 0.25s ease;
-}
-
-.gz-card-add-link:hover {
-  color: #8c6222;
-  border-bottom-color: #8c6222;
-}
-.gz-card-stars {
-  font-size: 13px;
-  letter-spacing: 2px;
-  color: #b8b0a6;
-  margin-bottom: 4px;
-}
-/* Product Card Container */
-.gz-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .gz-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
 }
 
 /* Image Box */
 .gz-card-img-box {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  background-color: #16221c;
+  aspect-ratio: 1 / 1;
+  background-color: var(--gz-ivory, #F6F1E8);
+  border: 1px solid rgba(180, 147, 91, 0.35);
   border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 8px 22px rgba(51, 37, 31, 0.08);
   cursor: pointer;
 }
 
-/* Front & Hover Swap Images */
+/* Front, Hover & Notes Layers */
 .gz-card-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+  display: block;
   transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -162,30 +59,113 @@
   transform: scale(1);
 }
 
-/* Bottom-Right Rotating '+' Cart Button (Placed right over corner watermark) */
+.gz-card-img.notes {
+  opacity: 0;
+  transform: scale(1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gz-card.show-notes .gz-card-img.notes {
+  opacity: 1;
+}
+
+.gz-card-img-box.can-preview {
+  cursor: zoom-in;
+}
+
+/* Center Preview Button (Shown when Notes view is active) */
+.gz-notes-preview-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  background: var(--gz-espresso, #33251F);
+  color: var(--gz-ivory, #F6F1E8);
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(51, 37, 31, 0.26);
+  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.gz-notes-preview-btn:hover {
+  background: var(--gz-espresso-hover, #4A372C);
+  border-color: var(--gz-antique-gold, #B4935B);
+  color: var(--gz-ivory, #F6F1E8);
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.gz-preview-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Notes Toggle Button */
+.gz-notes-toggle {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 5px 11px;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  background-color: var(--gz-ivory, #F6F1E8);
+  color: var(--gz-espresso, #33251F);
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.gz-notes-toggle:hover {
+  background-color: var(--gz-cave-beige, #D8C7AE);
+  border-color: var(--gz-antique-gold, #B4935B);
+  color: var(--gz-espresso, #33251F);
+}
+
+.gz-notes-toggle.is-active {
+  background-color: var(--gz-deep-olive, #49523A);
+  border-color: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
+}
+
+/* Bottom-Right Rotating '+' Cart Button */
 .gz-corner-plus {
   position: absolute;
   bottom: 10px;
   right: 10px;
   z-index: 4;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(20, 28, 24, 0.88);
-  backdrop-filter: blur(6px);
-  border: 1.5px solid #d4af6a;
-  color: #f4ece1;
+  background: var(--gz-espresso, #33251F);
+  border: 1.5px solid var(--gz-antique-gold, #B4935B);
+  color: var(--gz-ivory, #F6F1E8);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 18px rgba(51, 37, 31, 0.25);
   transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
 }
 
 .gz-plus-icon {
   display: inline-block;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 400;
   line-height: 1;
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -193,11 +173,11 @@
 
 /* Hover Rotate Animation */
 .gz-corner-plus:hover {
-  background: #c5a059;
-  border-color: #f3d79b;
-  color: #141414;
+  background: var(--gz-espresso-hover, #4A372C);
+  border-color: var(--gz-antique-gold, #B4935B);
+  color: var(--gz-ivory, #F6F1E8);
   transform: scale(1.1);
-  box-shadow: 0 0 18px rgba(197, 160, 89, 0.65);
+  box-shadow: 0 0 16px rgba(180, 147, 91, 0.45);
 }
 
 .gz-corner-plus:hover .gz-plus-icon {
@@ -206,61 +186,67 @@
 
 /* Added to Cart State */
 .gz-corner-plus.is-added {
-  background: #2e7d53;
-  border-color: #8ee4b4;
-  color: #ffffff;
+  background: var(--gz-deep-olive, #49523A);
+  border-color: var(--gz-antique-gold, #B4935B);
+  color: var(--gz-ivory, #F6F1E8);
   transform: scale(1.08);
 }
 
 .gz-corner-plus.is-added .gz-plus-icon {
   transform: rotate(360deg);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
-/* Product Info (Light Text for Deep Green Section) */
+/* Product Info (Espresso Contrast on Warm Neutral Surfaces) */
 .gz-card-info {
-  padding-top: 14px;
+  padding-top: 10px;
   width: 100%;
 }
 
 .gz-card-kicker {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
   font-size: 10px;
-  color: rgba(244, 236, 225, 0.65);
-  margin-bottom: 4px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(51, 37, 31, 0.72);
+  margin: 0 0 3px;
 }
 
 .gz-card-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #f4ece1;
-  margin-bottom: 5px;
+  color: var(--gz-espresso, #33251F);
+  margin: 0 0 4px;
+  line-height: 1.3;
 }
 
 .gz-card-stars {
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 2px;
-  color: #d4af6a;
-  margin-bottom: 5px;
+  color: var(--gz-antique-gold, #B4935B);
+  margin: 0 0 4px;
+  line-height: 1;
 }
 
 .gz-card-price {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
   font-size: 13px;
   font-weight: 600;
-  color: #e3c178;
+  color: var(--gz-espresso, #33251F);
+  margin: 0;
 }
+
 @media (max-width: 640px) {
   .gz-card-info {
-    padding: 12px 10px 14px;
+    padding: 8px 2px 4px;
   }
 
   .gz-card-title {
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.35;
   }
 
@@ -269,12 +255,180 @@
   }
 
   .gz-card-price {
-    font-size: 14px;
+    font-size: 13px;
+  }
+
+  .gz-notes-preview-btn {
+    padding: 5px 11px;
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  .gz-notes-toggle {
+    bottom: 8px;
+    left: 8px;
+    padding: 4px 8px;
+    font-size: 10px;
   }
 
   .gz-corner-plus {
-    width: 32px;
-    height: 32px;
-    font-size: 18px;
+    bottom: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .gz-plus-icon {
+    font-size: 16px;
+  }
+}
+
+/* Full-Size Notes Lightbox Modal */
+.gz-notes-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(51, 37, 31, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: gzModalFadeIn 0.22s ease-out;
+}
+
+@keyframes gzModalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.gz-notes-modal {
+  width: 100%;
+  max-width: min(88vw, 720px);
+  max-height: 90vh;
+  background: var(--gz-ivory, #F6F1E8);
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 28px 70px rgba(51, 37, 31, 0.35);
+}
+
+.gz-notes-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  background: var(--gz-cave-beige, #D8C7AE);
+  border-bottom: 1px solid rgba(180, 147, 91, 0.45);
+}
+
+.gz-notes-modal-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gz-notes-modal-kicker {
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gz-deep-olive, #49523A);
+}
+
+.gz-notes-modal-title {
+  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gz-espresso, #33251F);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gz-notes-modal-close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  background: var(--gz-espresso, #33251F);
+  color: var(--gz-ivory, #F6F1E8);
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.gz-notes-modal-close:hover {
+  background: var(--gz-espresso-hover, #4A372C);
+  border-color: var(--gz-antique-gold, #B4935B);
+  color: var(--gz-ivory, #F6F1E8);
+}
+
+.gz-notes-modal-body {
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 12px;
+}
+
+.gz-notes-modal-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(90vh - 96px);
+  object-fit: contain;
+  touch-action: pinch-zoom;
+}
+
+@media (max-width: 640px) {
+  .gz-notes-modal-backdrop {
+    padding: 12px;
+  }
+
+  .gz-notes-modal {
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 10px;
+  }
+
+  .gz-notes-modal-header {
+    padding: 12px 14px;
+  }
+
+  .gz-notes-modal-title {
+    font-size: 13px;
+  }
+
+  .gz-notes-modal-close {
+    width: 38px;
+    height: 38px;
+  }
+
+  .gz-notes-modal-body {
+    padding: 8px;
+  }
+
+  .gz-notes-modal-img {
+    max-height: calc(88dvh - 84px);
   }
 }

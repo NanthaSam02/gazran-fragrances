@@ -1,8 +1,8 @@
-    .gz-info-page {
-  background-color: #f5efe6;
-  color: #1a1a1a;
+.gz-info-page {
+  background-color: var(--gz-ivory, #F6F1E8);
+  color: var(--gz-espresso, #33251F);
   min-height: 75vh;
-  padding: 72px 24px 96px;
+  padding: 96px 24px 96px;
 }
 
 .gz-info-container {
@@ -11,37 +11,40 @@
 }
 
 .gz-info-kicker {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.35em;
   text-transform: uppercase;
-  color: #8c6222;
+  color: var(--gz-deep-olive, #49523A);
   text-align: center;
   margin-bottom: 10px;
 }
 
 .gz-info-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(32px, 4.5vw, 48px);
   font-weight: 600;
   text-align: center;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--gz-espresso, #33251F);
   margin-bottom: 42px;
 }
 
 .gz-info-card {
-  background: #ffffff;
+  background: var(--gz-cave-beige, #D8C7AE);
   padding: 40px 44px;
   border-radius: 6px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--gz-sandstone, #B6A389);
+  box-shadow: 0 10px 30px rgba(51, 37, 31, 0.06);
 }
 
 .gz-info-card h3 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 22px;
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: 24px;
   font-weight: 700;
-  color: #21332a;
+  color: var(--gz-espresso, #33251F);
   margin-top: 24px;
   margin-bottom: 8px;
 }
@@ -51,10 +54,10 @@
 }
 
 .gz-info-card p {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 16px;
   line-height: 1.75;
-  color: #4a4a4a;
+  color: var(--gz-espresso, #33251F);
 }
 
 @media (max-width: 600px) {

@@ -1,0 +1,13 @@
+/* GAZRAN 1998 — Brand Colour & Typography Tokens */
+:root {
+  --gz-ivory: #F6F1E8;
+  --gz-cave-beige: #D8C7AE;
+  --gz-sandstone: #B6A389;
+  --gz-espresso: #33251F;
+  --gz-espresso-hover: #4A372C;
+  --gz-antique-gold: #B4935B;
+  --gz-deep-olive: #49523A;
+
+  --gz-font-heading: "Cormorant Garamond", Georgia, serif;
+  --gz-font-body: "Plus Jakarta Sans", sans-serif;
+}

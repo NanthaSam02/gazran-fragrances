@@ -123,14 +123,14 @@ export default function Footer() {
                   admin@gazranfragrances.com
                 </a>
               </li>
-              <li>
-                <span className="gz-contact-icon">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
-                  </svg>
-                </span>
-                <span>1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628</span>
-              </li>
+             <a
+  href="https://www.google.com/maps/place/GAZRAN+FRAGRANCES/@1.3063023,103.8589018,17z/data=!3m1!4b1!4m6!3m5!1s0x31da19b016e6b157:0x8d1d6c79a919f1ac!8m2!3d1.3063023!4d103.8589018!16s%2Fg%2F11n52n5__d?hl=en-SG&entry=ttu"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="gz-footer-location-link"
+>
+  1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628Your Shop Address Here
+</a>
             </ul>
           </div>
         </div>

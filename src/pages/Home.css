@@ -39,11 +39,10 @@
   inset: 0;
   background: radial-gradient(
       circle at center,
-      rgba(15, 15, 15, 0.25) 0%,
-      rgba(10, 10, 10, 0.78) 100%
+      rgba(51, 37, 31, 0.32) 0%,
+      rgba(34, 24, 19, 0.82) 100%
     ),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.75));
-  z-index: 1;
+    linear-gradient(to bottom, rgba(51, 37, 31, 0.42), rgba(34, 24, 19, 0.78));
 }
 
 /* Floating Gold Mist Particles Effect */
@@ -51,7 +50,7 @@
   position: absolute;
   width: 480px;
   height: 480px;
-  background: radial-gradient(circle, rgba(197, 160, 89, 0.18), transparent 70%);
+  background: radial-gradient(circle, rgba(180, 147, 91, 0.22), transparent 70%);
   border-radius: 50%;
   filter: blur(40px);
   z-index: 1;
@@ -122,11 +121,11 @@
 
 /* Subtitle */
 .gz-hero-subtitle {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(14px, 1.4vw, 17px);
-  font-weight: 300;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(16px, 1.5vw, 18px);
+  font-weight: 400;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(246, 241, 232, 0.9);
   max-width: 600px;
   margin: 0 auto 38px;
   opacity: 0;
@@ -146,39 +145,45 @@
 
 .gz-btn-gold {
   padding: 15px 38px;
-  background: linear-gradient(135deg, #c5a059 0%, #9e7730 100%);
-  color: #ffffff;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--gz-espresso, #33251F);
+  color: var(--gz-ivory, #F6F1E8);
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.25em;
   text-transform: uppercase;
   text-decoration: none;
-  border: 1px solid #c5a059;
+  border: 1px solid var(--gz-antique-gold, #B4935B);
   transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .gz-btn-gold:hover {
-  background: #ffffff;
-  color: #1a1a1a;
-  border-color: #ffffff;
+  background: var(--gz-espresso-hover, #4A372C);
+  color: var(--gz-ivory, #F6F1E8);
+  border-color: var(--gz-antique-gold, #B4935B);
   transform: translateY(-3px);
-  box-shadow: 0 14px 30px rgba(197, 160, 89, 0.35);
+  box-shadow: 0 14px 30px rgba(51, 37, 31, 0.28);
 }
 
 .gz-btn-outline {
   padding: 15px 34px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(246, 241, 232, 0.08);
   backdrop-filter: blur(8px);
-  color: #ffffff;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--gz-ivory, #F6F1E8);
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.25em;
   text-transform: uppercase;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(246, 241, 232, 0.65);
   transition: all 0.4s ease;
+}
+
+.gz-btn-outline:hover {
+  background: var(--gz-deep-olive, #49523A);
+  border-color: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
 }
 
 /* Mute / Unmute Button (Bottom Right) */
@@ -187,13 +192,13 @@
   bottom: 28px;
   right: 32px;
   z-index: 3;
-  background: rgba(20, 20, 20, 0.55);
+  background: rgba(51, 37, 31, 0.72);
   backdrop-filter: blur(10px);
-  color: #e8dfd5;
-  border: 1px solid rgba(197, 160, 89, 0.45);
+  color: var(--gz-ivory, #F6F1E8);
+  border: 1px solid rgba(180, 147, 91, 0.55);
   padding: 10px 18px;
   border-radius: 999px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -202,8 +207,8 @@
 }
 
 .gz-sound-btn:hover {
-  background: #c5a059;
-  color: #141414;
+  background: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
 }
 
 /* Bottom Scroll Indicator */
@@ -249,33 +254,33 @@
 
 /* Brand Philosophy Strip Below Hero */
 .gz-brand-banner {
-  background: #f5efe6;
+  background: var(--gz-ivory, #F6F1E8);
   padding: 72px 24px;
   text-align: center;
-  border-bottom: 1px solid rgba(26, 26, 26, 0.08);
+  border-bottom: 1px solid rgba(180, 147, 91, 0.35);
 }
 
 .gz-brand-banner h2 {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(28px, 4vw, 44px);
-  color: #1a1a1a;
+  color: var(--gz-espresso, #33251F);
   letter-spacing: 0.08em;
   margin-bottom: 14px;
 }
 
 .gz-brand-banner p {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 15px;
-  color: #555;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 16px;
+  color: var(--gz-espresso, #33251F);
   max-width: 650px;
   margin: 0 auto;
   line-height: 1.7;
 }
 
-/* Signature Collection Section (Deep Luxury Green Theme) */
+/* Signature Collection Section (Cave Beige Alternate Surface) */
 .gz-collection-section {
-  background-color: #21332a;
-  color: #ffffff;
+  background-color: var(--gz-cave-beige, #D8C7AE);
+  color: var(--gz-espresso, #33251F);
   padding: 84px 40px;
 }
 
@@ -285,21 +290,22 @@
 }
 
 .gz-collection-kicker {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.35em;
   text-transform: uppercase;
-  color: #d4af6a;
+  color: var(--gz-deep-olive, #49523A);
   margin-bottom: 10px;
 }
 
 .gz-collection-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(30px, 4vw, 46px);
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #f4ece1;
+  color: var(--gz-espresso, #33251F);
 }
 
 /* 3-Column Responsive Product Grid */
@@ -311,21 +317,25 @@
   gap: 28px;
 }
 
+.gz-product-grid .gz-card-img-box {
+  aspect-ratio: 3 / 4;
+}
+
 .gz-view-all-wrap {
   text-align: center;
   margin-top: 54px;
 }
 
 .gz-collection-section .gz-btn-outline {
-  color: #f4ece1;
-  border-color: rgba(244, 236, 225, 0.55);
-  background: transparent;
+  color: var(--gz-ivory, #F6F1E8);
+  border-color: var(--gz-deep-olive, #49523A);
+  background: var(--gz-deep-olive, #49523A);
 }
 
 .gz-collection-section .gz-btn-outline:hover {
-  background: #c5a059;
-  border-color: #c5a059;
-  color: #141414;
+  background: var(--gz-espresso, #33251F);
+  border-color: var(--gz-espresso, #33251F);
+  color: var(--gz-ivory, #F6F1E8);
 }
 
 /* Tablet & Mobile Responsive */
@@ -338,22 +348,22 @@
 
 @media (max-width: 540px) {
   .gz-collection-section {
-    padding: 60px 18px;
+    padding: 52px 14px;
   }
   .gz-product-grid {
-    grid-template-columns: 1fr;
-    gap: 26px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
   }
 }
 /* Additional Luxury Animatic Section Below Signature Collection */
 .gz-atelier-animatic {
   position: relative;
   overflow: hidden;
-  background-color: #16231d;
-  background: radial-gradient(circle at 75% 45%, #2b4438 0%, #1c2c24 55%, #121c17 100%);
-  color: #f4ece1;
+  background-color: var(--gz-ivory, #F6F1E8);
+  background: radial-gradient(circle at 75% 45%, rgba(216, 199, 174, 0.55) 0%, var(--gz-ivory, #F6F1E8) 65%);
+  color: var(--gz-espresso, #33251F);
   padding: 0 0 88px 0;
-  border-top: 1px solid rgba(212, 175, 106, 0.25);
+  border-top: 1px solid rgba(180, 147, 91, 0.35);
 }
 
 .gz-animatic-beam {
@@ -362,7 +372,7 @@
   background: linear-gradient(
     115deg,
     transparent 42%,
-    rgba(227, 193, 120, 0.13) 50%,
+    rgba(180, 147, 91, 0.1) 50%,
     transparent 58%
   );
   pointer-events: none;
@@ -382,7 +392,7 @@
   width: 380px;
   height: 380px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(212, 175, 106, 0.24), transparent 70%);
+  background: radial-gradient(circle, rgba(180, 147, 91, 0.2), transparent 70%);
   filter: blur(36px);
   pointer-events: none;
   z-index: 1;
@@ -449,29 +459,30 @@
 }
 
 .gz-animatic-kicker {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.35em;
   text-transform: uppercase;
-  color: #d4af6a;
+  color: var(--gz-deep-olive, #49523A);
   margin-bottom: 12px;
 }
 
 .gz-animatic-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: clamp(32px, 4.2vw, 52px);
   font-weight: 600;
   line-height: 1.14;
   letter-spacing: 0.06em;
-  color: #ffffff;
+  color: var(--gz-espresso, #33251F);
   margin-bottom: 18px;
 }
 
 .gz-animatic-desc {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 14px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 16px;
   line-height: 1.75;
-  color: rgba(244, 236, 225, 0.84);
+  color: var(--gz-espresso, #33251F);
   max-width: 540px;
   margin-bottom: 28px;
 }
@@ -484,8 +495,8 @@
 }
 
 .gz-pill {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(212, 175, 106, 0.3);
+  background: var(--gz-cave-beige, #D8C7AE);
+  border: 1px solid var(--gz-sandstone, #B6A389);
   border-radius: 6px;
   padding: 12px 18px;
   display: flex;
@@ -494,24 +505,37 @@
 }
 
 .gz-pill-num {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
   font-size: 20px;
   font-weight: 700;
-  color: #e3c178;
+  color: var(--gz-espresso, #33251F);
 }
 
 .gz-pill-label {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 10px;
+  font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(244, 236, 225, 0.72);
+  color: var(--gz-deep-olive, #49523A);
 }
 
 .gz-animatic-cta {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
+}
+
+.gz-atelier-animatic .gz-btn-outline {
+  color: var(--gz-ivory, #F6F1E8);
+  background: var(--gz-deep-olive, #49523A);
+  border-color: var(--gz-deep-olive, #49523A);
+}
+
+.gz-atelier-animatic .gz-btn-outline:hover {
+  background: var(--gz-espresso, #33251F);
+  border-color: var(--gz-espresso, #33251F);
+  color: var(--gz-ivory, #F6F1E8);
 }
 
 /* 3D Floating Bottle Card */
@@ -581,9 +605,9 @@
   z-index: 3;
   width: 100%;
   overflow: hidden;
-  background: rgba(12, 20, 16, 0.85);
-  border-top: 1px solid rgba(212, 175, 106, 0.28);
-  border-bottom: 1px solid rgba(212, 175, 106, 0.28);
+  background: var(--gz-espresso, #33251F);
+  border-top: 1px solid var(--gz-antique-gold, #B4935B);
+  border-bottom: 1px solid var(--gz-antique-gold, #B4935B);
   padding: 13px 0;
   margin-bottom: 0;
 }
@@ -592,12 +616,12 @@
   align-items: center;
   gap: 28px;
   width: max-content;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.34em;
   text-transform: uppercase;
-  color: #e3c178;
+  color: var(--gz-ivory, #F6F1E8);
   animation: gzNonStopMarquee 26s linear infinite;
 }
 
@@ -606,7 +630,7 @@
 }
 
 .gz-ticker-dot {
-  color: #c5a059;
+  color: var(--gz-antique-gold, #B4935B);
   font-size: 12px;
   animation: gzStarPulse 2.4s ease-in-out infinite;
 }
@@ -633,10 +657,18 @@
 /* 3D Interactive Scent Journey */
 .gz-scent-journey {
     position: relative;
-    background-color: #141414;
-    color: #f4ece1;
+    background-color: var(--gz-cave-beige, #D8C7AE);
+    color: var(--gz-espresso, #33251F);
     padding: 96px 0;
     scroll-margin-top: 120px;
+    border-top: 1px solid rgba(180, 147, 91, 0.35);
+}
+
+.gz-collection-subtitle {
+    font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+    font-size: 16px;
+    color: var(--gz-espresso, #33251F);
+    margin-top: 8px;
 }
 
 .gz-3d-stage {
@@ -664,30 +696,50 @@
     max-width: 150px;
     height: auto;
     margin-bottom: 20px;
+    border-radius: 8px;
+    border: 1px solid rgba(180, 147, 91, 0.45);
 }
 
 .gz-bottle-container h3 {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
     font-size: 22px;
-    color: #d4af6a;
+    color: var(--gz-espresso, #33251F);
 }
 
 .gz-pyramid-view {
     flex: 2;
     height: 400px;
-    background: radial-gradient(circle, #26211b 0%, #141414 70%);
+    background: radial-gradient(circle, #4A372C 0%, #33251F 75%);
+    border: 1px solid var(--gz-antique-gold, #B4935B);
     border-radius: 20px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    box-shadow: 0 12px 36px rgba(51, 37, 31, 0.25);
 }
 
 /* Responsive */
 @media (max-width: 768px) {
     .gz-3d-stage {
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 18px 14px;
+        margin-top: 32px;
+        padding: 0 16px;
     }
     .gz-pyramid-view {
+        grid-column: 1 / -1;
         width: 100%;
+        height: 300px;
         order: -1; /* Pyramid on top on mobile */
-        margin-bottom: 30px;
+        margin-bottom: 8px;
+    }
+    .gz-bottle-thumb img {
+        width: 100%;
+        max-width: 135px;
+        margin: 0 auto 12px;
+        display: block;
+    }
+    .gz-bottle-container h3 {
+        font-size: 16px;
+        letter-spacing: 0.05em;
     }
 }

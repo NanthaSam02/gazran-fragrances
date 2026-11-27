@@ -52,7 +52,7 @@ useEffect(() => {
       {/* Full-Screen Luxury Animation Video Hero */}
 <section className="gz-hero">
   <img
-    src="/images/black-hover.png"
+    src="/images/black-hover.webp"
     alt="Gazran Fragrances Atelier"
     className="gz-hero-bg-img"
   />
@@ -214,7 +214,7 @@ useEffect(() => {
           >
             <div className="gz-animatic-ring" />
             <img
-              src="/images/talisman-hover.png"
+              src="/images/talisman-hover.webp"
               alt="Gazran 1998 Animatic Showcase"
               className="gz-animatic-bottle-img"
             />
@@ -233,7 +233,7 @@ useEffect(() => {
         {/* Left Bottle (TF) */}
         <div className={`gz-bottle-container ${hoveredBottle === 'tf' ? 'hovered' : ''}`} onMouseEnter={() => setHoveredBottle('tf')} onMouseLeave={() => setHoveredBottle(null)} onClick={() => { /* Logic to focus pyramid on TF */ }}>
             <div className="gz-bottle-thumb">
-                <img src="/images/black-hover.png" alt="Gazran TF Oud Wood" />
+                <img src="/images/black-hover.webp" alt="Gazran TF Oud Wood" />
             </div>
             <h3>TF OUD WOOD</h3>
         </div>
@@ -253,7 +253,7 @@ useEffect(() => {
         {/* Right Bottle (PR) */}
         <div className={`gz-bottle-container ${hoveredBottle === 'pr' ? 'hovered' : ''}`} onMouseEnter={() => setHoveredBottle('pr')} onMouseLeave={() => setHoveredBottle(null)} onClick={() => { /* Logic to focus pyramid on PR */ }}>
             <div className="gz-bottle-thumb">
-                <img src="/images/yellow-hover.png" alt="Gazran PR One Million" />
+                <img src="/images/yellow-hover.webp" alt="Gazran PR One Million" />
             </div>
             <h3>PR ONE MILLION</h3>
         </div>

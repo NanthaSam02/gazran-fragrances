@@ -11,7 +11,7 @@ import Faq from "./pages/Faq";
 import About from "./pages/About";
 import HowItWorks from "./pages/HowItWorks";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
-
+import ScrollToTop from "./components/ScrollToTop";
 
 export default function App() {
   // Cart state synced with localStorage
@@ -94,6 +94,7 @@ export default function App() {
 
         {/* Page Routes */}
         <main style={{ flex: 1 }}>
+          <ScrollToTop />
           <Routes>
             <Route path="/" element={<Home addToCart={addToCart} />} />
             <Route path="/shop" element={<Shop addToCart={addToCart} />} />
