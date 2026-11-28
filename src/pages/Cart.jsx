@@ -8,7 +8,7 @@ export default function Cart({
   removeFromCart,
 }) {
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const shippingFee = cartTotal >= 100 || cartTotal === 0 ? 0 : 8;
+  const shippingFee = 0;
   const grandTotal = cartTotal + shippingFee;
 
   return (
@@ -137,14 +137,22 @@ export default function Cart({
 
             {/* Right Column: Order Summary */}
             <aside className="gz-cart-summary">
-              <p className="gz-summary-kicker">1998 Reserve Concierge</p>
+              
               <h2 className="gz-summary-title">Order Summary</h2>
 
               <div className="gz-summary-rows">
-                <div className="gz-summary-row">
+                <div className="gz-concierge-header">
+  <img
+    src="/images/gr-logo.png"
+    alt="GAZRAN 1998"
+    className="gz-concierge-logo-img"
+  />
+  <span className="gz-summary-kicker">1998 Reserve Concierge</span>
+</div>
+                {/* <div className="gz-summary-row">
                   <span>Subtotal ({totalItems} items)</span>
                   <span>${cartTotal.toFixed(2)}</span>
-                </div>
+                </div> */}
 
                 <div className="gz-summary-row">
                   <span>Singapore Courier / Pickup</span>
@@ -157,11 +165,11 @@ export default function Cart({
                   </span>
                 </div>
 
-                {cartTotal < 100 && (
+                {/* {cartTotal < 100 && (
                   <p className="gz-shipping-hint">
                     Add <strong>${(100 - cartTotal).toFixed(2)}</strong> more for complimentary islandwide delivery.
                   </p>
-                )}
+                )} */}
               </div>
 
               <div className="gz-summary-divider" />

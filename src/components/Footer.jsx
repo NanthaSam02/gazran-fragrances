@@ -9,12 +9,7 @@ export default function Footer() {
   return (
     <footer className="gz-footer">
       <div className="gz-footer-container">
-        {/* Top Centered GAZRAN Logo */}
-        <div className="gz-footer-top">
-          <Link to="/" className="gz-footer-logo-box" onClick={scrollToTop}>
-            GAZRAN
-          </Link>
-        </div>
+      
 
         {/* 3-Column Section */}
         <div className="gz-footer-grid">
@@ -23,6 +18,15 @@ export default function Footer() {
             <h4 className="gz-footer-heading">Gazran Fragrances</h4>
             <p className="gz-footer-tagline">Best fragrance in the world</p>
 
+            <div className="gz-footer-top">
+              <Link to="/" className="gz-footer-logo-box" onClick={scrollToTop}>
+                <img
+                  src="/images/gazran-logo.png"
+                  alt="GAZRAN 1998"
+                  className="gz-footer-brand-img"
+                />
+              </Link>
+            </div>
             <div className="gz-footer-socials">
               {/* Facebook */}
               <a

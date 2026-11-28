@@ -231,12 +231,17 @@ useEffect(() => {
 
     <div className="gz-3d-stage">
         {/* Left Bottle (TF) */}
-        <div className={`gz-bottle-container ${hoveredBottle === 'tf' ? 'hovered' : ''}`} onMouseEnter={() => setHoveredBottle('tf')} onMouseLeave={() => setHoveredBottle(null)} onClick={() => { /* Logic to focus pyramid on TF */ }}>
+        <Link
+          to="/shop"
+          className={`gz-bottle-container ${hoveredBottle === 'tf' ? 'hovered' : ''}`}
+          onMouseEnter={() => setHoveredBottle('tf')}
+          onMouseLeave={() => setHoveredBottle(null)}
+        >
             <div className="gz-bottle-thumb">
                 <img src="/images/black-hover.webp" alt="Gazran TF Oud Wood" />
             </div>
             <h3>TF OUD WOOD</h3>
-        </div>
+        </Link>
 
         {/* Center 3D Scent Pyramid */}
         <div className="gz-pyramid-view">
@@ -251,12 +256,17 @@ useEffect(() => {
         </div>
 
         {/* Right Bottle (PR) */}
-        <div className={`gz-bottle-container ${hoveredBottle === 'pr' ? 'hovered' : ''}`} onMouseEnter={() => setHoveredBottle('pr')} onMouseLeave={() => setHoveredBottle(null)} onClick={() => { /* Logic to focus pyramid on PR */ }}>
+        <Link
+          to="/shop"
+          className={`gz-bottle-container ${hoveredBottle === 'pr' ? 'hovered' : ''}`}
+          onMouseEnter={() => setHoveredBottle('pr')}
+          onMouseLeave={() => setHoveredBottle(null)}
+        >
             <div className="gz-bottle-thumb">
                 <img src="/images/yellow-hover.webp" alt="Gazran PR One Million" />
             </div>
             <h3>PR ONE MILLION</h3>
-        </div>
+        </Link>
     </div>
 </section>
     </div>

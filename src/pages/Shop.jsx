@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import "./Shop.css";
 import ProductCard from "../components/ProductCard";
 import { products1 } from "../data/products1";
@@ -14,27 +14,36 @@ const INITIAL_COUNT = 6;    // 2 rows initially
 const LOAD_MORE_STEP = 6; // Load 2 more rows per click
 
 export default function Shop({ addToCart }) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialCat = searchParams.get("category") || "all";
-  const [activeCategory, setActiveCategory] = useState(initialCat);
+  const { category } = useParams();
+  const navigate = useNavigate();
+  const normalizedParam = category?.toLowerCase() || "all";
+  const activeCategory = CATEGORIES.some((c) => c.key === normalizedParam)
+    ? normalizedParam
+    : "all";
+
   const [sortBy, setSortBy] = useState("featured");
   const [searchQuery, setSearchQuery] = useState("");
-  const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
+  const [pagination, setPagination] = useState({
+    category: activeCategory,
+    count: INITIAL_COUNT,
+  });
 
-  useEffect(() => {
-    const paramCat = searchParams.get("category") || "all";
-    setActiveCategory(paramCat);
-    setVisibleCount(INITIAL_COUNT);
-  }, [searchParams]);
+  const visibleCount =
+    pagination.category === activeCategory ? pagination.count : INITIAL_COUNT;
+
+  const setVisibleCount = (updater) => {
+    setPagination((prev) => {
+      const currentCount =
+        prev.category === activeCategory ? prev.count : INITIAL_COUNT;
+      const nextCount =
+        typeof updater === "function" ? updater(currentCount) : updater;
+      return { category: activeCategory, count: nextCount };
+    });
+  };
 
   const handleCategoryChange = (catKey) => {
-    setActiveCategory(catKey);
-    setVisibleCount(INITIAL_COUNT);
-    if (catKey === "all") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ category: catKey });
-    }
+    setPagination({ category: catKey, count: INITIAL_COUNT });
+    navigate(catKey === "all" ? "/shop" : `/shop/${catKey}`);
   };
 
 const filteredProducts = products1

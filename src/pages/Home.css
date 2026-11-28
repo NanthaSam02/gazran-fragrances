@@ -683,7 +683,9 @@
 
 .gz-bottle-container {
     flex: 1;
+    display: block;
     text-align: center;
+    text-decoration: none;
     cursor: pointer;
     transition: all 0.3s ease;
 }

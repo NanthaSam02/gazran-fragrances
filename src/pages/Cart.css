@@ -474,3 +474,18 @@
     font-size: 18px;
   }
 }
+.gz-concierge-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.gz-concierge-logo-img {
+  height: 120px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}

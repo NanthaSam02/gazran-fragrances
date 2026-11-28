@@ -66,10 +66,10 @@ export default function Header({ cartCount = 0 }) {
                   <Link to="/shop" onClick={closeMenu} className="gz-dropdown-item">
                     All Perfumes
                   </Link>
-                  <Link to="/shop?category=oud" onClick={closeMenu} className="gz-dropdown-item">
+                  <Link to="/shop/oud" onClick={closeMenu} className="gz-dropdown-item">
                     Oud & Reserve
                   </Link>
-                  <Link to="/shop?category=fresh" onClick={closeMenu} className="gz-dropdown-item">
+                  <Link to="/shop/fresh" onClick={closeMenu} className="gz-dropdown-item">
                     Fresh & Woody
                   </Link>
                 </div>
