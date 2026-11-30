@@ -137,7 +137,7 @@ export default function App() {
         </main>
 
         {/* Common Footer */}
-        <Footer />
+        <Footer cartCount={cartCount} />
       </div>
     </BrowserRouter>
   );

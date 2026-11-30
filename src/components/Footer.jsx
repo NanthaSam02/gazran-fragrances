@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import "./Footer.css";
 
-export default function Footer() {
+export default function Footer({ cartCount = 0 }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -144,6 +144,34 @@ export default function Footer() {
           © 2026 Gazran Fragrances. All Rights Reserved | Designed by Plot Creative
         </div>
       </div>
+      {/* Floating Cart Button Above WhatsApp */}
+      <Link
+        to="/cart"
+        onClick={scrollToTop}
+        className="gz-cart-float-btn"
+        aria-label={`View Cart (${cartCount} items)`}
+        title="View Cart"
+      >
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+        </svg>
+        {cartCount > 0 && (
+          <span className="gz-cart-float-badge">{cartCount}</span>
+        )}
+      </Link>
+
       {/* Floating WhatsApp Button Above Scroll-to-Top */}
       <a
         href="https://wa.me/6583890798?text=Hello%20Gazran%20Fragrances%2C%20I%20would%20like%20to%20enquire%20about%20your%20collection."
