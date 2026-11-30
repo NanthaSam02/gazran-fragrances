@@ -97,7 +97,7 @@ export default function App() {
         {/* Page Routes */}
         <main style={{ flex: 1 }}>
           <ScrollToTop />
-          // Inside your Router:
+      
 <SeoManager />
           <Routes>
             <Route path="/" element={<Home addToCart={addToCart} />} />
