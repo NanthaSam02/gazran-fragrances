@@ -1,4 +1,18 @@
 export const products1 = [
+  // Temporary ₹1 INR Test Product (controlled via TEST_MODE in Checkout.jsx)
+  {
+    id: "gz-test-01",
+    name: "Gazran Payment Test",
+    kicker: "Test Mode • 100ml (INR ₹1)",
+    category: "fresh",
+    price: 1,
+    prices: { "100ml": 1 },
+    currency: "INR",
+    isTestProduct: true,
+    image: "/images/products/page-1/01_GAZRAN_PURETTA_1254x1254.png",
+    hoverImage: "/images/products/page-3/01_GAZRAN_PURETTA_PAGE_3_1254x1254.png",
+    notesImage: "/images/products/page-2/01_GAZRAN_PURETTA_PAGE_2_1254x1254.png",
+  },
   // 01 - 20
   {
     id: "gz-01",

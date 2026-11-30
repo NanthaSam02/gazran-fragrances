@@ -122,7 +122,10 @@ export default function ProductCard({ product, addToCart }) {
           <p className="gz-card-kicker">{product.kicker}</p>
           <h3 className="gz-card-title">{product.name}</h3>
           <div className="gz-card-stars">☆☆☆☆☆</div>
-          <p className="gz-card-price">${Number(unitPrice).toFixed(2)}</p>
+          <p className="gz-card-price">
+          {product.currency === "INR" ? "₹" : "$"}
+          {Number(unitPrice).toFixed(2)}
+        </p>
         </div>
       </div>
 

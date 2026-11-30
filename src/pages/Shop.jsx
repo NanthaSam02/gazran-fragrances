@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import "./Shop.css";
 import ProductCard from "../components/ProductCard";
 import { products1 } from "../data/products1";
+import { TEST_MODE } from "./Checkout";
 
 const CATEGORIES = [
   { key: "all", label: "All Fragrances" },
@@ -48,6 +49,8 @@ export default function Shop({ addToCart }) {
 
 const filteredProducts = products1
     .filter((item) => {
+      if (!TEST_MODE && item.isTestProduct) return false;
+
       const matchesCat =
         activeCategory === "all" ||
         (item.category && item.category.toLowerCase() === activeCategory.toLowerCase());

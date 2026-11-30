@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -12,6 +13,7 @@ import About from "./pages/About";
 import HowItWorks from "./pages/HowItWorks";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ScrollToTop from "./components/ScrollToTop";
+import SeoManager from "./components/SeoManager";   
 
 export default function App() {
   // Cart state synced with localStorage
@@ -95,10 +97,13 @@ export default function App() {
         {/* Page Routes */}
         <main style={{ flex: 1 }}>
           <ScrollToTop />
+          // Inside your Router:
+<SeoManager />
           <Routes>
             <Route path="/" element={<Home addToCart={addToCart} />} />
             <Route path="/shop" element={<Shop addToCart={addToCart} />} />
             <Route path="/shop/:category" element={<Shop addToCart={addToCart} />} />
+            
             <Route
               path="/cart"
               element={
@@ -120,6 +125,7 @@ export default function App() {
                 />
               }
             />
+            <Route path="*" element={<Navigate to="/shop" replace />} />
 
             {/* Footer Help Pages */}
             <Route path="/terms-and-conditions" element={<Terms />} />
