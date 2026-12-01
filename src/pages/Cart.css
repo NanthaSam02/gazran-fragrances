@@ -489,3 +489,30 @@
   object-fit: contain;
   mix-blend-mode: multiply;
 }
+.gz-cart-policy-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(216, 199, 174, 0.28);
+  border: 1px solid var(--gz-sandstone, #B6A389);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gz-espresso, #33251F);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.gz-cart-policy-box:hover {
+  background: rgba(216, 199, 174, 0.45);
+  border-color: var(--gz-espresso, #33251F);
+}
+
+.gz-cart-policy-box p {
+  margin: 0;
+}
+
+.gz-cart-policy-box a {
+  color: var(--gz-espresso, #33251F);
+  font-weight: 700;
+  text-decoration: underline;
+}

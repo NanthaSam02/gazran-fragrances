@@ -4,15 +4,14 @@ import { Link } from "react-router-dom";
 import { jsPDF } from "jspdf";
 import "./Checkout.css";
 
-// Flip to false before launch to charge full order total and hide test product
-export const TEST_MODE = true;
-const TEST_PAYABLE_INR = 1;
+export const TEST_MODE = false;
 
 const CHECKOUT_VAULT_KEY = "gz_checkout_vault_v1";
-
-const SHOP_UPI_ID = "nanthakumaran081-2@okhdfcbank";
-const SHOP_PAYEE_NAME = "Nantha Kumaran";
-const SHOP_WHATSAPP = "9626757495"; // Shop owner WhatsApp number (country code without +)
+const SHOP_UEN = "202607390D";
+const SHOP_PAYEE_NAME = "Gazran Fragrances";
+const SHOP_QR_IMAGE = "/images/gpay-qr.jpeg"; // Client QR image path (replace when client QR image is ready)
+const SHOP_UPI_ID = "gazran@upi"; // Client UPI ID (replace with client's exact UPI ID)
+const SHOP_WHATSAPP = "6596622429"; // +65 96622429 (country code without +)
 const BOUTIQUE_ADDRESS =
   "1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628";
 
@@ -44,32 +43,43 @@ function readCheckoutVault() {
 }
 
 export default function Checkout({ cart = [], cartTotal = 0 }) {
+  const vaultInit = readCheckoutVault();
+
   const [shippingMode, setShippingMode] = useState(
-    () => readCheckoutVault()?.shippingMode || "singapore"
+    () => vaultInit?.shippingMode || "singapore"
   );
   const [customer, setCustomer] = useState(() => ({
     ...EMPTY_CUSTOMER,
-    ...(readCheckoutVault()?.customer || {}),
+    ...(vaultInit?.customer || {}),
   }));
 
   const [paymentTab, setPaymentTab] = useState("qr"); // "qr" | "upi"
-  const [qrRevealed, setQrRevealed] = useState(false);
+  const [qrRevealed, setQrRevealed] = useState(() =>
+    Boolean(vaultInit?.invoiceData || vaultInit?.qrRevealed)
+  );
+  const [upiAppOpened, setUpiAppOpened] = useState(() =>
+    Boolean(vaultInit?.invoiceData || vaultInit?.upiAppOpened)
+  );
   const [qrPreviewOpen, setQrPreviewOpen] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
-  const [proofFile, setProofFile] = useState(
-    () => readCheckoutVault()?.proofFile || null
-  ); // { name, size, type, dataUrl }
+  const [proofFile, setProofFile] = useState(() => vaultInit?.proofFile || null); // { name, size, type, dataUrl }
   const [invoiceData, setInvoiceData] = useState(
-    () => readCheckoutVault()?.invoiceData || null
+    () => vaultInit?.invoiceData || null
   );
-  const [paymentConfirmed, setPaymentConfirmed] = useState(() => {
-    const vault = readCheckoutVault();
-    return Boolean(vault?.invoiceData || vault?.paymentConfirmed);
-  });
+  const [paymentConfirmed, setPaymentConfirmed] = useState(() =>
+    Boolean(vaultInit?.invoiceData || vaultInit?.paymentConfirmed)
+  );
   const [errorMsg, setErrorMsg] = useState("");
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const invoiceRef = useRef(null);
   const proofInputRef = useRef(null);
+
+  const hasOpenedPaymentMethod = qrRevealed || upiAppOpened;
+  const hasRequiredProof = Boolean(proofFile?.name);
+  const isOrderVerified = Boolean(
+    invoiceData ||
+      (hasOpenedPaymentMethod && hasRequiredProof && paymentConfirmed)
+  );
 
   useEffect(() => {
     if (!clearConfirmOpen) return;
@@ -99,6 +109,8 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       invoiceData ||
         proofFile ||
         confirmedFlag ||
+        qrRevealed ||
+        upiAppOpened ||
         hasCustomerData ||
         shippingMode !== "singapore"
     );
@@ -121,10 +133,11 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
           proofFile,
           invoiceData,
           paymentConfirmed: confirmedFlag,
+          qrRevealed,
+          upiAppOpened,
         })
       );
     } catch {
-      // Fallback if large image exceeds localStorage quota: keep metadata/invoice saved
       try {
         const compactProof = proofFile
           ? {
@@ -145,13 +158,23 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
             proofFile: compactProof,
             invoiceData: compactInvoice,
             paymentConfirmed: confirmedFlag,
+            qrRevealed,
+            upiAppOpened,
           })
         );
       } catch {
         // Keep everything safely in React state if storage is unavailable
       }
     }
-  }, [invoiceData, proofFile, shippingMode, customer, paymentConfirmed]);
+  }, [
+    invoiceData,
+    proofFile,
+    shippingMode,
+    customer,
+    paymentConfirmed,
+    qrRevealed,
+    upiAppOpened,
+  ]);
 
   const handleStartNewOrder = () => {
     setClearConfirmOpen(true);
@@ -169,7 +192,9 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     setProofFile(null);
     setPaymentConfirmed(false);
     setQrRevealed(false);
+    setUpiAppOpened(false);
     setQrPreviewOpen(false);
+    setCopiedUpi(false);
     setErrorMsg("");
     setShippingMode("singapore");
     setCustomer({ ...EMPTY_CUSTOMER });
@@ -199,16 +224,23 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       ? SHIPPING_RATES[shippingMode].fee
       : Number(invoiceData?.shippingFee) || 0;
   const grandTotal = subtotal + shippingFee;
-  const payableAmount = TEST_MODE ? TEST_PAYABLE_INR : grandTotal;
-  const payableDisplay = TEST_MODE
-    ? `₹${payableAmount.toFixed(2)}`
-    : `$${payableAmount.toFixed(2)}`;
+  const payableDisplay = `$${grandTotal.toFixed(2)}`;
 
   const upiDeepLink = `upi://pay?pa=${encodeURIComponent(
     SHOP_UPI_ID
-  )}&pn=${encodeURIComponent(SHOP_PAYEE_NAME)}&am=${payableAmount.toFixed(
+  )}&pn=${encodeURIComponent(SHOP_PAYEE_NAME)}&am=${grandTotal.toFixed(
     2
-  )}&cu=INR&tn=${encodeURIComponent("Gazran Fragrances Order")}`;
+  )}&cu=SGD&tn=${encodeURIComponent(`${SHOP_PAYEE_NAME} Order`)}`;
+
+  const handleOpenScanner = () => {
+    setQrRevealed(true);
+    if (errorMsg) setErrorMsg("");
+  };
+
+  const handleOpenUpiAppClick = () => {
+    setUpiAppOpened(true);
+    if (errorMsg) setErrorMsg("");
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -230,6 +262,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
   const handleProofChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (errorMsg) setErrorMsg("");
 
     if (file.type.startsWith("image/")) {
       const reader = new FileReader();
@@ -278,6 +311,18 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       setErrorMsg("Please enter your Postal / ZIP Code.");
       return false;
     }
+    if (!hasOpenedPaymentMethod) {
+      setErrorMsg(
+        'Please open the QR Scanner ("Open Scan") or click "Open UPI App" before confirming payment.'
+      );
+      return false;
+    }
+    if (!hasRequiredProof) {
+      setErrorMsg(
+        "Payment Proof Screenshot / File is mandatory. Please upload your payment proof first."
+      );
+      return false;
+    }
     setErrorMsg("");
     return true;
   };
@@ -288,9 +333,18 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
   ) => {
     const invoiceNo = `INV-GZ-${Date.now().toString().slice(-6)}`;
     const dateStr = new Date().toLocaleString();
+    const paymentMethodUsed =
+      qrRevealed && upiAppOpened
+        ? "QR Scanner & UPI App"
+        : qrRevealed
+        ? "QR Code Scanner"
+        : "UPI / GPay App";
+
     return {
       invoiceNo,
       dateStr,
+      uen: SHOP_UEN,
+      paymentMethodUsed,
       shippingMode,
       shippingLabel: SHIPPING_RATES[shippingMode].label,
       shippingFee,
@@ -304,12 +358,9 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       })),
       subtotal,
       total: grandTotal,
-      paidAmount: payableAmount,
+      paidAmount: grandTotal,
       paidDisplay: payableDisplay,
-      isTestMode: TEST_MODE,
-      paymentStatus: TEST_MODE
-        ? "Paid via GPay / UPI (₹1.00 Test Mode)"
-        : "Paid via GPay / UPI (Confirmed)",
+      paymentStatus: `Verified via ${paymentMethodUsed}`,
       proofFileName: proofName,
       proofDataUrl: proofUrl,
     };
@@ -319,7 +370,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     const checked = e.target.checked;
     if (!checked) {
       if (invoiceData) {
-        // Keep generated invoice locked once confirmed
         return;
       }
       setPaymentConfirmed(false);
@@ -359,10 +409,11 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
 
     return [
       `*GAZRAN 1998 — ORDER & OFFICIAL INVOICE*`,
+      `Merchant: ${SHOP_PAYEE_NAME} • UEN: ${inv.uen || SHOP_UEN}`,
       `Invoice No: *${inv.invoiceNo}*`,
       `Date: ${inv.dateStr}`,
       `Payment Status: *${inv.paymentStatus}*`,
-      inv.proofFileName ? `Attached Proof: ${inv.proofFileName}` : null,
+      `Payment Proof: *${inv.proofFileName}*`,
       ``,
       `*Customer Details:*`,
       `Name: ${inv.customer.name}`,
@@ -376,7 +427,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       `Subtotal: $${inv.subtotal.toFixed(2)}`,
       `Shipping (${inv.shippingLabel}): $${inv.shippingFee.toFixed(2)}`,
       `Order Total: $${inv.total.toFixed(2)}`,
-      `*Amount Paid via GPay / UPI: ${inv.paidDisplay}*`,
+      `*Amount Paid: ${inv.paidDisplay}*`,
       inv.customer.notes ? `Notes: ${inv.customer.notes}` : null,
     ]
       .filter(Boolean)
@@ -388,9 +439,21 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       setErrorMsg("Your cart is empty.");
       return;
     }
+    if (!hasOpenedPaymentMethod) {
+      setErrorMsg(
+        'Please open the QR Scanner ("Open Scan") or click "Open UPI App" first.'
+      );
+      return;
+    }
+    if (!hasRequiredProof) {
+      setErrorMsg(
+        "Please upload your Payment Proof Screenshot / File before placing/sending your order."
+      );
+      return;
+    }
     if (!paymentConfirmed || !invoiceData) {
       setErrorMsg(
-        'Please tick "I have completed the payment via GPay / UPI" to confirm payment and lock your Official Invoice.'
+        'Please tick "I have completed the payment" to verify and lock your Official Invoice.'
       );
       return;
     }
@@ -402,7 +465,12 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
   };
 
   const handleDownloadInvoicePdf = () => {
-    if (!invoiceData) return;
+    if (!isOrderVerified || !invoiceData) {
+      setErrorMsg(
+        "Complete payment method opening, payment proof upload, and confirmation to download your PDF invoice."
+      );
+      return;
+    }
 
     const doc = new jsPDF({
       orientation: "portrait",
@@ -417,28 +485,28 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     const rightX = pageWidth - margin;
     const qtyColX = 148;
 
-    const pdfPaidText = invoiceData.isTestMode
-      ? `INR ${Number(invoiceData.paidAmount).toFixed(2)} (Test Mode)`
-      : `$${Number(invoiceData.paidAmount).toFixed(2)}`;
-    const pdfStatusText = invoiceData.paymentStatus.replace(/₹/g, "INR ");
+    const pdfPaidText = `$${Number(invoiceData.paidAmount).toFixed(2)}`;
 
-    // Top Header Band
-    doc.setFillColor(51, 37, 31); // Espresso #33251F
+    doc.setFillColor(51, 37, 31);
     doc.rect(0, 0, pageWidth, 38, "F");
 
-    doc.setTextColor(246, 241, 232); // Warm Ivory #F6F1E8
+    doc.setTextColor(246, 241, 232);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(20);
     doc.text("GAZRAN 1998", margin, 17);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9.5);
-    doc.setTextColor(216, 199, 174); // Cave Beige #D8C7AE
-    doc.text("Extrait de Parfum • Singapore Atelier", margin, 24);
+    doc.setTextColor(216, 199, 174);
+    doc.text(
+      `Extrait de Parfum • UEN: ${invoiceData.uen || SHOP_UEN}`,
+      margin,
+      24
+    );
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
-    doc.setTextColor(180, 147, 91); // Antique Gold #B4935B
+    doc.setTextColor(180, 147, 91);
     doc.text("OFFICIAL INVOICE", rightX, 16, { align: "right" });
 
     doc.setFont("helvetica", "normal");
@@ -449,24 +517,21 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     });
     doc.text(`Date: ${invoiceData.dateStr}`, rightX, 29, { align: "right" });
 
-    // Gold Accent Rule
     doc.setDrawColor(180, 147, 91);
     doc.setLineWidth(0.7);
     doc.line(0, 38, pageWidth, 38);
 
     let y = 48;
 
-    // Status Pill Row
     doc.setFillColor(246, 241, 232);
     doc.setDrawColor(182, 163, 137);
     doc.roundedRect(margin, y, contentWidth, 11, 2, 2, "FD");
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.5);
-    doc.setTextColor(73, 82, 58); // Deep Olive #49523A
-    doc.text(`Payment Status: ${pdfStatusText}`, margin + 4, y + 7);
+    doc.setTextColor(73, 82, 58);
+    doc.text(`Payment Status: ${invoiceData.paymentStatus}`, margin + 4, y + 7);
     y += 18;
 
-    // Customer & Fulfillment Details
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10.5);
     doc.setTextColor(51, 37, 31);
@@ -497,7 +562,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       invoiceData.customer.notes
         ? `Notes: ${invoiceData.customer.notes}`
         : null,
-      `Payment Proof: ${invoiceData.proofFileName || "Not attached"}`,
+      `Payment Proof: ${invoiceData.proofFileName || "Verified"}`,
     ].filter(Boolean);
 
     doc.setFont("helvetica", "normal");
@@ -512,8 +577,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
 
     y += 5;
 
-    // Items Table Header
-    doc.setFillColor(216, 199, 174); // Cave Beige #D8C7AE
+    doc.setFillColor(216, 199, 174);
     doc.rect(margin, y, contentWidth, 8.5, "F");
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.5);
@@ -523,7 +587,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     doc.text("AMOUNT", rightX - 3, y + 5.8, { align: "right" });
     y += 13;
 
-    // Items Table Rows
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
 
@@ -567,7 +630,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       y = margin + 4;
     }
 
-    // Totals Block
     const totalsLabelX = 128;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
@@ -599,7 +661,15 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
 
     doc.setFillColor(246, 241, 232);
     doc.setDrawColor(180, 147, 91);
-    doc.roundedRect(totalsLabelX - 4, y - 5, rightX - totalsLabelX + 4, 10, 2, 2, "FD");
+    doc.roundedRect(
+      totalsLabelX - 4,
+      y - 5,
+      rightX - totalsLabelX + 4,
+      10,
+      2,
+      2,
+      "FD"
+    );
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10.5);
     doc.setTextColor(73, 82, 58);
@@ -607,7 +677,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     doc.text(pdfPaidText, rightX - 3, y + 1.5, { align: "right" });
     y += 14;
 
-    // Embedded Proof Image (if attached)
     if (invoiceData.proofDataUrl) {
       try {
         const imgProps = doc.getImageProperties(invoiceData.proofDataUrl);
@@ -652,7 +721,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
           renderH
         );
       } catch {
-        // Fallback note if browser cannot parse exotic image encoding
         doc.setFont("helvetica", "italic");
         doc.setFontSize(9.5);
         doc.text(
@@ -670,12 +738,14 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     <div className="gz-checkout-page">
       <section className="gz-checkout-hero gz-fade-up">
         <div className="gz-checkout-hero-glow" />
-        <p className="gz-checkout-kicker">Gazran 1998 • Checkout & Payment</p>
+        <p className="gz-checkout-kicker">
+          {SHOP_PAYEE_NAME} • UEN {SHOP_UEN} • Checkout
+        </p>
         <h1 className="gz-checkout-title">COMPLETE YOUR ORDER</h1>
         <p className="gz-checkout-subtitle">
-          Select delivery or boutique pickup, pay via GPay QR or UPI ID, confirm
-          your payment to lock your Official Invoice, and send your order on
-          WhatsApp.
+          Select delivery or boutique pickup, open the shop QR scanner or UPI
+          app, upload mandatory payment proof, confirm payment to lock your
+          Official Invoice, and send your order on WhatsApp.
         </p>
       </section>
 
@@ -758,7 +828,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                           disabled={paymentConfirmed}
                           value={customer.country}
                           onChange={handleChange}
-                          placeholder="e.g. Malaysia, India, UAE, UK"
+                          placeholder="e.g. Malaysia, UAE, UK, Australia"
                         />
                       </>
                     )}
@@ -815,7 +885,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     disabled={paymentConfirmed}
                     value={customer.phone}
                     onChange={handleChange}
-                    placeholder="+65 / +91 ..."
+                    placeholder="+65 ..."
                   />
 
                   <label htmlFor="gz-email">
@@ -844,19 +914,12 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                 </div>
               </div>
 
-              {/* 03. 2-Option Payment: Scan QR Code / UPI ID */}
+              {/* 03. Double Tab Payment: Shop QR Code & Shop UPI ID */}
               <div className="gz-checkout-card gz-qr-section gz-fade-up">
                 <div className="gz-step-head">
                   <span className="gz-step-num">03</span>
-                  <h2>GPay / UPI Payment & Invoice Confirmation</h2>
+                  <h2>Shop Payment & Verification</h2>
                 </div>
-
-                {TEST_MODE && (
-                  <div className="gz-test-mode-banner">
-                    <span>TEST MODE ACTIVE</span>
-                    <strong>Payable UPI / QR amount set to ₹1.00 INR</strong>
-                  </div>
-                )}
 
                 <div
                   className="gz-pay-tabs"
@@ -872,7 +935,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     }`}
                     onClick={() => setPaymentTab("qr")}
                   >
-                    Scan QR Code
+                    Scan Shop QR
                   </button>
                   <button
                     type="button"
@@ -883,15 +946,16 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     }`}
                     onClick={() => setPaymentTab("upi")}
                   >
-                    UPI ID
+                    Shop UPI ID
                   </button>
                 </div>
 
                 {paymentTab === "qr" ? (
                   <div className="gz-reveal">
                     <p className="gz-qr-hint">
-                      Tap <strong>Open Scan</strong> to reveal the GPay QR code
-                      and pay <strong>{payableDisplay}</strong>.
+                      Tap <strong>Open Scan</strong> to reveal{" "}
+                      <strong>{SHOP_PAYEE_NAME}</strong> QR code and pay{" "}
+                      <strong>{payableDisplay}</strong>.
                     </p>
 
                     <div
@@ -901,8 +965,8 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     >
                       <div className="gz-qr-box">
                         <img
-                          src="/images/gpay-qr.jpeg"
-                          alt="GPay Payment Scanner"
+                          src={SHOP_QR_IMAGE}
+                          alt={`${SHOP_PAYEE_NAME} Payment QR Scanner`}
                           className={`gz-qr-img ${
                             qrRevealed ? "clear" : "blurred"
                           }`}
@@ -916,7 +980,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                             <button
                               type="button"
                               className="gz-open-scan-btn"
-                              onClick={() => setQrRevealed(true)}
+                              onClick={handleOpenScanner}
                             >
                               <span className="gz-scan-dot" />
                               Open Scan
@@ -937,11 +1001,16 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                         </div>
                       )}
 
+                      <div className="gz-qr-meta-row">
+                        <span>Merchant: {SHOP_PAYEE_NAME}</span>
+                        <span>Shop UPI ID: {SHOP_UPI_ID}</span>
+                      </div>
+
                       <div className="gz-qr-status-row">
                         <span>
                           {qrRevealed
-                            ? "Scanner Active — Scan & Pay Payable Amount"
-                            : "Scanner Locked for Security"}
+                            ? "Scanner Opened ✓ — Scan & Pay Payable Amount"
+                            : "Scanner Locked — Tap Open Scan to Verify"}
                         </span>
                         <strong>{payableDisplay}</strong>
                       </div>
@@ -950,14 +1019,16 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                 ) : (
                   <div className="gz-upi-panel gz-reveal">
                     <p className="gz-qr-hint">
-                      Copy our <strong>UPI ID</strong> below or open your UPI
-                      app directly with <strong>{payableDisplay}</strong>{" "}
-                      pre-filled.
+                      Copy <strong>{SHOP_PAYEE_NAME}</strong> UPI ID below or
+                      tap <strong>Open UPI App</strong> to launch your UPI / GPay
+                      app with <strong>{payableDisplay}</strong>.
                     </p>
 
                     <div className="gz-upi-copy-row">
                       <div>
-                        <span className="gz-upi-label">Shop UPI ID</span>
+                        <span className="gz-upi-label">
+                          {SHOP_PAYEE_NAME} UPI ID
+                        </span>
                         <strong className="gz-upi-value">{SHOP_UPI_ID}</strong>
                       </div>
                       <button
@@ -969,27 +1040,32 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                       </button>
                     </div>
 
-                    <a href={upiDeepLink} className="gz-upi-app-btn">
+                    <a
+                      href={upiDeepLink}
+                      onClick={handleOpenUpiAppClick}
+                      className="gz-upi-app-btn"
+                    >
                       Open UPI App ({payableDisplay}) ↗
                     </a>
                   </div>
                 )}
 
-                {/* Optional Proof Upload + Mandatory Confirmation Checkbox */}
+                {/* Mandatory Proof Upload + Verification Checklist + Confirmation Checkbox */}
                 <div className="gz-proof-confirm-box">
                   <div className="gz-proof-upload-wrap">
                     <label htmlFor="gz-proof-file" className="gz-proof-label">
-                      Payment Proof Screenshot / File (Optional)
+                      Payment Proof Screenshot / File (Required *)
                     </label>
                     <input
                       ref={proofInputRef}
                       id="gz-proof-file"
                       type="file"
                       accept="image/*,.pdf"
+                      required
                       onChange={handleProofChange}
                       className="gz-proof-input"
                     />
-                    {proofFile && (
+                    {proofFile ? (
                       <div className="gz-proof-attached">
                         {proofFile.dataUrl && (
                           <img
@@ -998,9 +1074,28 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                             className="gz-proof-thumb"
                           />
                         )}
-                        <span>Attached: {proofFile.name}</span>
+                        <span>Attached Proof: {proofFile.name} ✓</span>
                       </div>
+                    ) : (
+                      <small className="gz-proof-req-hint">
+                        Required: Upload payment screenshot or receipt to verify
+                        and place your order.
+                      </small>
                     )}
+                  </div>
+
+                  <div className="gz-verify-status-list">
+                    <span
+                      className={
+                        hasOpenedPaymentMethod ? "is-done" : "is-pending"
+                      }
+                    >
+                      {hasOpenedPaymentMethod ? "✓" : "•"} QR Scanner or UPI App
+                      Opened
+                    </span>
+                    <span className={hasRequiredProof ? "is-done" : "is-pending"}>
+                      {hasRequiredProof ? "✓" : "•"} Payment Proof Uploaded
+                    </span>
                   </div>
 
                   <label
@@ -1015,8 +1110,9 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                       onChange={handlePaymentConfirmToggle}
                     />
                     <span>
-                      I have completed the payment via GPay / UPI
-                      {paymentConfirmed && " (Confirmed • Invoice Locked)"}
+                      I have completed the payment to {SHOP_PAYEE_NAME} and
+                      uploaded proof
+                      {paymentConfirmed && " (Verified • Invoice Locked)"}
                     </span>
                   </label>
                 </div>
@@ -1070,12 +1166,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     </span>
                     <span>${shippingFee.toFixed(2)}</span>
                   </div>
-                  {TEST_MODE && (
-                    <div className="gz-summary-line gz-test-payable-line">
-                      <span>Test Mode UPI / QR Payable</span>
-                      <strong>{payableDisplay}</strong>
-                    </div>
-                  )}
                 </div>
 
                 <div className="gz-summary-total-row">
@@ -1086,17 +1176,20 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                 </div>
               </div>
 
-              {paymentConfirmed && invoiceData && (
+              {isOrderVerified && invoiceData && (
                 <div className="gz-invoice-card gz-reveal" ref={invoiceRef}>
                   <div className="gz-invoice-header">
                     <div>
                       <p className="gz-invoice-kicker">OFFICIAL INVOICE</p>
                       <h3>{invoiceData.invoiceNo}</h3>
                       <small>{invoiceData.dateStr}</small>
+                      <small className="gz-invoice-uen">
+                        {SHOP_PAYEE_NAME} • UEN: {invoiceData.uen || SHOP_UEN}
+                      </small>
                     </div>
                     <div className="gz-invoice-header-badges">
                       <span className="gz-invoice-saved-pill">
-                        ● Saved &amp; Locked
+                        ● Saved & Locked
                       </span>
                       <span className="gz-invoice-badge">
                         {invoiceData.paymentStatus}
@@ -1133,7 +1226,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     )}
                     <p>
                       <strong>Payment Proof:</strong>{" "}
-                      {invoiceData.proofFileName || "Not attached"}
+                      {invoiceData.proofFileName}
                     </p>
                   </div>
 
@@ -1153,11 +1246,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                   </div>
 
                   <div className="gz-invoice-grand">
-                    <span>
-                      {invoiceData.isTestMode
-                        ? "Total Paid (Test Mode)"
-                        : "Total Paid"}
-                    </span>
+                    <span>Total Paid</span>
                     <strong>{invoiceData.paidDisplay}</strong>
                   </div>
 
@@ -1255,13 +1344,15 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
 
               <div className="gz-qr-modal-img-wrap">
                 <img
-                  src="/images/gpay-qr.jpeg"
-                  alt="Full Size Payment QR Code"
+                  src={SHOP_QR_IMAGE}
+                  alt={`${SHOP_PAYEE_NAME} Full Size Payment QR Code`}
                   className="gz-qr-modal-img"
                 />
               </div>
 
-              <p className="gz-qr-modal-upi">UPI ID: {SHOP_UPI_ID}</p>
+              <p className="gz-qr-modal-upi">
+                Shop UPI ID: {SHOP_UPI_ID} • UEN: {SHOP_UEN}
+              </p>
             </div>
           </div>
         )}
@@ -1284,7 +1375,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                 </div>
                 <span className="gz-warn-kicker">Warning</span>
                 <h3 id="gz-warn-modal-title" className="gz-warn-title">
-                  Clear Saved Invoice &amp; Start New Order?
+                  Clear Saved Invoice & Start New Order?
                 </h3>
                 <p className="gz-warn-desc">
                   This action will permanently remove your saved Official Invoice,
@@ -1305,7 +1396,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     className="gz-warn-confirm-btn"
                     onClick={handleConfirmClearOrder}
                   >
-                    Yes, Clear &amp; Start New
+                    Yes, Clear & Start New
                   </button>
                 </div>
               </div>

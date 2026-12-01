@@ -107,25 +107,28 @@ export default function ProductCard({ product, addToCart }) {
           )}
 
           {/* Bottom-Right Animated '+' Button (Covers Watermark & Adds to Cart) */}
-          <button
-            type="button"
-            onClick={handleQuickAdd}
-            className={`gz-corner-plus ${added ? "is-added" : ""}`}
-            title="Add to Cart"
-            aria-label="Add to Cart"
-          >
-            <span className="gz-plus-icon">{added ? "✓" : "+"}</span>
-          </button>
+         <button
+          type="button"
+          onClick={handleQuickAdd}
+          className={`gz-corner-plus ${added ? "is-added" : ""}`}
+          title="Add 100ml to Cart"
+          aria-label={`Add ${product.name} (100ml) to Cart`}
+        >
+          <span className="gz-plus-icon">{added ? "✓" : "+"}</span>
+        </button>
         </div>
 
         <div className="gz-card-info">
           <p className="gz-card-kicker">{product.kicker}</p>
           <h3 className="gz-card-title">{product.name}</h3>
-          <div className="gz-card-stars">☆☆☆☆☆</div>
+          {Number(product.ratingCount) > 0 && (
+            <div className="gz-card-stars">
+              {product.stars || "★★★★★"}
+            </div>
+          )}
           <p className="gz-card-price">
-          {product.currency === "INR" ? "₹" : "$"}
-          {Number(unitPrice).toFixed(2)}
-        </p>
+            ${Number(unitPrice).toFixed(2)}
+          </p>
         </div>
       </div>
 

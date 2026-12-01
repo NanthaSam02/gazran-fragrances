@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import "./Shop.css";
 import ProductCard from "../components/ProductCard";
 import { products1 } from "../data/products1";
-import { TEST_MODE } from "./Checkout";
+import Checkout from "./Checkout";
 
 const CATEGORIES = [
   { key: "all", label: "All Fragrances" },
@@ -13,6 +13,7 @@ const CATEGORIES = [
 
 const INITIAL_COUNT = 6;    // 2 rows initially
 const LOAD_MORE_STEP = 6; // Load 2 more rows per click
+const TEST_MODE = false;
 
 export default function Shop({ addToCart }) {
   const { category } = useParams();
@@ -69,18 +70,18 @@ const filteredProducts = products1
       return 0;
     });
 
-  const visibleProducts = filteredProducts.slice(0, visibleCount);
+const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
 
   return (
     <div className="gz-shop-page">
-      {/* Shop Luxury Hero Banner */}
+ {/* Shop Luxury Hero Banner */}
       <section className="gz-shop-hero">
         <div className="gz-shop-hero-glow" />
-        <p className="gz-shop-kicker">Extrait de Parfum • 1998 Reserve</p>
-        <h1 className="gz-shop-title">THE FRAGRANCE COLLECTION</h1>
+        <p className="gz-shop-kicker">GAZRAN 1998 • ALL FRAGRANCES</p>
+        <h1 className="gz-shop-title">FIND YOUR SIGNATURE SCENT</h1>
         <p className="gz-shop-subtitle">
-          Small-batch macerated extraits crafted for lasting sillage and refined poise. Select a scent or reserve for Singapore boutique pickup.
+          From fresh citrus and juicy fruits to warm woods, rich oud and sweet gourmand blends, discover a fragrance that feels like you.
         </p>
       </section>
 
@@ -204,9 +205,9 @@ const filteredProducts = products1
             )}
           </>
         ) : (
-          <div className="gz-shop-empty">
+         <div className="gz-shop-empty">
             <h3>No Fragrances Matched Your Filter</h3>
-            <p>Try clearing your search or explore our full 1998 Reserve lineup.</p>
+            <p>Try clearing your search or explore the full Gazran collection.</p>
             <button
               type="button"
               className="gz-btn-gold"
@@ -216,16 +217,16 @@ const filteredProducts = products1
                 setVisibleCount(INITIAL_COUNT);
               }}
             >
-              View All Fragrances
+              Shop All Fragrances
             </button>
           </div>
         )}
 
-        {/* Bottom Boutique Callout */}
+        {/* Bottom Showroom Callout */}
         <div className="gz-shop-bottom-cta">
           <div>
-            <p className="gz-shop-kicker">Personalized Concierge</p>
-            <h3>Need Help Choosing Your Signature Extrait?</h3>
+            <p className="gz-shop-kicker">GAZRAN 1998 • SHOWROOM</p>
+            <h3>Need Help Finding Your Signature Scent?</h3>
           </div>
           <Link to="/cart" className="gz-btn-outline">
             Review Cart & Checkout →

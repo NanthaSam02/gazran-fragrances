@@ -16,7 +16,7 @@ export default function Footer({ cartCount = 0 }) {
           {/* Column 1: Brand + Social Links */}
           <div>
             <h4 className="gz-footer-heading">Gazran Fragrances</h4>
-            <p className="gz-footer-tagline">Best fragrance in the world</p>
+            <p className="gz-footer-tagline">Find a fragrance that feels like you.</p>
 
             <div className="gz-footer-top">
               <Link to="/" className="gz-footer-logo-box" onClick={scrollToTop}>
@@ -81,25 +81,30 @@ export default function Footer({ cartCount = 0 }) {
           {/* Column 2: Help (Separate Pages) */}
           <div>
             <h4 className="gz-footer-heading">Help</h4>
-            <ul className="gz-footer-links">
-              <li>
-                <Link to="/terms-and-conditions" onClick={scrollToTop}>
-                  Terms & Conditions
-                </Link>
-              </li>
-              <li>
-                <Link to="/faq" onClick={scrollToTop}>
-                  FAQ
-                </Link>
-              </li>
+         <ul className="gz-footer-links">
               <li>
                 <Link to="/about" onClick={scrollToTop}>
-                  About
+                  About Gazran
+                </Link>
+              </li>
+              <li>
+                <Link to="/showroom" onClick={scrollToTop}>
+                  Visit Our Showroom
                 </Link>
               </li>
               <li>
                 <Link to="/how-it-works" onClick={scrollToTop}>
-                  How It Works
+                  Ordering & Collection
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" onClick={scrollToTop}>
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms-and-conditions" onClick={scrollToTop}>
+                  Terms & Conditions
                 </Link>
               </li>
             </ul>
@@ -127,14 +132,18 @@ export default function Footer({ cartCount = 0 }) {
                   admin@gazranfragrances.com
                 </a>
               </li>
-             <a
-  href="https://www.google.com/maps/place/GAZRAN+FRAGRANCES/@1.3063023,103.8589018,17z/data=!3m1!4b1!4m6!3m5!1s0x31da19b016e6b157:0x8d1d6c79a919f1ac!8m2!3d1.3063023!4d103.8589018!16s%2Fg%2F11n52n5__d?hl=en-SG&entry=ttu"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="gz-footer-location-link"
->
-  1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628Your Shop Address Here
-</a>
+            <a
+                href="https://www.google.com/maps/place/GAZRAN+FRAGRANCES/@1.3063023,103.8589018,17z/data=!3m1!4b1!4m6!3m5!1s0x31da19b016e6b157:0x8d1d6c79a919f1ac!8m2!3d1.3063023!4d103.8589018!16s%2Fg%2F11n52n5__d?hl=en-SG&entry=ttu"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="gz-footer-location-link"
+              >
+                1 Syed Alwi Road
+                <br />
+                #03-01, Song Lin Building
+                <br />
+                Singapore 207628
+              </a>
             </ul>
           </div>
         </div>

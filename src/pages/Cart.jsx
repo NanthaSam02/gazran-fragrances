@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Cart.css";
 
 export default function Cart({
@@ -7,6 +7,7 @@ export default function Cart({
   updateQuantity,
   removeFromCart,
 }) {
+  const navigate = useNavigate();
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const shippingFee = 0;
   const grandTotal = cartTotal + shippingFee;
@@ -184,9 +185,30 @@ export default function Cart({
               </Link>
 
               <div className="gz-boutique-note">
+                <div
+                className="gz-cart-policy-box"
+                role="button"
+                tabIndex={0}
+                onClick={() => navigate("/privacy-policy")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate("/privacy-policy");
+                  }
+                }}
+              >
                 <p>
-                  <strong>Boutique Pickup Available:</strong> 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628.
+                  <strong>Order & Payment Policy:</strong> Please review our{" "}
+                  <Link
+                    to="/privacy-policy"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Privacy Policy
+                  </Link>{" "}
+                  for payment proof handling, invoice storage, and WhatsApp order
+                  confirmation details.
                 </p>
+              </div>
               </div>
             </aside>
           </div>
