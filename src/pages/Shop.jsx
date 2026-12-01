@@ -199,7 +199,7 @@ const visibleProducts = filteredProducts.slice(0, visibleCount);
                     setVisibleCount((prev) => prev + LOAD_MORE_STEP)
                   }
                 >
-                  Load More Fragrances ({filteredProducts.length - visibleCount} remaining)
+                  Load More 
                 </button>
               </div>
             )}

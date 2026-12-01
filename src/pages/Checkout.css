@@ -1365,3 +1365,56 @@
 .gz-verify-status-list .is-pending {
   color: #8a3b12;
 }
+/* Mobile-only quick jump to Official Invoice when verified/saved */
+.gz-mobile-invoice-jump {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .gz-mobile-invoice-jump {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--gz-espresso, #33251F);
+    color: var(--gz-ivory, #F6F1E8);
+    border: 1px solid var(--gz-antique-gold, #B4935B);
+  }
+
+  .gz-mobile-invoice-jump span {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .gz-mobile-invoice-jump small {
+    display: block;
+    font-size: 11px;
+    color: #e3c178;
+    margin-top: 2px;
+  }
+
+  .gz-mobile-invoice-jump button {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--gz-antique-gold, #B4935B);
+    background: var(--gz-antique-gold, #B4935B);
+    color: var(--gz-espresso, #33251F);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+}
+.gz-shipping-locked-note {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(51, 37, 31, 0.08);
+  border-left: 3px solid var(--gz-antique-gold, #B4935B);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--gz-espresso, #33251F);
+}

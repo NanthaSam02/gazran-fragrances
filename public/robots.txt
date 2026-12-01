@@ -1,0 +1,37 @@
+User-agent: *
+Allow: /
+Allow: /shop
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: Googlebot
+Allow: /
+Allow: /shop
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /shop
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /shop
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /shop
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /shop
+Disallow: /cart
+Disallow: /checkout
+
+Sitemap: https://www.gazranfragrances.com/sitemap.xml

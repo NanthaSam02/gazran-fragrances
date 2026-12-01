@@ -60,14 +60,14 @@ export default function ProductCard({ product, addToCart }) {
         >
           <img
             src={product.image}
-            alt={product.name}
+            alt={`${product.name} — Gazran 1998 Extrait de Parfum bottle`}
             loading="lazy"
             decoding="async"
             className="gz-card-img front"
           />
           <img
             src={product.hoverImage || product.image}
-            alt={`${product.name} hover`}
+            alt={`${product.name} — fragrance presentation`}
             loading="lazy"
             decoding="async"
             className="gz-card-img hover"
@@ -76,7 +76,7 @@ export default function ProductCard({ product, addToCart }) {
           {product.notesImage && (
             <img
               src={product.notesImage}
-              alt={`${product.name} fragrance notes`}
+              alt={`${product.name} — fragrance notes pyramid`}
               loading="lazy"
               decoding="async"
               className="gz-card-img notes"

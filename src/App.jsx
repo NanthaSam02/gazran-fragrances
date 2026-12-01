@@ -13,6 +13,7 @@ import About from "./pages/About";
 import HowItWorks from "./pages/HowItWorks";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ScrollToTop from "./components/ScrollToTop";
+import GeoMeta from "./components/GeoMeta";
 import SeoManager from "./components/SeoManager";   
 
 export default function App() {
@@ -96,6 +97,7 @@ export default function App() {
 
         {/* Page Routes */}
         <main style={{ flex: 1 }}>
+          <GeoMeta />
           <ScrollToTop />
       
 <SeoManager />

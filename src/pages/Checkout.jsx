@@ -808,7 +808,13 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     <strong className="gz-shipping-price">Free ($0.00)</strong>
                   </button>
                 </div>
-
+{paymentConfirmed && (
+                  <p className="gz-shipping-locked-note">
+                    Locked after invoice confirmation. To change delivery or
+                    pickup, use <strong>Start New Order / Clear Invoice</strong>{" "}
+                    on your Official Invoice.
+                  </p>
+                )}
                 {shippingMode === "pickup" ? (
                   <div className="gz-pickup-box gz-reveal">
                     <strong>Boutique Pickup Location:</strong>
@@ -857,7 +863,25 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                   </div>
                 )}
               </div>
-
+{isOrderVerified && invoiceData && (
+                <div className="gz-mobile-invoice-jump">
+                  <div>
+                    <span>Invoice Ready • {invoiceData.invoiceNo}</span>
+                    <small>{invoiceData.paidDisplay}</small>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      invoiceRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start",
+                      })
+                    }
+                  >
+                    View Invoice ↓
+                  </button>
+                </div>
+              )}
               {/* 02. Customer Details */}
               <div className="gz-checkout-card gz-fade-up">
                 <div className="gz-step-head">

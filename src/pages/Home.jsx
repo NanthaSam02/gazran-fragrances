@@ -53,7 +53,7 @@ useEffect(() => {
 <section className="gz-hero">
   <img
     src="/images/black-hover.webp"
-    alt="Gazran Fragrances Atelier"
+    alt="Gazran Fragrances Singapore Atelier signature oud bottle"
     className="gz-hero-bg-img"
   />
       
@@ -173,7 +173,10 @@ useEffect(() => {
             onMouseLeave={() => setHoveredBottle(null)}
           >
             <div className="gz-bottle-thumb">
-              <img src="/images/black-hover.webp" alt="Gazran Oud Syndicate" />
+              <img
+                src="/images/black-hover.webp"
+                alt="Gazran 1998 Oud Syndicate Extrait de Parfum bottle"
+              />
             </div>
             <h3>OUD SYNDICATE</h3>
           </Link>
@@ -198,7 +201,10 @@ useEffect(() => {
             onMouseLeave={() => setHoveredBottle(null)}
           >
             <div className="gz-bottle-thumb">
-              <img src="/images/yellow-hover.webp" alt="Gazran Millionaire" />
+              <img
+                src="/images/yellow-hover.webp"
+                alt="Gazran 1998 Millionaire Extrait de Parfum bottle"
+              />
             </div>
             <h3>MILLIONAIRE</h3>
           </Link>

@@ -22,7 +22,7 @@ export default function Footer({ cartCount = 0 }) {
               <Link to="/" className="gz-footer-logo-box" onClick={scrollToTop}>
                 <img
                   src="/images/gazran-logo.png"
-                  alt="GAZRAN 1998"
+                  alt="GAZRAN 1998 — Gazran Fragrances Logo"
                   className="gz-footer-brand-img"
                 />
               </Link>
