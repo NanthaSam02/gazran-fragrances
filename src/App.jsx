@@ -10,6 +10,7 @@ import Checkout from "./pages/Checkout";
 import Terms from "./pages/Terms";
 import Faq from "./pages/Faq";
 import About from "./pages/About";
+import BookVisit from "./pages/BookVisit";
 import HowItWorks from "./pages/HowItWorks";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ScrollToTop from "./components/ScrollToTop";
@@ -133,6 +134,7 @@ export default function App() {
             <Route path="/terms-and-conditions" element={<Terms />} />
             <Route path="/faq" element={<Faq />} />
             <Route path="/about" element={<About />} />
+            <Route path="/book-visit" element={<BookVisit />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           </Routes>

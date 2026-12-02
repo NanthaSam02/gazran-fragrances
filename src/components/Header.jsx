@@ -26,7 +26,11 @@ export default function Header({ cartCount = 0 }) {
         <div className="gz-nav-container">
           {/* Left: Brand Logo */}
           <Link to="/" className="gz-logo" onClick={closeMenu}>
-            GAZRAN
+            <img
+              src="/images/gazran-logo.png"
+              alt="GAZRAN 1998 — Gazran Fragrances"
+              className="gz-logo-img"
+            />
           </Link>
 
           {/* Mobile Hamburger Button */}
@@ -64,13 +68,16 @@ export default function Header({ cartCount = 0 }) {
               <div className="gz-dropdown-menu">
                 <div className="gz-dropdown-card">
                   <Link to="/shop" onClick={closeMenu} className="gz-dropdown-item">
-                    All Perfumes
+                    All Fragrances
                   </Link>
-                  <Link to="/shop/oud" onClick={closeMenu} className="gz-dropdown-item">
-                    Oud & Reserve
+                  <Link to="/shop/own-creations" onClick={closeMenu} className="gz-dropdown-item">
+                    Own Creations
                   </Link>
-                  <Link to="/shop/fresh" onClick={closeMenu} className="gz-dropdown-item">
-                    Fresh & Woody
+                  <Link to="/shop/inspired-edition" onClick={closeMenu} className="gz-dropdown-item">
+                    Inspired Edition
+                  </Link>
+                  <Link to="/shop/1998-reserve" onClick={closeMenu} className="gz-dropdown-item">
+                    1998 Reserve
                   </Link>
                 </div>
               </div>

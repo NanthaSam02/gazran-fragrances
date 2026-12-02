@@ -1,5 +1,23 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  SHIPPING_RATES,
+  SHIPPING_PREF_KEY,
+  calculateShippingFee,
+  formatSgd,
+  formatShippingCost,
+  getFreeShippingStatus,
+} from "../utils/shipping";
 import "./Cart.css";
+
+function readInitialShippingMode() {
+  try {
+    const saved = localStorage.getItem(SHIPPING_PREF_KEY);
+    return saved && SHIPPING_RATES[saved] ? saved : "singapore";
+  } catch {
+    return "singapore";
+  }
+}
 
 export default function Cart({
   cart = [],
@@ -8,9 +26,20 @@ export default function Cart({
   removeFromCart,
 }) {
   const navigate = useNavigate();
+  const [shippingMode, setShippingMode] = useState(readInitialShippingMode);
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const shippingFee = 0;
+  const shippingFee = calculateShippingFee(shippingMode, cartTotal);
   const grandTotal = cartTotal + shippingFee;
+  const shippingStatus = getFreeShippingStatus(shippingMode, cartTotal);
+
+  const handleShippingModeChange = (mode) => {
+    setShippingMode(mode);
+    try {
+      localStorage.setItem(SHIPPING_PREF_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   return (
     <div className="gz-cart-page">
@@ -122,10 +151,10 @@ export default function Cart({
                           {/* Unit & Line Pricing */}
                           <div className="gz-cart-item-pricing">
                             <span className="gz-unit-price">
-                              ${item.price.toFixed(2)} each
+                              {formatSgd(item.price)} each
                             </span>
                             <strong className="gz-line-total">
-                              ${lineTotal.toFixed(2)}
+                              {formatSgd(lineTotal)}
                             </strong>
                           </div>
                         </div>
@@ -143,41 +172,74 @@ export default function Cart({
 
               <div className="gz-summary-rows">
                 <div className="gz-concierge-header">
-  <img
-    src="/images/gr-logo.png"
-    alt="GAZRAN 1998"
-    className="gz-concierge-logo-img"
-  />
-  <span className="gz-summary-kicker">1998 Reserve Concierge</span>
-</div>
-                {/* <div className="gz-summary-row">
-                  <span>Subtotal ({totalItems} items)</span>
-                  <span>${cartTotal.toFixed(2)}</span>
-                </div> */}
+                  <img
+                    src="/images/gr-logo.png"
+                    alt="GAZRAN 1998"
+                    className="gz-concierge-logo-img"
+                  />
+                  <span className="gz-summary-kicker">1998 Reserve Concierge</span>
+                </div>
 
                 <div className="gz-summary-row">
-                  <span>Singapore Courier / Pickup</span>
+                  <span>
+                    Subtotal ({totalItems} {totalItems === 1 ? "item" : "items"})
+                  </span>
+                  <strong>{formatSgd(cartTotal)}</strong>
+                </div>
+
+                <div
+                  className="gz-cart-shipping-picker"
+                  role="radiogroup"
+                  aria-label="Shipping or Pickup Method"
+                >
+                  {["singapore", "overseas", "pickup"].map((modeKey) => {
+                    const rate = SHIPPING_RATES[modeKey];
+                    const modeFee = calculateShippingFee(modeKey, cartTotal);
+                    return (
+                      <button
+                        key={modeKey}
+                        type="button"
+                        role="radio"
+                        aria-checked={shippingMode === modeKey}
+                        onClick={() => handleShippingModeChange(modeKey)}
+                        className={`gz-cart-ship-pill ${
+                          shippingMode === modeKey ? "active" : ""
+                        }`}
+                      >
+                        <span>{rate.label}</span>
+                        <strong>
+                          {modeFee === 0 ? "Free" : `SGD $${rate.baseFee}`}
+                        </strong>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="gz-summary-row">
+                  <span>{SHIPPING_RATES[shippingMode].label}</span>
                   <span>
                     {shippingFee === 0 ? (
-                      <strong className="gz-free-tag">Complimentary</strong>
+                      <strong className="gz-free-tag">Free</strong>
                     ) : (
-                      `$${shippingFee.toFixed(2)}`
+                      <strong>{formatShippingCost(shippingFee)}</strong>
                     )}
                   </span>
                 </div>
 
-                {/* {cartTotal < 100 && (
-                  <p className="gz-shipping-hint">
-                    Add <strong>${(100 - cartTotal).toFixed(2)}</strong> more for complimentary islandwide delivery.
-                  </p>
-                )} */}
+                <p
+                  className={`gz-shipping-hint ${
+                    shippingStatus.qualified ? "is-free" : ""
+                  }`}
+                >
+                  {shippingStatus.message}
+                </p>
               </div>
 
               <div className="gz-summary-divider" />
 
               <div className="gz-summary-total">
                 <span>Estimated Total</span>
-                <strong>${grandTotal.toFixed(2)}</strong>
+                <strong>{formatSgd(grandTotal)}</strong>
               </div>
 
               <Link to="/checkout" className="gz-checkout-cta">

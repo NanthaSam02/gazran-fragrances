@@ -3,13 +3,40 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import "./Shop.css";
 import ProductCard from "../components/ProductCard";
 import { products1 } from "../data/products1";
-import Checkout from "./Checkout";
 
 const CATEGORIES = [
   { key: "all", label: "All Fragrances" },
-  { key: "oud", label: "Oud & Reserve" },
-  { key: "fresh", label: "Fresh & Woody" },
+  { key: "own-creations", label: "Own Creations" },
+  { key: "inspired-edition", label: "Inspired Edition" },
+  { key: "1998-reserve", label: "1998 Reserve" },
 ];
+
+const HERO_COPY = {
+  all: {
+    kicker: "GAZRAN 1998 • ALL FRAGRANCES",
+    title: "FIND YOUR SIGNATURE SCENT",
+    subtitle:
+      "From fresh citrus and juicy fruits to warm woods, rich oud and sweet gourmand blends, discover a fragrance that feels like you.",
+  },
+  "own-creations": {
+    kicker: "GAZRAN 1998 • OWN CREATIONS",
+    title: "OWN CREATIONS",
+    subtitle:
+      "Original house signatures crafted exclusively by Gazran — featuring Ivory Oud and Caramel Oud.",
+  },
+  "inspired-edition": {
+    kicker: "GAZRAN 1998 • INSPIRED EDITION",
+    title: "INSPIRED EDITION",
+    subtitle:
+      "Our full curated lineup of 100ml Extrait de Parfum fragrances across fresh, floral, woody, oud, and gourmand profiles.",
+  },
+  "1998-reserve": {
+    kicker: "GAZRAN 1998 • EXCLUSIVE COLLECTION",
+    title: "1998 RESERVE",
+    subtitle:
+      "Our upcoming exclusive reserve collection — currently in private maceration and arriving soon.",
+  },
+};
 
 const INITIAL_COUNT = 6;    // 2 rows initially
 const LOAD_MORE_STEP = 6; // Load 2 more rows per click
@@ -70,19 +97,19 @@ const filteredProducts = products1
       return 0;
     });
 
-const visibleProducts = filteredProducts.slice(0, visibleCount);
+  const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
+  const isReserveComingSoon = activeCategory === "1998-reserve";
+  const hero = HERO_COPY[activeCategory] || HERO_COPY.all;
 
   return (
     <div className="gz-shop-page">
- {/* Shop Luxury Hero Banner */}
+      {/* Shop Luxury Hero Banner */}
       <section className="gz-shop-hero">
         <div className="gz-shop-hero-glow" />
-        <p className="gz-shop-kicker">GAZRAN 1998 • ALL FRAGRANCES</p>
-        <h1 className="gz-shop-title">FIND YOUR SIGNATURE SCENT</h1>
-        <p className="gz-shop-subtitle">
-          From fresh citrus and juicy fruits to warm woods, rich oud and sweet gourmand blends, discover a fragrance that feels like you.
-        </p>
+        <p className="gz-shop-kicker">{hero.kicker}</p>
+        <h1 className="gz-shop-title">{hero.title}</h1>
+        <p className="gz-shop-subtitle">{hero.subtitle}</p>
       </section>
 
       {/* Non-Stop Luxury Gold Ticker Strip */}
@@ -119,7 +146,16 @@ const visibleProducts = filteredProducts.slice(0, visibleCount);
               <button
                 key={cat.key}
                 type="button"
-                onClick={() => handleCategoryChange(cat.key)}
+                role="tab"
+                aria-selected={activeCategory === cat.key}
+                onClick={(e) => {
+                  e.currentTarget.scrollIntoView({
+                    behavior: "smooth",
+                    inline: "nearest",
+                    block: "nearest",
+                  });
+                  handleCategoryChange(cat.key);
+                }}
                 className={`gz-filter-pill ${activeCategory === cat.key ? "active" : ""}`}
               >
                 {cat.label}
@@ -154,29 +190,55 @@ const visibleProducts = filteredProducts.slice(0, visibleCount);
         </div>
 
         {/* Count Info */}
-        <div className="gz-shop-meta">
-          <span>
-            Showing <strong>{visibleProducts.length}</strong> of{" "}
-            <strong>{filteredProducts.length}</strong> fragrances
-          </span>
-          {(activeCategory !== "all" || searchQuery) && (
-            <button
-              type="button"
-              className="gz-reset-btn"
-              onClick={() => {
-                handleCategoryChange("all");
-                setSearchQuery("");
-                setSortBy("featured");
-                setVisibleCount(INITIAL_COUNT);
-              }}
-            >
-              Reset Filters
-            </button>
-          )}
-        </div>
+        {!isReserveComingSoon && (
+          <div className="gz-shop-meta">
+            <span>
+              Showing <strong>{visibleProducts.length}</strong> of{" "}
+              <strong>{filteredProducts.length}</strong> fragrances
+            </span>
+            {(activeCategory !== "all" || searchQuery) && (
+              <button
+                type="button"
+                className="gz-reset-btn"
+                onClick={() => {
+                  handleCategoryChange("all");
+                  setSearchQuery("");
+                  setSortBy("featured");
+                  setVisibleCount(INITIAL_COUNT);
+                }}
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
+        )}
 
-        {/* Products Grid */}
-        {visibleProducts.length > 0 ? (
+        {/* Dedicated 1998 Reserve Coming Soon Experience OR Products Grid */}
+        {isReserveComingSoon ? (
+          <div className="gz-reserve-coming-soon">
+            <span className="gz-reserve-pill">Coming Soon</span>
+            <h2>1998 Reserve — Exclusive Collection</h2>
+            <p>
+              Our future flagship reserve collection is currently in small-batch maceration at our Singapore atelier. Explore our in-house Own Creations or browse the full Inspired Edition lineup while 1998 Reserve prepares for launch.
+            </p>
+            <div className="gz-reserve-actions">
+              <button
+                type="button"
+                className="gz-btn-gold"
+                onClick={() => handleCategoryChange("own-creations")}
+              >
+                Explore Own Creations
+              </button>
+              <button
+                type="button"
+                className="gz-btn-outline"
+                onClick={() => handleCategoryChange("all")}
+              >
+                Shop All Fragrances
+              </button>
+            </div>
+          </div>
+        ) : visibleProducts.length > 0 ? (
           <>
             <div className="gz-shop-grid">
               {visibleProducts.map((item) => (

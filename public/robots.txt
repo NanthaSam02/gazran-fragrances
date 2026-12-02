@@ -1,37 +1,42 @@
 User-agent: *
 Allow: /
-Allow: /shop
+Allow: /llms.txt
 Disallow: /cart
-Disallow: /checkout
 
 User-agent: Googlebot
 Allow: /
-Allow: /shop
+Allow: /llms.txt
 Disallow: /cart
-Disallow: /checkout
+
+User-agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+Disallow: /cart
+
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Disallow: /cart
 
 User-agent: OAI-SearchBot
 Allow: /
-Allow: /shop
+Allow: /llms.txt
 Disallow: /cart
-Disallow: /checkout
 
 User-agent: ChatGPT-User
 Allow: /
-Allow: /shop
+Allow: /llms.txt
 Disallow: /cart
-Disallow: /checkout
 
 User-agent: PerplexityBot
 Allow: /
-Allow: /shop
+Allow: /llms.txt
 Disallow: /cart
-Disallow: /checkout
 
 User-agent: ClaudeBot
 Allow: /
-Allow: /shop
+Allow: /llms.txt
 Disallow: /cart
-Disallow: /checkout
 
+# LLM Brand Fact Sheet: https://www.gazranfragrances.com/llms.txt
 Sitemap: https://www.gazranfragrances.com/sitemap.xml

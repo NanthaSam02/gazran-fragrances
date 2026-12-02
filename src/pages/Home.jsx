@@ -75,7 +75,7 @@ useEffect(() => {
             <Link to="/shop" className="gz-btn-gold">
               SHOP ALL FRAGRANCES
             </Link>
-            <Link to="/showroom" className="gz-btn-outline">
+            <Link to="/book-visit" className="gz-btn-outline">
               VISIT OUR SHOWROOM
             </Link>
           </div>
@@ -86,16 +86,29 @@ useEffect(() => {
   
       </section>
 
-    {/* Meet Gazran Intro Section */}
-      <section className="gz-brand-banner">
-        <h2>MEET GAZRAN</h2>
-        <p>
-          Gazran is a Singapore-based fragrance brand with a collection spanning fresh, floral, fruity, woody, oud and gourmand scents. Explore online or visit our showroom to discover your favourites.
-        </p>
-        <div style={{ marginTop: "16px" }}>
-          <Link to="/about" className="gz-btn-outline">
-            Our Story
-          </Link>
+      {/* A Family Legacy in Fragrance Split Section */}
+      <section className="gz-legacy-section">
+        <div className="gz-legacy-container">
+          <div className="gz-legacy-media">
+            <img
+              src="/images/family-legacy.jpeg"
+              alt="Gazran 1998 family perfumery craft and fragrance blending in Singapore"
+              className="gz-legacy-img"
+            />
+          </div>
+          <div className="gz-legacy-content">
+            <span className="gz-legacy-kicker">GAZRAN 1998</span>
+            <h2 className="gz-legacy-title">A Family Legacy in Fragrance</h2>
+            <p className="gz-legacy-copy">
+              Gazran is a family-owned fragrance house based in Singapore, shaped by four generations of perfumery heritage and over 25 years of family business experience.
+            </p>
+            <p className="gz-legacy-copy">
+              We specialise in inspired fragrances, original creations, distinctive oud blends and exclusive perfume gift sets. From recreating well-loved scent profiles to crafting something uniquely our own, we carry our family's passion into fragrances to wear, gift and remember.
+            </p>
+            <Link to="/about" className="gz-legacy-cta">
+              DISCOVER OUR STORY →
+            </Link>
+          </div>
         </div>
       </section>
      {/* Discover Gazran Section */}

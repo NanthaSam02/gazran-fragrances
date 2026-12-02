@@ -25,7 +25,7 @@ export default function Faq() {
 
           <h3>How can I reach your team for custom queries?</h3>
           <p>
-            Call or WhatsApp us at +65 83890798, or email admin@gazranfragrances.com and we will respond promptly.
+            Call or WhatsApp us at +65 96622429, or email admin@gazranfragrances.com and we will respond promptly.
           </p>
         </div>
       </div>

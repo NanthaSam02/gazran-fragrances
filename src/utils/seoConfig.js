@@ -13,7 +13,7 @@ export const SEO_ROUTES = {
   "/shop": {
     title: "Shop Fragrances | Gazran 1998 Luxury Perfume Collection",
     description:
-      "Browse all Gazran 1998 perfumes across Oud & Reserve and Fresh & Woody collections. Available in 100ml Extrait de Parfum with Singapore and overseas delivery.",
+      "Browse all Gazran 1998 perfumes across Own Creations and Inspired Edition collections. Available in 100ml Extrait de Parfum with Singapore and overseas delivery.",
     keywords:
       "buy luxury perfume, Gazran shop, oud reserve perfume, fresh woody extrait de parfum, 100ml perfume",
     robots: "index, follow",
@@ -24,6 +24,14 @@ export const SEO_ROUTES = {
       "Learn the story behind Gazran 1998, our fragrance craftsmanship, and visit our Singapore boutique at Song Lin Building.",
     keywords:
       "About Gazran 1998, perfume heritage, Singapore fragrance boutique, artisan perfumery",
+    robots: "index, follow",
+  },
+  "/book-visit": {
+    title: "Book Your Showroom Visit | Gazran 1998 Singapore",
+    description:
+      "Choose a date and one-hour SGT time slot to visit the Gazran Fragrances showroom in Singapore at 1 Syed Alwi Rd, #03-01 Song Lin Building.",
+    keywords:
+      "Gazran showroom visit, book appointment Singapore perfume boutique, Gazran 1998 booking",
     robots: "index, follow",
   },
   "/contact": {

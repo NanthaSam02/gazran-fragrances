@@ -2,6 +2,8 @@
   background-color: #111312;
   color: #f4ece1;
   min-height: 100vh;
+  width: 100%;
+  min-width: 0;
 }
 
 /* Hero Banner */
@@ -77,9 +79,12 @@
 
 /* Catalog Container */
 .gz-shop-catalog {
-  max-width: 980px;
+  max-width: 1020px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
   padding: 32px 24px 72px;
+  box-sizing: border-box;
 }
 
 /* Toolbar: Category Pills + Search + Sort */
@@ -89,6 +94,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
   padding-bottom: 18px;
   border-bottom: 1px solid rgba(212, 175, 106, 0.2);
 }
@@ -96,17 +103,34 @@
 .gz-filter-pills {
   display: flex;
   flex-wrap: nowrap;
-  gap: 8px;
-  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: pan-x pan-y;
+  padding: 2px 0;
+}
+
+.gz-filter-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .gz-filter-pill {
+  flex: 0 0 auto;
+  flex-shrink: 0;
   font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 9px 16px;
+  padding: 8px 13px;
   border-radius: 999px;
   border: 1px solid rgba(212, 175, 106, 0.35);
   background: rgba(22, 34, 28, 0.72);
@@ -153,8 +177,8 @@
 }
 
 .gz-shop-search {
-  width: 210px;
-  min-width: 180px;
+  width: 190px;
+  min-width: 160px;
 }
 
 .gz-shop-search::placeholder {
@@ -275,6 +299,57 @@
   color: #e3c178;
 }
 
+/* Dedicated 1998 Reserve Coming Soon Card */
+.gz-reserve-coming-soon {
+  margin-top: 28px;
+  text-align: center;
+  padding: 68px 28px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 0%, rgba(36, 54, 45, 0.72) 0%, rgba(17, 22, 19, 0.96) 75%);
+  border: 1px solid rgba(212, 175, 106, 0.36);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+}
+
+.gz-reserve-pill {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 106, 0.55);
+  background: rgba(212, 175, 106, 0.12);
+  color: #e3c178;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.gz-reserve-coming-soon h2 {
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #f8f2e8;
+  margin: 0 auto 12px;
+}
+
+.gz-reserve-coming-soon p {
+  max-width: 560px;
+  margin: 0 auto 28px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 16px;
+  line-height: 1.7;
+  color: rgba(244, 236, 225, 0.8);
+}
+
+.gz-reserve-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
 /* Empty State */
 .gz-shop-empty {
   text-align: center;
@@ -333,14 +408,21 @@
 /* Responsive */
 @media (max-width: 1024px) {
   .gz-shop-toolbar {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
   }
 
   .gz-filter-pills {
-    flex-wrap: wrap;
+    width: 100%;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    padding: 2px 2px 4px;
   }
 
   .gz-shop-controls {
+    width: 100%;
+    min-width: 0;
     flex-wrap: wrap;
     margin-left: 0;
   }
@@ -355,6 +437,11 @@
     padding: 28px 14px 64px;
   }
 
+  .gz-filter-pills {
+    gap: 8px;
+    padding: 2px 2px 6px;
+  }
+
   .gz-shop-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -363,6 +450,10 @@
   .gz-shop-search {
     width: 100%;
     min-width: 0;
+  }
+
+  .gz-shop-select {
+    max-width: 100%;
   }
 }
 

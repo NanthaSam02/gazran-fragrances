@@ -1,0 +1,523 @@
+.gz-visit-page {
+  background-color: var(--gz-ivory, #F6F1E8);
+  color: var(--gz-espresso, #33251F);
+  min-height: 85vh;
+  padding: 120px 20px 44px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.gz-visit-shell {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.gz-visit-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.gz-visit-kicker {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #5D533C;
+  margin: 0 0 12px;
+}
+
+.gz-visit-title {
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(34px, 5vw, 46px);
+  font-weight: 500;
+  line-height: 1.06;
+  color: var(--gz-espresso, #33251F);
+  margin: 0 auto 14px;
+  max-width: 390px;
+}
+
+.gz-visit-subtitle {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(51, 37, 31, 0.86);
+  margin: 0 auto 10px;
+  max-width: 440px;
+}
+
+.gz-visit-required-note {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12.5px;
+  font-style: italic;
+  color: rgba(51, 37, 31, 0.72);
+  margin: 0;
+}
+
+/* Booking Form */
+.gz-visit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gz-visit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.gz-visit-label {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gz-espresso, #33251F);
+}
+
+.gz-visit-label-muted {
+  font-weight: 400;
+  color: rgba(51, 37, 31, 0.75);
+}
+
+.gz-visit-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 14px;
+  background-color: #FAF6EE;
+  border: 1px solid rgba(180, 147, 91, 0.65);
+  border-radius: 6px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14px;
+  color: var(--gz-espresso, #33251F);
+  outline: none;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.gz-visit-input::placeholder {
+  color: rgba(51, 37, 31, 0.5);
+}
+
+.gz-visit-input:focus {
+  border-color: var(--gz-deep-olive, #49523A);
+  box-shadow: 0 0 0 3px rgba(73, 82, 58, 0.12);
+  background-color: #FFFFFF;
+}
+
+/* +65 Mobile Input Group */
+.gz-visit-phone-group {
+  display: flex;
+  align-items: stretch;
+  height: 44px;
+  background-color: #FAF6EE;
+  border: 1px solid rgba(180, 147, 91, 0.65);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.gz-visit-phone-group:focus-within {
+  border-color: var(--gz-deep-olive, #49523A);
+  box-shadow: 0 0 0 3px rgba(73, 82, 58, 0.12);
+  background-color: #FFFFFF;
+}
+
+.gz-visit-phone-prefix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-right: 1px solid rgba(180, 147, 91, 0.55);
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gz-espresso, #33251F);
+  background-color: rgba(216, 199, 174, 0.22);
+  user-select: none;
+}
+
+.gz-visit-phone-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0 14px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14px;
+  color: var(--gz-espresso, #33251F);
+  outline: none;
+}
+
+.gz-visit-phone-input::placeholder {
+  color: rgba(51, 37, 31, 0.5);
+}
+
+/* Date Picker Control */
+.gz-visit-date-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 14px;
+  background-color: #FAF6EE;
+  border: 1px solid rgba(180, 147, 91, 0.65);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.gz-visit-date-wrap:focus-within {
+  border-color: var(--gz-deep-olive, #49523A);
+  box-shadow: 0 0 0 3px rgba(73, 82, 58, 0.12);
+  background-color: #FFFFFF;
+}
+
+.gz-visit-date-display {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14px;
+  color: var(--gz-espresso, #33251F);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gz-visit-date-display.placeholder {
+  color: rgba(51, 37, 31, 0.5);
+}
+
+.gz-visit-date-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gz-espresso, #33251F);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.gz-visit-icon-sep {
+  width: 1px;
+  height: 18px;
+  background-color: rgba(180, 147, 91, 0.5);
+}
+
+.gz-visit-native-date {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Custom Time Slot Selector */
+.gz-visit-slot-wrap {
+  position: relative;
+}
+
+.gz-visit-slot-trigger {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #FAF6EE;
+  border: 1px solid rgba(180, 147, 91, 0.65);
+  border-radius: 6px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14px;
+  color: var(--gz-espresso, #33251F);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.gz-visit-slot-trigger.placeholder {
+  color: rgba(51, 37, 31, 0.55);
+}
+
+.gz-visit-slot-trigger:focus {
+  outline: none;
+  border-color: var(--gz-deep-olive, #49523A);
+  box-shadow: 0 0 0 3px rgba(73, 82, 58, 0.12);
+  background-color: #FFFFFF;
+}
+
+.gz-visit-slot-chevron {
+  transition: transform 0.2s ease;
+  color: var(--gz-espresso, #33251F);
+  flex-shrink: 0;
+}
+
+.gz-visit-slot-chevron.open {
+  transform: rotate(180deg);
+}
+
+.gz-visit-slot-list {
+  margin-top: 6px;
+  padding: 4px 0;
+  list-style: none;
+  background-color: #FAF6EE;
+  border: 1px solid rgba(180, 147, 91, 0.72);
+  border-radius: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+  box-shadow: 0 12px 28px rgba(51, 37, 31, 0.12);
+}
+
+.gz-visit-slot-option {
+  padding: 9px 14px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13.5px;
+  color: var(--gz-espresso, #33251F);
+  cursor: pointer;
+  border-bottom: 1px solid rgba(180, 147, 91, 0.2);
+  transition: background-color 0.16s ease;
+}
+
+.gz-visit-slot-option:last-child {
+  border-bottom: none;
+}
+
+.gz-visit-slot-option:hover {
+  background-color: rgba(73, 82, 58, 0.11);
+}
+
+.gz-visit-slot-option.selected {
+  background-color: rgba(73, 82, 58, 0.2);
+  font-weight: 600;
+}
+
+.gz-visit-helper {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12.5px;
+  color: rgba(51, 37, 31, 0.78);
+  margin: 4px 0 0;
+}
+
+.gz-visit-error {
+  padding: 11px 14px;
+  border-radius: 6px;
+  background-color: rgba(168, 56, 43, 0.08);
+  border: 1px solid rgba(168, 56, 43, 0.35);
+  color: #7d251b;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gz-visit-submit-btn {
+  margin-top: 6px;
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--gz-deep-olive, #49523A);
+  border-radius: 4px;
+  background-color: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(73, 82, 58, 0.22);
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.22s ease;
+}
+
+.gz-visit-submit-btn:hover:not(:disabled) {
+  background-color: #3a422e;
+  border-color: var(--gz-antique-gold, #B4935B);
+  transform: translateY(-1px);
+}
+
+.gz-visit-submit-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+/* Confirmation Screen */
+.gz-visit-confirm {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gz-visit-check-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--gz-deep-olive, #49523A);
+  color: var(--gz-deep-olive, #49523A);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.gz-visit-diamond-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 180px;
+  margin: 4px auto 22px;
+}
+
+.gz-visit-diamond-line {
+  flex: 1;
+  height: 1px;
+  background-color: var(--gz-antique-gold, #B4935B);
+}
+
+.gz-visit-diamond-shape {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.gz-visit-confirm-copy {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(51, 37, 31, 0.9);
+  margin: 0 0 14px;
+  max-width: 440px;
+}
+
+.gz-visit-confirm-closing {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--gz-espresso, #33251F);
+  margin: 4px 0 26px;
+}
+
+/* Gold-Bordered YOUR VISIT Card */
+.gz-visit-summary-card {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  background-color: rgba(250, 246, 238, 0.72);
+  padding: 18px 22px 20px;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.gz-visit-summary-heading {
+  text-align: center;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gz-espresso, #33251F);
+  padding-bottom: 12px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid rgba(180, 147, 91, 0.45);
+}
+
+.gz-visit-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14.5px;
+  color: var(--gz-espresso, #33251F);
+  margin-bottom: 12px;
+}
+
+.gz-visit-summary-row:last-child {
+  margin-bottom: 0;
+}
+
+.gz-visit-summary-icon {
+  color: #5D4B3B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Quick WhatsApp + Email Actions */
+.gz-visit-notify-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.gz-visit-wa-btn {
+  width: 100%;
+  box-sizing: border-box;
+  height: 44px;
+  border-radius: 4px;
+  border: 1px solid rgba(73, 82, 58, 0.6);
+  background-color: rgba(73, 82, 58, 0.08);
+  color: var(--gz-deep-olive, #49523A);
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.gz-visit-wa-btn:hover {
+  background-color: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
+}
+
+.gz-visit-back-link {
+  margin-top: 18px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14px;
+  color: var(--gz-espresso, #33251F);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: opacity 0.2s ease;
+}
+
+.gz-visit-back-link:hover {
+  opacity: 0.72;
+}
+
+/* Bottom Brand Mark */
+.gz-visit-footer-mark {
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(180, 147, 91, 0.6);
+  text-align: center;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  color: var(--gz-espresso, #33251F);
+  text-transform: uppercase;
+}
+
+@media (max-width: 540px) {
+  .gz-visit-page {
+    padding: 102px 16px 36px;
+  }
+
+  .gz-visit-summary-card {
+    padding: 16px 16px 18px;
+  }
+}

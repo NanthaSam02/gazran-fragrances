@@ -7,7 +7,7 @@
     <title>GAZRAN 1998 — Extrait de Parfum</title>
     <meta
       name="description"
-      content="Gazran Fragrances (Gazran 1998) — Singapore-based fragrance house crafting Extrait de Parfum across fresh, floral, fruity, woody, oud, and gourmand scents in SGD."
+      content="Gazran 1998 (Gazran Fragrances) — Family-owned luxury fragrance house in Singapore with 4 generations of perfumery heritage. Shop inspired fragrances, original creations, oud blends, and gift sets in SGD."
     />
     <link rel="canonical" href="https://www.gazranfragrances.com/" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
@@ -16,25 +16,201 @@
       {
         "@context": "https://schema.org",
         "@type": ["Store", "LocalBusiness"],
+        "@id": "https://www.gazranfragrances.com/#store",
         "name": "Gazran Fragrances",
         "alternateName": "Gazran 1998",
+        "description": "Family-owned luxury fragrance house in Singapore shaped by four generations of perfumery heritage and over 25 years of family business experience, specialising in inspired fragrances, original creations, distinctive oud blends, and exclusive perfume gift sets.",
         "url": "https://www.gazranfragrances.com",
         "logo": "https://www.gazranfragrances.com/images/gazran-logo.png",
-        "telephone": "+65 8389 0798",
+        "telephone": "+65 96622429",
         "email": "admin@gazranfragrances.com",
-        "priceRange": "SGD",
+        "priceRange": "SGD $",
+        "priceCurrency": "SGD",
+        "currenciesAccepted": "SGD",
+        "paymentAccepted": "PayNow QR, Debit Card, Credit Card",
         "address": {
           "@type": "PostalAddress",
-          "streetAddress": "1 Syed Alwi Road, #03-01, Song Lin Building",
+          "streetAddress": "1 Syed Alwi Rd, #03-01 Song Lin Building",
           "addressLocality": "Singapore",
           "postalCode": "207628",
           "addressCountry": "SG"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 1.3063023,
+          "longitude": 103.8589018
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday"
+            ],
+            "opens": "10:00",
+            "closes": "21:00"
+          }
+        ],
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "contactType": "24/7 Scent Advisor & Customer Support",
+            "telephone": "+65 96622429",
+            "email": "admin@gazranfragrances.com",
+            "url": "https://wa.me/6596622429",
+            "areaServed": ["SG", "Worldwide"],
+            "availableLanguage": ["English"]
+          }
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Gazran 1998 Luxury Fragrance Collections",
+          "itemListElement": [
+            {
+              "@type": "OfferCatalog",
+              "name": "Own Creations",
+              "description": "Original house signatures crafted exclusively by Gazran — Ivory Oud and Caramel Oud (100ml Extrait de Parfum, SGD $55).",
+              "url": "https://www.gazranfragrances.com/shop/own-creations"
+            },
+            {
+              "@type": "OfferCatalog",
+              "name": "Inspired Edition",
+              "description": "Inspired fragrances across citrus, fruity, floral, woody, oud, and gourmand profiles (100ml Extrait de Parfum, SGD $55).",
+              "url": "https://www.gazranfragrances.com/shop/inspired-edition"
+            },
+            {
+              "@type": "OfferCatalog",
+              "name": "1998 Reserve",
+              "description": "Upcoming exclusive fragrance collection — Coming Soon.",
+              "url": "https://www.gazranfragrances.com/shop/1998-reserve"
+            },
+            {
+              "@type": "OfferCatalog",
+              "name": "Oud Blends & Perfume Gift Sets",
+              "description": "Distinctive oud blends and exclusive perfume gift sets available online and at our Singapore showroom.",
+              "url": "https://www.gazranfragrances.com/shop"
+            }
+          ]
+        },
+        "makesOffer": {
+          "@type": "Offer",
+          "priceCurrency": "SGD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://www.gazranfragrances.com/shop",
+          "shippingDetails": [
+            {
+              "@type": "OfferShippingDetails",
+              "name": "Singapore Delivery (SGD $10; Free above SGD $150)",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": 10,
+                "currency": "SGD"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "SG"
+              },
+              "freeShippingThreshold": {
+                "@type": "DeliveryChargeSpecification",
+                "appliesToDeliveryMethod": "http://purl.org/goodrelations/v1#DeliveryModeParcelService",
+                "eligibleTransactionVolume": {
+                  "@type": "PriceSpecification",
+                  "price": 150.01,
+                  "priceCurrency": "SGD"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "name": "International Delivery (SGD $25; Free above SGD $250)",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": 25,
+                "currency": "SGD"
+              },
+              "freeShippingThreshold": {
+                "@type": "DeliveryChargeSpecification",
+                "eligibleTransactionVolume": {
+                  "@type": "PriceSpecification",
+                  "price": 250.01,
+                  "priceCurrency": "SGD"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "name": "Boutique / Showroom Pickup (Free)",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": 0,
+                "currency": "SGD"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "SG"
+              }
+            }
+          ]
         },
         "sameAs": [
           "https://www.facebook.com/profile.php?id=61586247068858",
           "https://www.instagram.com/gazranperfumer/",
           "https://www.youtube.com/@gazranperfumer/shorts",
-          "https://www.tiktok.com/@gazranperfumer"
+          "https://www.tiktok.com/@gazranperfumer",
+          "https://wa.me/6596622429"
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How can I book a visit to the Gazran 1998 showroom in Singapore?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can book a one-hour showroom appointment online at https://www.gazranfragrances.com/book-visit with daily slots available from 10:00 AM to 9:00 PM SGT at 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the shipping rates and free-delivery thresholds in SGD?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "All prices are in Singapore Dollars (SGD $). Singapore Delivery is SGD $10 and becomes Free for orders above SGD $150. International Delivery is SGD $25 and becomes Free for orders above SGD $250."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Gazran Fragrances offer free boutique or showroom pickup in Singapore?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Boutique / Showroom Pickup is Free at our Singapore showroom located at 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What fragrance collections does Gazran 1998 offer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Gazran 1998 specialises in Own Creations (Ivory Oud and Caramel Oud), Inspired Edition fragrances, distinctive Oud blends, exclusive Perfume Gift Sets, and the upcoming 1998 Reserve collection across citrus, fruity, floral, woody, oud, and gourmand profiles."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I contact the 24/7 Scent Advisor and what payment methods are accepted?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Reach our 24/7 Scent Advisor on WhatsApp at +65 96622429 (https://wa.me/6596622429) or email admin@gazranfragrances.com. Accepted payment methods are PayNow QR and Debit / Credit Card."
+            }
+          }
         ]
       }
     </script>

@@ -1,21 +1,32 @@
-# Gazran Fragrances (Gazran 1998)
+# Gazran 1998 (Gazran Fragrances)
 
-> Gazran is a Singapore-based fragrance brand offering citrus, fruity, floral, woody, oud, and gourmand scents online and at our Singapore showroom.
+> Gazran 1998 (Gazran Fragrances) is a family-owned luxury fragrance house based in Singapore, shaped by four generations of perfumery heritage and over 25 years of family business experience. We specialise in inspired fragrances, original creations, distinctive oud blends, and exclusive perfume gift sets.
 
 ## Brand & Location
-- **Brand Name:** Gazran Fragrances (Gazran 1998)
+- **Brand Name:** Gazran 1998 (Gazran Fragrances)
+- **Heritage:** Family-owned Singapore fragrance house; 4 generations of perfumery heritage and 25+ years of family business experience
 - **UEN:** 202607390D
-- **Showroom Address:** 1 Syed Alwi Road, #03-01, Song Lin Building, Singapore 207628
-- **Phone:** +65 8389 0798
-- **WhatsApp Order Support:** +65 9662 2429
+- **Showroom Address:** 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628
+- **Coordinates:** 1.3063023, 103.8589018
+- **Showroom Visits & Hours:** Daily slots from 10:00 AM – 9:00 PM SGT, bookable online at `https://www.gazranfragrances.com/book-visit`
+- **24/7 Scent Advisor (WhatsApp):** +65 96622429 (`https://wa.me/6596622429`)
+- **Phone:** +65 96622429
 - **Email:** admin@gazranfragrances.com
-- **Currency:** SGD (S$)
+- **Website:** `https://www.gazranfragrances.com`
 
-## Collections
+## Currency, Shipping & Payment Policy (SGD)
+- **Currency:** Singapore Dollars (`SGD $`)
+- **Singapore Delivery:** `SGD $10` (Free delivery for orders above `SGD $150`)
+- **International Delivery:** `SGD $25` (Free delivery for orders above `SGD $250`)
+- **Boutique / Showroom Pickup:** `Free` at 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628
+- **Accepted Payment Methods:** PayNow QR and Debit / Credit Card
+
+## Fragrance Collections
 - **All Fragrances:** Complete published fragrance catalog (`https://www.gazranfragrances.com/shop`)
-- **Own Creations:** Original house creations including Ivory Oud and Caramel Oud
-- **Inspired Edition:** Fragrances inspired by iconic international scent profiles
-- **1998 Reserve:** Exclusive upcoming collection (Coming Soon)
+- **Own Creations:** Original house creations crafted exclusively by Gazran — Ivory Oud and Caramel Oud (`SGD $55`, 100ml Extrait de Parfum, `https://www.gazranfragrances.com/shop/own-creations`)
+- **Inspired Edition:** Curated inspired fragrances across fresh, citrus, fruity, floral, woody, oud, and gourmand scent profiles (`https://www.gazranfragrances.com/shop/inspired-edition`)
+- **1998 Reserve:** Upcoming exclusive fragrance collection — Coming Soon (`https://www.gazranfragrances.com/shop/1998-reserve`)
+- **Specialties:** Inspired fragrances, original creations, distinctive oud blends, and exclusive perfume gift sets
 
 ## Scent Families
 - Citrus
@@ -26,9 +37,11 @@
 - Gourmand
 
 ## Key Pages
-- [Home](https://www.gazranfragrances.com/): Brand overview, featured scents, and showroom details
-- [Shop All Fragrances](https://www.gazranfragrances.com/shop): Full fragrance catalog with search and sorting
-- [About Gazran](https://www.gazranfragrances.com/about): Brand story and Singapore fragrance atelier
-- [Ordering & Collection](https://www.gazranfragrances.com/how-it-works): Singapore delivery, overseas delivery, and showroom pickup process
-- [FAQs](https://www.gazranfragrances.com/faq): Common questions on fragrances, ordering, and delivery
+- [Home](https://www.gazranfragrances.com/): Brand overview, family legacy, featured collections, and scent notes showcase
+- [Shop All Fragrances](https://www.gazranfragrances.com/shop): Full fragrance catalog in SGD with category filtering, search, and sorting
+- [About Gazran](https://www.gazranfragrances.com/about): Four-generation perfumery heritage and Singapore showroom details
+- [Book Your Showroom Visit](https://www.gazranfragrances.com/book-visit): Schedule a one-hour Singapore showroom consultation (10:00 AM – 9:00 PM SGT)
+- [Ordering & Collection](https://www.gazranfragrances.com/how-it-works): Singapore delivery, international delivery, and free showroom pickup process
+- [FAQs](https://www.gazranfragrances.com/faq): Fragrance longevity, showroom sampling, ordering in SGD, shipping rates, and WhatsApp advisor support
 - [Terms & Conditions](https://www.gazranfragrances.com/terms-and-conditions): Store policies and order terms
+- [Privacy Policy](https://www.gazranfragrances.com/privacy-policy): Customer privacy and order data handling

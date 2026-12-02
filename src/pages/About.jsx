@@ -1,29 +1,100 @@
-import "./InfoPages.css";
+import { Link } from "react-router-dom";
+import "./About.css";
 
 export default function About() {
   return (
-    <div className="gz-info-page">
-      <div className="gz-info-container">
-        <p className="gz-info-kicker">Our Heritage</p>
-        <h1 className="gz-info-title">About Gazran Fragrances</h1>
+    <div className="gz-about-page">
+      {/* Top Heritage Header */}
+      <section className="gz-about-hero">
+        <p className="gz-about-kicker">OUR HERITAGE</p>
+        <h1 className="gz-about-title">The Story of Gazran</h1>
+        <div className="gz-about-divider" />
+      </section>
 
-        <div className="gz-info-card">
-          <h3>Best Fragrance in the World</h3>
-          <p>
-            Gazran Fragrances was born from a passion for timeless Middle Eastern oud traditions blended with refined modern perfumery. Every bottle in our 1998 Reserve collection tells a story of depth, elegance, and individuality.
-          </p>
+      {/* Section 1: Fragrance Runs in Our Family */}
+      <section className="gz-about-family">
+        <div className="gz-about-wrap">
+          <div className="gz-about-family-grid">
+            <div className="gz-about-family-text">
+              <h2 className="gz-about-heading">
+                Fragrance Runs
+                <br />
+                in Our Family
+              </h2>
+              <div className="gz-about-rule" />
+              <p className="gz-about-copy">
+                Our family&apos;s connection to perfumery spans four generations. In 1998, our parents began a new chapter of that journey in Singapore. Today, Gazran carries that legacy forward, bringing together the knowledge passed down through our family and our own vision for its future. Fragrance has always been part of our lives, and Gazran is how we share that passion with you.
+              </p>
+            </div>
 
-          <h3>Small-Batch Maceration</h3>
-          <p>
-            We source rare aromatic resins, aged woods, and pure essential oils, allowing each blend to mature patiently so every note unfolds smoothly from the first spray to the final dry-down.
-          </p>
+            <div className="gz-about-media">
+              <img
+                src="/images/family-legacy.jpeg"
+                alt="Gazran 1998 family perfumery craft and fragrance blending in Singapore"
+                className="gz-about-img"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
-          <h3>Visit Our Singapore Atelier</h3>
-          <p>
-            Located at 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628, our boutique welcomes fragrance lovers to discover their personal signature scent.
+      {/* Section 2: Our Craft, Your Signature */}
+      <section className="gz-about-craft">
+        <div className="gz-about-wrap">
+          <h2 className="gz-about-heading">Our Craft, Your Signature</h2>
+          <div className="gz-about-rule" />
+          <p className="gz-about-copy">
+            As a family-owned fragrance house, we specialise in inspired fragrances, original creations, distinctive oud blends and exclusive perfume gift sets. From recreating well-loved scent profiles to developing our own creations, we believe fragrance should feel personal—a reflection of your character, a reminder of someone special or a memory you carry with you.
           </p>
         </div>
-      </div>
+      </section>
+
+      {/* Section 3: Experience Gazran in Singapore */}
+      <section className="gz-about-visit">
+        <div className="gz-about-wrap">
+          <h2 className="gz-about-heading">Experience Gazran in Singapore</h2>
+          <div className="gz-about-rule" />
+          <p className="gz-about-copy">
+            Visit our Singapore showroom to explore our collections, discover our oud blends and find a fragrance that feels like yours. Whether you are choosing your everyday signature or a thoughtful gift, we look forward to welcoming you into our family&apos;s world of fragrance.
+          </p>
+
+          <div className="gz-about-address-row">
+            <span className="gz-about-pin" aria-hidden="true">
+              <svg
+                width="18"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+              </svg>
+            </span>
+            <span className="gz-about-address-pipe" aria-hidden="true" />
+            <p className="gz-about-address-text">
+              1 Syed Alwi Road, #03-01, Song Lin Building,
+              <br />
+              Singapore 207628
+            </p>
+          </div>
+
+          <Link to="/shop" className="gz-about-cta">
+            <span>EXPLORE OUR FRAGRANCES</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Bottom Brand Signature Strip */}
+      <section className="gz-about-signature" aria-label="Gazran 1998">
+        <div className="gz-about-wrap">
+          <div className="gz-about-signature-line" />
+          <div className="gz-about-signature-mark">
+            <span className="gz-about-signature-brand">GAZRAN</span>
+            <span className="gz-about-signature-year">1998</span>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

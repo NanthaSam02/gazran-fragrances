@@ -759,3 +759,153 @@
   position: relative;
   z-index: 3;
 }
+
+/* A Family Legacy in Fragrance Split Section */
+.gz-legacy-section {
+  background: var(--gz-ivory, #F6F1E8);
+  padding: 84px 40px;
+  border-bottom: 1px solid rgba(180, 147, 91, 0.35);
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.gz-legacy-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.gz-legacy-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 560px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(180, 147, 91, 0.45);
+  background-color: var(--gz-cave-beige, #D8C7AE);
+  box-shadow: 0 18px 44px rgba(51, 37, 31, 0.14);
+}
+
+.gz-legacy-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.6s ease;
+}
+
+.gz-legacy-media:hover .gz-legacy-img {
+  transform: scale(1.03);
+}
+
+.gz-legacy-content {
+  min-width: 0;
+  text-align: left;
+}
+
+.gz-legacy-kicker {
+  display: inline-block;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gz-antique-gold, #B4935B);
+  margin-bottom: 14px;
+}
+
+.gz-legacy-title {
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(32px, 3.8vw, 48px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  color: var(--gz-espresso, #33251F);
+  margin: 0 0 22px;
+}
+
+.gz-legacy-copy {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 16px;
+  line-height: 1.75;
+  color: rgba(51, 37, 31, 0.88);
+  margin: 0 0 16px;
+}
+
+.gz-legacy-copy:last-of-type {
+  margin-bottom: 28px;
+}
+
+.gz-legacy-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1px solid var(--gz-deep-olive, #49523A);
+  background-color: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(73, 82, 58, 0.22);
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.gz-legacy-cta:hover {
+  background-color: #3a422e;
+  color: var(--gz-ivory, #F6F1E8);
+  border-color: var(--gz-antique-gold, #B4935B);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(58, 66, 46, 0.3);
+}
+
+@media (max-width: 900px) {
+  .gz-legacy-section {
+    padding: 64px 24px;
+  }
+
+  .gz-legacy-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .gz-legacy-media {
+    max-width: 520px;
+    max-height: 460px;
+    margin: 0 auto;
+  }
+
+  .gz-legacy-content {
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .gz-legacy-section {
+    padding: 48px 18px;
+  }
+
+  .gz-legacy-media {
+    max-height: 380px;
+    border-radius: 12px;
+  }
+
+  .gz-legacy-copy {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .gz-legacy-cta {
+    width: 100%;
+    max-width: 300px;
+  }
+}

@@ -1,0 +1,259 @@
+.gz-about-page {
+  background-color: var(--gz-ivory, #F6F1E8);
+  color: var(--gz-espresso, #33251F);
+  overflow-x: hidden;
+}
+
+.gz-about-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 32px;
+  box-sizing: border-box;
+}
+
+/* Top Heritage Header */
+.gz-about-hero {
+  background-color: var(--gz-ivory, #F6F1E8);
+  padding: 128px 24px 56px;
+  text-align: center;
+}
+
+.gz-about-kicker {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #7D6B4F;
+  margin: 0 0 14px;
+}
+
+.gz-about-title {
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(38px, 5vw, 56px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  color: var(--gz-espresso, #33251F);
+  margin: 0;
+}
+
+.gz-about-divider {
+  width: 64px;
+  height: 1px;
+  background-color: var(--gz-antique-gold, #B4935B);
+  margin: 26px auto 0;
+}
+
+.gz-about-rule {
+  width: 48px;
+  height: 1px;
+  background-color: var(--gz-antique-gold, #B4935B);
+  margin: 18px 0 24px;
+}
+
+/* Section 1: Fragrance Runs in Our Family */
+.gz-about-family {
+  background-color: var(--gz-ivory, #F6F1E8);
+  padding: 20px 0 76px;
+}
+
+.gz-about-family-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 52px;
+  align-items: center;
+}
+
+.gz-about-heading {
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(30px, 3.6vw, 42px);
+  font-weight: 500;
+  line-height: 1.12;
+  color: var(--gz-espresso, #33251F);
+  margin: 0;
+}
+
+.gz-about-copy {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 16px;
+  line-height: 1.75;
+  color: rgba(51, 37, 31, 0.9);
+  margin: 0;
+}
+
+.gz-about-media {
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  max-height: 520px;
+  overflow: hidden;
+  background-color: var(--gz-cave-beige, #D8C7AE);
+}
+
+.gz-about-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Section 2: Our Craft, Your Signature */
+.gz-about-craft {
+  background-color: var(--gz-cave-beige, #D8C7AE);
+  padding: 72px 0;
+}
+
+.gz-about-craft .gz-about-copy {
+  max-width: 860px;
+}
+
+/* Section 3: Experience Gazran in Singapore */
+.gz-about-visit {
+  background-color: var(--gz-ivory, #F6F1E8);
+  padding: 76px 0 52px;
+}
+
+/* Bottom Brand Signature Strip */
+.gz-about-signature {
+  background-color: var(--gz-ivory, #F6F1E8);
+  padding: 0 0 48px;
+}
+
+.gz-about-signature-line {
+  width: 100%;
+  height: 1px;
+  background-color: rgba(180, 147, 91, 0.42);
+  margin-bottom: 32px;
+}
+
+.gz-about-signature-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--gz-espresso, #33251F);
+}
+
+.gz-about-signature-brand {
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  color: var(--gz-espresso, #33251F);
+}
+
+.gz-about-signature-year {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+  margin-top: 4px;
+  color: rgba(51, 37, 31, 0.85);
+}
+
+.gz-about-visit .gz-about-copy {
+  max-width: 860px;
+}
+
+.gz-about-address-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
+  margin-bottom: 32px;
+}
+
+.gz-about-pin {
+  flex-shrink: 0;
+  color: #9A7B4F;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gz-about-address-pipe {
+  width: 1px;
+  align-self: stretch;
+  min-height: 40px;
+  background-color: rgba(180, 147, 91, 0.55);
+}
+
+.gz-about-address-text {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--gz-espresso, #33251F);
+  margin: 0;
+}
+
+.gz-about-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px 34px;
+  border-radius: 999px;
+  background-color: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
+  border: 1px solid var(--gz-deep-olive, #49523A);
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(73, 82, 58, 0.22);
+  transition: background-color 0.28s ease, border-color 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.gz-about-cta:hover {
+  background-color: #3a422e;
+  border-color: var(--gz-antique-gold, #B4935B);
+  color: var(--gz-ivory, #F6F1E8);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(58, 66, 46, 0.28);
+}
+
+@media (max-width: 820px) {
+  .gz-about-wrap {
+    padding: 0 22px;
+  }
+
+  .gz-about-hero {
+    padding: 108px 20px 40px;
+  }
+
+  .gz-about-family {
+    padding: 12px 0 56px;
+  }
+
+  .gz-about-family-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .gz-about-media {
+    max-height: 440px;
+  }
+
+  .gz-about-craft,
+  .gz-about-visit {
+    padding: 56px 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .gz-about-wrap {
+    padding: 0 18px;
+  }
+
+  .gz-about-cta {
+    width: 100%;
+    padding: 14px 20px;
+  }
+}

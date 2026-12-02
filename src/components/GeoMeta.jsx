@@ -7,49 +7,61 @@ const ROUTE_META = {
   "/": {
     title: "GAZRAN 1998 — Gazran Fragrances Singapore | Extrait de Parfum",
     description:
-      "Gazran Fragrances (Gazran 1998) in Singapore offers small-batch Extrait de Parfum across fresh, floral, fruity, woody, oud, and gourmand scents priced in SGD.",
+      "Gazran 1998 (Gazran Fragrances) — Family-owned Singapore fragrance house with 4 generations of heritage. Shop Own Creations, Inspired Edition, oud blends & gift sets in SGD ($10 SG delivery, free above SGD $150; free pickup).",
     robots: "index, follow",
   },
   "/shop": {
     title: "Shop All Fragrances (SGD) | GAZRAN 1998 Singapore",
     description:
-      "Browse the Gazran 1998 Extrait de Parfum collection in SGD. Explore oud, woody, fresh, floral, and signature 100ml blends with Singapore pickup or delivery.",
+      "Browse the Gazran 1998 Extrait de Parfum collection in SGD. Singapore delivery SGD $10 (free above SGD $150), International SGD $25 (free above SGD $250), or Free showroom pickup.",
     robots: "index, follow",
   },
-  "/shop/oud": {
-    title: "Oud & Reserve Collection (SGD) | GAZRAN 1998 Singapore",
+  "/shop/own-creations": {
+    title: "Own Creations (SGD) | GAZRAN 1998 Singapore",
     description:
-      "Shop Gazran 1998 Oud & Reserve Extrait de Parfum fragrances in SGD — aged oud, golden amber, and rich woody scents from our Singapore atelier.",
+      "Explore Gazran Fragrances Own Creations in SGD — Ivory Oud and Caramel Oud crafted exclusively by Gazran with Free showroom pickup or SGD delivery.",
     robots: "index, follow",
   },
-  "/shop/fresh": {
-    title: "Fresh & Woody Collection (SGD) | GAZRAN 1998 Singapore",
+  "/shop/inspired-edition": {
+    title: "Inspired Edition Collection (SGD) | GAZRAN 1998 Singapore",
     description:
-      "Shop Gazran 1998 Fresh & Woody Extrait de Parfum fragrances in SGD — vibrant citrus, aquatic, floral, and clean woody compositions.",
+      "Shop Gazran 1998 Inspired Edition Extrait de Parfum fragrances in SGD — vibrant fresh, floral, woody, oud, and gourmand compositions.",
+    robots: "index, follow",
+  },
+  "/shop/1998-reserve": {
+    title: "1998 Reserve — Coming Soon | GAZRAN 1998 Singapore",
+    description:
+      "1998 Reserve is an upcoming exclusive fragrance collection from Gazran Fragrances in Singapore. Coming soon.",
     robots: "index, follow",
   },
   "/about": {
     title: "About Gazran Fragrances — Heritage & Craft | GAZRAN 1998 Singapore",
     description:
-      "Discover the heritage behind Gazran Fragrances (Gazran 1998), small-batch maceration, and our Singapore showroom at 1 Syed Alwi Rd, #03-01 Song Lin Building.",
+      "Discover four generations of perfumery heritage behind Gazran 1998 and visit our Singapore showroom at 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628.",
+    robots: "index, follow",
+  },
+  "/book-visit": {
+    title: "Book Your Showroom Visit | GAZRAN 1998 Singapore",
+    description:
+      "Book a one-hour showroom consultation at Gazran Fragrances Singapore (1 Syed Alwi Rd, #03-01 Song Lin Building). Daily slots 10:00 AM – 9:00 PM SGT.",
     robots: "index, follow",
   },
   "/faq": {
     title: "Frequently Asked Questions | GAZRAN 1998 Singapore",
     description:
-      "Find answers on Gazran 1998 Extrait de Parfum longevity, sampling scents at our Singapore boutique, online ordering in SGD, and customer support.",
+      "Find answers on Gazran 1998 fragrances, SGD shipping rates, free pickup, showroom bookings, and 24/7 WhatsApp Scent Advisor support at +65 96622429.",
     robots: "index, follow",
   },
   "/how-it-works": {
     title: "How It Works — Online Order & Pickup | GAZRAN 1998 Singapore",
     description:
-      "Learn how to explore Gazran 1998 fragrances, add 100ml extraits to your bag, check out in SGD, and choose Singapore boutique pickup or delivery.",
+      "Order Gazran 1998 fragrances in SGD with PayNow QR or Debit/Credit Card: SGD $10 Singapore delivery (free above SGD $150), SGD $25 international (free above SGD $250), or Free showroom pickup.",
     robots: "index, follow",
   },
   "/terms-and-conditions": {
     title: "Terms & Conditions | GAZRAN 1998 Singapore",
     description:
-      "Read Gazran Fragrances terms and conditions covering online reservations, Singapore boutique pickup, delivery, returns, and small-batch craftsmanship.",
+      "Read Gazran Fragrances terms and conditions covering online reservations, Free Singapore showroom pickup, delivery in SGD, returns, and craftsmanship.",
     robots: "index, follow",
   },
   "/privacy-policy": {
@@ -61,13 +73,13 @@ const ROUTE_META = {
   "/cart": {
     title: "Your Fragrance Bag | GAZRAN 1998 Singapore",
     description:
-      "Review your selected Gazran 1998 Extrait de Parfum bottles and quantities in SGD before proceeding to checkout.",
+      "Review your selected Gazran 1998 fragrances in SGD with live Singapore delivery, international shipping, or Free boutique pickup estimates.",
     robots: "noindex, nofollow",
   },
   "/checkout": {
     title: "Checkout & Payment | GAZRAN 1998 Singapore",
     description:
-      "Complete your Gazran Fragrances reservation in SGD with Singapore delivery, overseas shipping, or complimentary boutique pickup in Singapore.",
+      "Complete your Gazran Fragrances order in SGD with PayNow QR or Debit/Credit Card, Singapore delivery (SGD $10, free above SGD $150), International delivery (SGD $25, free above SGD $250), or Free showroom pickup.",
     robots: "noindex, nofollow",
   },
 };
