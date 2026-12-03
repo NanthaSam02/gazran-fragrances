@@ -5,6 +5,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
+import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Terms from "./pages/Terms";
@@ -106,6 +107,7 @@ export default function App() {
             <Route path="/" element={<Home addToCart={addToCart} />} />
             <Route path="/shop" element={<Shop addToCart={addToCart} />} />
             <Route path="/shop/:category" element={<Shop addToCart={addToCart} />} />
+            <Route path="/product/:slug" element={<ProductDetail addToCart={addToCart} />} />
             
             <Route
               path="/cart"

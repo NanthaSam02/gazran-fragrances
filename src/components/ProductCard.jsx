@@ -1,63 +1,42 @@
-import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { getProductSlug } from "../data/products1";
 import "./ProductCard.css";
 
 export default function ProductCard({ product, addToCart }) {
   const [added, setAdded] = useState(false);
-  const [showNotes, setShowNotes] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
+  const [selectedSize, setSelectedSize] = useState("100ml");
+
+  const isComingSoon = Boolean(product.comingSoon);
+  const has10ml = Boolean(!isComingSoon && Number(product.prices?.["10ml"]) > 0);
+  const activeSize = has10ml && selectedSize === "10ml" ? "10ml" : "100ml";
+  const rawPrice = isComingSoon
+    ? null
+    : product.prices?.[activeSize] ?? product.price ?? null;
+  const hasPrice = !isComingSoon && rawPrice !== null && Number(rawPrice) > 0;
+  const detailPath = `/product/${getProductSlug(product)}`;
 
   const handleQuickAdd = (e) => {
+    e.preventDefault();
     e.stopPropagation();
-    addToCart(product, "100ml", 1);
+    if (isComingSoon || !hasPrice) return;
+    addToCart(product, activeSize, 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1200);
   };
 
-  const handleNotesToggle = (e) => {
-    e.stopPropagation();
-    setShowNotes((prev) => !prev);
-  };
-
-  const handleOpenPreview = (e) => {
-    e.stopPropagation();
-    if (showNotes && product.notesImage) {
-      setPreviewOpen(true);
-    }
-  };
-
-  const handleClosePreview = () => {
-    setPreviewOpen(false);
-  };
-
-  useEffect(() => {
-    if (!previewOpen) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setPreviewOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [previewOpen]);
-
-  const unitPrice = product.prices?.["100ml"] ?? product.price ?? 0;
-
   return (
-    <>
-      <div className={`gz-card ${showNotes ? "show-notes" : ""}`}>
-        <div
-          className={`gz-card-img-box ${showNotes && product.notesImage ? "can-preview" : ""}`}
-          onClick={handleOpenPreview}
+    <div className={`gz-card ${isComingSoon ? "is-coming-soon" : ""}`}>
+      <div className="gz-card-img-box">
+        <Link
+          to={detailPath}
+          className="gz-card-img-link"
+          aria-label={`View details for ${product.name}`}
         >
+          {isComingSoon && (
+            <span className="gz-coming-soon-badge">COMING SOON</span>
+          )}
+
           <img
             src={product.image}
             alt={`${product.name} — Gazran 1998 Extrait de Parfum bottle`}
@@ -72,106 +51,78 @@ export default function ProductCard({ product, addToCart }) {
             decoding="async"
             className="gz-card-img hover"
           />
+        </Link>
 
-          {product.notesImage && (
-            <img
-              src={product.notesImage}
-              alt={`${product.name} — fragrance notes pyramid`}
-              loading="lazy"
-              decoding="async"
-              className="gz-card-img notes"
-            />
-          )}
-
-          {showNotes && product.notesImage && (
-            <button
-              type="button"
-              onClick={handleOpenPreview}
-              className="gz-notes-preview-btn"
-              aria-label={`Open full-size fragrance notes for ${product.name}`}
-            >
-              <span className="gz-preview-icon" aria-hidden="true">⤢</span>
-              <span>Preview</span>
-            </button>
-          )}
-
-          {product.notesImage && (
-            <button
-              type="button"
-              onClick={handleNotesToggle}
-              aria-pressed={showNotes}
-              className={`gz-notes-toggle ${showNotes ? "is-active" : ""}`}
-            >
-              {showNotes ? "Bottle" : "Notes"}
-            </button>
-          )}
-
-          {/* Bottom-Right Animated '+' Button (Covers Watermark & Adds to Cart) */}
-         <button
-          type="button"
-          onClick={handleQuickAdd}
-          className={`gz-corner-plus ${added ? "is-added" : ""}`}
-          title="Add 100ml to Cart"
-          aria-label={`Add ${product.name} (100ml) to Cart`}
-        >
-          <span className="gz-plus-icon">{added ? "✓" : "+"}</span>
-        </button>
-        </div>
-
-        <div className="gz-card-info">
-          <p className="gz-card-kicker">{product.kicker}</p>
-          <h3 className="gz-card-title">{product.name}</h3>
-          {Number(product.ratingCount) > 0 && (
-            <div className="gz-card-stars">
-              {product.stars || "★★★★★"}
-            </div>
-          )}
-          <p className="gz-card-price">
-            ${Number(unitPrice).toFixed(2)}
-          </p>
-        </div>
+        {/* Bottom-Right Add to Cart OR non-clickable Coming Soon pill */}
+        {isComingSoon ? (
+          <span
+            className="gz-corner-coming-soon"
+            aria-disabled="true"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            COMING SOON
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            className={`gz-corner-plus ${added ? "is-added" : ""}`}
+            title={`Add ${activeSize} to Cart`}
+            aria-label={`Add ${product.name} (${activeSize}) to Cart`}
+          >
+            <span className="gz-plus-icon">{added ? "✓" : "+"}</span>
+          </button>
+        )}
       </div>
 
-      {previewOpen &&
-        product.notesImage &&
-        createPortal(
-          <div
-            className="gz-notes-modal-backdrop"
-            onClick={handleClosePreview}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${product.name} Fragrance Notes`}
-          >
-            <div
-              className="gz-notes-modal"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="gz-notes-modal-header">
-                <div className="gz-notes-modal-heading">
-                  <span className="gz-notes-modal-kicker">Fragrance Notes</span>
-                  <h4 className="gz-notes-modal-title">{product.name}</h4>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleClosePreview}
-                  className="gz-notes-modal-close"
-                  aria-label="Close full-size notes preview"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="gz-notes-modal-body">
-                <img
-                  src={product.notesImage}
-                  alt={`${product.name} full fragrance notes`}
-                  className="gz-notes-modal-img"
-                />
-              </div>
-            </div>
-          </div>,
-          document.body
+      <div className="gz-card-info">
+        <p className="gz-card-kicker">{product.kicker}</p>
+        <h3 className="gz-card-title">
+          <Link to={detailPath} className="gz-card-title-link">
+            {product.name}
+          </Link>
+        </h3>
+        {!isComingSoon && product.scentFamily && (
+          <p className="gz-card-scent">{product.scentFamily}</p>
         )}
-    </>
+        {Number(product.ratingCount) > 0 && (
+          <div className="gz-card-stars">{product.stars || "★★★★★"}</div>
+        )}
+        {has10ml && (
+          <div
+            className="gz-card-sizes"
+            role="group"
+            aria-label={`Select size for ${product.name}`}
+          >
+            <button
+              type="button"
+              className={`gz-size-pill ${activeSize === "100ml" ? "active" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedSize("100ml");
+              }}
+            >
+              100 mL
+            </button>
+            <button
+              type="button"
+              className={`gz-size-pill ${activeSize === "10ml" ? "active" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedSize("10ml");
+              }}
+            >
+              10 mL
+            </button>
+          </div>
+        )}
+        {hasPrice && (
+          <p className="gz-card-price">SGD ${Number(rawPrice).toFixed(2)}</p>
+        )}
+      </div>
+    </div>
   );
 }

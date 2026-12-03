@@ -319,7 +319,24 @@
 }
 
 .gz-product-grid .gz-card-img-box {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
+}
+
+.gz-collection-section .gz-card-scent {
+  color: var(--gz-deep-olive, #49523A);
+  font-weight: 600;
+}
+
+.gz-collection-section .gz-size-pill {
+  background: var(--gz-ivory, #F6F1E8);
+  border-color: var(--gz-sandstone, #B6A389);
+  color: var(--gz-espresso, #33251F);
+}
+
+.gz-collection-section .gz-size-pill.active {
+  background: var(--gz-deep-olive, #49523A);
+  border-color: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
 }
 
 .gz-view-all-wrap {

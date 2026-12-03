@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, Suspense } from "react";
 import { Link } from "react-router-dom";
 import "./Home.css";
-import { products } from "../data/products";
+import { products1 } from "../data/products1";
 import ProductCard from "../components/ProductCard";
 import { Canvas } from "@react-three/fiber";
 import BottleModel from "../components/BottleModel";
@@ -46,6 +46,10 @@ useEffect(() => {
       setMuted(!muted);
     }
   };
+
+  const discoverProducts = products1
+    .filter((item) => !item.isTestProduct && !item.comingSoon)
+    .slice(0, 6);
 
   return (
     <div>
@@ -119,12 +123,11 @@ useEffect(() => {
         </div>
 
         <div className="gz-product-grid">
-          {products.slice(0, 6).map((item) => (
+          {discoverProducts.map((item) => (
             <ProductCard
               key={item.id}
               product={item}
               addToCart={addToCart}
-              theme="dark"
             />
           ))}
         </div>

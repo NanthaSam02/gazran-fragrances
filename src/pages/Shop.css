@@ -122,6 +122,84 @@
   display: none;
 }
 
+.gz-scent-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px 0 4px;
+}
+
+.gz-scent-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.gz-scent-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.gz-scent-pill {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 106, 0.28);
+  background: rgba(17, 23, 20, 0.72);
+  color: rgba(244, 236, 225, 0.88);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.gz-scent-nav-btn {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  background: rgba(22, 34, 28, 0.92);
+  color: #f3d58d;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.gz-scent-nav-btn:hover {
+  border-color: #d4af6a;
+  background: rgba(34, 51, 42, 0.98);
+}
+
+.gz-scent-pill:hover {
+  border-color: #d4af6a;
+  color: #f3d58d;
+}
+
+.gz-scent-pill.active {
+  background: var(--gz-deep-olive, #49523A);
+  border-color: #d4af6a;
+  color: #f8f2e8;
+}
+
 .gz-filter-pill {
   flex: 0 0 auto;
   flex-shrink: 0;
@@ -429,6 +507,20 @@
 
   .gz-shop-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .gz-scent-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    touch-action: pan-x pan-y;
+    padding: 2px 2px 4px;
   }
 }
 

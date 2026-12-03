@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
 import "./Shop.css";
 import ProductCard from "../components/ProductCard";
 import { products1 } from "../data/products1";
@@ -9,6 +9,23 @@ const CATEGORIES = [
   { key: "own-creations", label: "Own Creations" },
   { key: "inspired-edition", label: "Inspired Edition" },
   { key: "1998-reserve", label: "1998 Reserve" },
+];
+
+const SCENT_FAMILIES = [
+  "All",
+  "Citrus",
+  "Fruity",
+  "Floral",
+  "Woody",
+  "Gourmand",
+  "Aromatic",
+  "Amber",
+  "Oud",
+  "Spicy",
+  "Musky",
+  "Aquatic",
+  "Leather",
+  "Tobacco",
 ];
 
 const HERO_COPY = {
@@ -45,34 +62,98 @@ const TEST_MODE = false;
 export default function Shop({ addToCart }) {
   const { category } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const normalizedParam = category?.toLowerCase() || "all";
   const activeCategory = CATEGORIES.some((c) => c.key === normalizedParam)
     ? normalizedParam
     : "all";
 
+  const scentParam = (searchParams.get("scent") || "").trim().toLowerCase();
+  const selectedScent =
+    SCENT_FAMILIES.find((f) => f.toLowerCase() === scentParam) || "All";
+
   const [sortBy, setSortBy] = useState("featured");
   const [searchQuery, setSearchQuery] = useState("");
+  const scentListRef = useRef(null);
+  const [scentOverflow, setScentOverflow] = useState({
+    left: false,
+    right: false,
+  });
+
+  const updateScentOverflow = useCallback(() => {
+    const el = scentListRef.current;
+    if (!el) {
+      setScentOverflow({ left: false, right: false });
+      return;
+    }
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setScentOverflow((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right }
+    );
+  }, []);
+
+  useEffect(() => {
+    updateScentOverflow();
+    window.addEventListener("resize", updateScentOverflow);
+    return () => window.removeEventListener("resize", updateScentOverflow);
+  }, [updateScentOverflow, activeCategory]);
+
+  const scrollScentRow = (direction) => {
+    const el = scentListRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * 200, behavior: "smooth" });
+  };
   const [pagination, setPagination] = useState({
     category: activeCategory,
+    scent: selectedScent,
     count: INITIAL_COUNT,
   });
 
   const visibleCount =
-    pagination.category === activeCategory ? pagination.count : INITIAL_COUNT;
+    pagination.category === activeCategory && pagination.scent === selectedScent
+      ? pagination.count
+      : INITIAL_COUNT;
 
   const setVisibleCount = (updater) => {
     setPagination((prev) => {
       const currentCount =
-        prev.category === activeCategory ? prev.count : INITIAL_COUNT;
+        prev.category === activeCategory && prev.scent === selectedScent
+          ? prev.count
+          : INITIAL_COUNT;
       const nextCount =
         typeof updater === "function" ? updater(currentCount) : updater;
-      return { category: activeCategory, count: nextCount };
+      return { category: activeCategory, scent: selectedScent, count: nextCount };
     });
   };
 
   const handleCategoryChange = (catKey) => {
-    setPagination({ category: catKey, count: INITIAL_COUNT });
-    navigate(catKey === "all" ? "/shop" : `/shop/${catKey}`);
+    setPagination({ category: catKey, scent: selectedScent, count: INITIAL_COUNT });
+    const qs = searchParams.toString();
+    const targetPath = catKey === "all" ? "/shop" : `/shop/${catKey}`;
+    navigate(qs ? `${targetPath}?${qs}` : targetPath);
+  };
+
+  const handleScentChange = (family) => {
+    setPagination({ category: activeCategory, scent: family, count: INITIAL_COUNT });
+    const nextParams = new URLSearchParams(searchParams);
+    if (family === "All") {
+      nextParams.delete("scent");
+    } else {
+      nextParams.set("scent", family.toLowerCase());
+    }
+    setSearchParams(nextParams);
+  };
+
+  const handleResetFilters = () => {
+    setPagination({
+      category: "all",
+      scent: "All",
+      count: INITIAL_COUNT,
+    });
+    setSearchQuery("");
+    setSortBy("featured");
+    navigate("/shop");
   };
 
 const filteredProducts = products1
@@ -83,17 +164,34 @@ const filteredProducts = products1
         activeCategory === "all" ||
         (item.category && item.category.toLowerCase() === activeCategory.toLowerCase());
 
+      const itemFamilies = (item.scentFamily || "")
+        .split("/")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+      const matchesScent =
+        selectedScent === "All" ||
+        itemFamilies.includes(selectedScent.toLowerCase());
+
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||
         item.name?.toLowerCase().includes(q) ||
+        item.description?.toLowerCase().includes(q) ||
+        item.scentFamily?.toLowerCase().includes(q) ||
+        item.sku?.toLowerCase().includes(q) ||
         item.notes?.toLowerCase().includes(q);
 
-      return matchesCat && matchesSearch;
+      return matchesCat && matchesScent && matchesSearch;
     })
     .sort((a, b) => {
-      if (sortBy === "price-low") return Number(a.price) - Number(b.price);
-      if (sortBy === "price-high") return Number(b.price) - Number(a.price);
+      if (sortBy === "price-low" || sortBy === "price-high") {
+        const pA = a.comingSoon ? null : Number(a.prices?.["100ml"] ?? a.price);
+        const pB = b.comingSoon ? null : Number(b.prices?.["100ml"] ?? b.price);
+        if (pA === null && pB === null) return 0;
+        if (pA === null) return 1;
+        if (pB === null) return -1;
+        return sortBy === "price-low" ? pA - pB : pB - pA;
+      }
       return 0;
     });
 
@@ -189,6 +287,61 @@ const filteredProducts = products1
           </div>
         </div>
 
+        {/* Scent Family Filter Pills */}
+        {!isReserveComingSoon && (
+          <div className="gz-scent-bar">
+            {scentOverflow.left && (
+              <button
+                type="button"
+                className="gz-scent-nav-btn left"
+                aria-label="Scroll scent filters left"
+                onClick={() => scrollScentRow(-1)}
+              >
+                ‹
+              </button>
+            )}
+            <div
+              ref={scentListRef}
+              onScroll={updateScentOverflow}
+              className="gz-scent-pills"
+              role="tablist"
+              aria-label="Filter by Scent Family"
+            >
+              {SCENT_FAMILIES.map((family) => (
+                <button
+                  key={family}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedScent === family}
+                  onClick={(e) => {
+                    e.currentTarget.scrollIntoView({
+                      behavior: "smooth",
+                      inline: "nearest",
+                      block: "nearest",
+                    });
+                    handleScentChange(family);
+                  }}
+                  className={`gz-scent-pill ${
+                    selectedScent === family ? "active" : ""
+                  }`}
+                >
+                  {family === "All" ? "All Scents" : family}
+                </button>
+              ))}
+            </div>
+            {scentOverflow.right && (
+              <button
+                type="button"
+                className="gz-scent-nav-btn right"
+                aria-label="Scroll scent filters right"
+                onClick={() => scrollScentRow(1)}
+              >
+                ›
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Count Info */}
         {!isReserveComingSoon && (
           <div className="gz-shop-meta">
@@ -196,16 +349,13 @@ const filteredProducts = products1
               Showing <strong>{visibleProducts.length}</strong> of{" "}
               <strong>{filteredProducts.length}</strong> fragrances
             </span>
-            {(activeCategory !== "all" || searchQuery) && (
+            {(activeCategory !== "all" ||
+              selectedScent !== "All" ||
+              searchQuery) && (
               <button
                 type="button"
                 className="gz-reset-btn"
-                onClick={() => {
-                  handleCategoryChange("all");
-                  setSearchQuery("");
-                  setSortBy("featured");
-                  setVisibleCount(INITIAL_COUNT);
-                }}
+                onClick={handleResetFilters}
               >
                 Reset Filters
               </button>
@@ -273,11 +423,7 @@ const filteredProducts = products1
             <button
               type="button"
               className="gz-btn-gold"
-              onClick={() => {
-                handleCategoryChange("all");
-                setSearchQuery("");
-                setVisibleCount(INITIAL_COUNT);
-              }}
+              onClick={handleResetFilters}
             >
               Shop All Fragrances
             </button>

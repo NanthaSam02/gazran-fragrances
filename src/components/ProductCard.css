@@ -27,6 +27,25 @@
   cursor: pointer;
 }
 
+.gz-card-img-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  text-decoration: none;
+}
+
+.gz-card-title-link {
+  color: inherit;
+  text-decoration: none;
+  display: inline-block;
+  transition: opacity 0.2s ease;
+}
+
+.gz-card-title-link:hover {
+  opacity: 0.78;
+}
+
 /* Front, Hover & Notes Layers */
 .gz-card-img {
   position: absolute;
@@ -238,6 +257,133 @@
   font-weight: 600;
   color: var(--gz-espresso, #33251F);
   margin: 0;
+}
+
+.gz-coming-soon-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(17, 23, 20, 0.92);
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  color: #f3d58d;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.gz-corner-coming-soon {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 4;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(24, 30, 27, 0.92);
+  border: 1px solid rgba(180, 147, 91, 0.55);
+  color: #e3c178;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.gz-card-scent {
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(212, 175, 106, 0.9);
+  margin: 0 0 6px;
+  line-height: 1.3;
+}
+
+.gz-card-sizes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.gz-size-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(180, 147, 91, 0.45);
+  background: rgba(22, 34, 28, 0.65);
+  color: #f4ece1;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.gz-size-pill.active {
+  background: var(--gz-antique-gold, #B4935B);
+  border-color: var(--gz-antique-gold, #B4935B);
+  color: #141414;
+  font-weight: 700;
+}
+
+.gz-notes-modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gz-modal-coming-soon-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--gz-espresso, #33251F);
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  color: #f3d58d;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.gz-notes-modal-scent {
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(51, 37, 31, 0.78);
+}
+
+.gz-notes-modal-meta {
+  padding: 10px 20px;
+  background: var(--gz-ivory, #F6F1E8);
+  border-bottom: 1px solid rgba(180, 147, 91, 0.35);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 13px;
+  color: var(--gz-espresso, #33251F);
+}
+
+.gz-notes-modal-meta p {
+  margin: 0;
+}
+
+.gz-notes-modal-prices {
+  display: flex;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--gz-deep-olive, #49523A);
 }
 
 @media (max-width: 640px) {
