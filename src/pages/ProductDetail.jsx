@@ -4,6 +4,7 @@ import { useParams, Link } from "react-router-dom";
 import { products1, getProductSlug } from "../data/products1";
 import { formatSgd } from "../utils/shipping";
 import "./ProductDetail.css";
+import { useNavigate } from "react-router-dom";
 
 const COLLECTION_LABELS = {
   "own-creations": "Own Creations",
@@ -50,6 +51,16 @@ export default function ProductDetail({ addToCart }) {
     [product]
   );
 
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate("/shop");
+    }
+  };
+  
   const [galleryState, setGalleryState] = useState({
     slug: normalizedSlug,
     key: "page-2",
@@ -178,10 +189,14 @@ export default function ProductDetail({ addToCart }) {
   return (
     <div className="gz-pd-page">
       <div className="gz-pd-wrap">
-        <div className="gz-pd-topbar">
-          <Link to="/shop" className="gz-pd-back">
-            ← Back to All Fragrances
-          </Link>
+    <div className="gz-pd-topbar">
+          <button
+            type="button"
+            onClick={handleBack}
+            className="gz-pd-topbar-back-btn"
+          >
+            ← BACK
+          </button>
         </div>
 
         <div className="gz-pd-grid">
