@@ -17,8 +17,8 @@ export const TEST_MODE = false;
 const CHECKOUT_VAULT_KEY = "gz_checkout_vault_v1";
 const SHOP_UEN = "202607390D";
 const SHOP_PAYEE_NAME = "Gazran Fragrances";
-const SHOP_QR_IMAGE = "/images/gpay-qr.jpeg"; // Client QR image path (replace when client QR image is ready)
-const SHOP_UPI_ID = "gazran@upi"; // Client UPI ID (replace with client's exact UPI ID)
+const SHOP_QR_IMAGE = "/images/gpay-qr.jpeg";
+const HITPAY_CARD_URL = "https://checkout.hitpay.com/@gazran-global-pte-ltd";
 const SHOP_WHATSAPP = "6596622429"; // +65 96622429 (country code without +)
 const FORMSUBMIT_ENDPOINT =
   "https://formsubmit.co/ajax/admin@gazranfragrances.com";
@@ -69,16 +69,19 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     ...(vaultInit?.customer || {}),
   }));
 
-  const [paymentTab, setPaymentTab] = useState("qr"); // "qr" | "upi"
+  const [paymentTab, setPaymentTab] = useState("qr"); // "qr" | "card"
   const [qrRevealed, setQrRevealed] = useState(() =>
     Boolean(vaultInit?.invoiceData || vaultInit?.qrRevealed)
   );
   const [qrExpanded, setQrExpanded] = useState(false);
-  const [upiAppOpened, setUpiAppOpened] = useState(() =>
-    Boolean(vaultInit?.invoiceData || vaultInit?.upiAppOpened)
+  const [cardLinkOpened, setCardLinkOpened] = useState(() =>
+    Boolean(
+      vaultInit?.invoiceData ||
+        vaultInit?.cardLinkOpened ||
+        vaultInit?.upiAppOpened
+    )
   );
   const [qrPreviewOpen, setQrPreviewOpen] = useState(false);
-  const [copiedUpi, setCopiedUpi] = useState(false);
   const [proofFile, setProofFile] = useState(() => vaultInit?.proofFile || null); // { name, size, type, dataUrl }
   const [invoiceData, setInvoiceData] = useState(
     () => vaultInit?.invoiceData || null
@@ -91,12 +94,31 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
   const invoiceRef = useRef(null);
   const proofInputRef = useRef(null);
 
-  const hasOpenedPaymentMethod = qrRevealed || upiAppOpened;
+  const hasOpenedPaymentMethod = qrRevealed || cardLinkOpened;
   const hasRequiredProof = Boolean(proofFile?.name);
   const isOrderVerified = Boolean(
     invoiceData ||
       (hasOpenedPaymentMethod && hasRequiredProof && paymentConfirmed)
   );
+
+  useEffect(() => {
+    if (!qrPreviewOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setQrPreviewOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [qrPreviewOpen]);
 
   useEffect(() => {
     if (!clearConfirmOpen) return;
@@ -127,7 +149,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
         proofFile ||
         confirmedFlag ||
         qrRevealed ||
-        upiAppOpened ||
+        cardLinkOpened ||
         hasCustomerData ||
         shippingMode !== "singapore"
     );
@@ -151,7 +173,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
           invoiceData,
           paymentConfirmed: confirmedFlag,
           qrRevealed,
-          upiAppOpened,
+          cardLinkOpened,
         })
       );
     } catch {
@@ -176,7 +198,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
             invoiceData: compactInvoice,
             paymentConfirmed: confirmedFlag,
             qrRevealed,
-            upiAppOpened,
+            cardLinkOpened,
           })
         );
       } catch {
@@ -190,7 +212,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     customer,
     paymentConfirmed,
     qrRevealed,
-    upiAppOpened,
+    cardLinkOpened,
   ]);
 
   const handleStartNewOrder = () => {
@@ -211,9 +233,8 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     setPaymentConfirmed(false);
     setQrRevealed(false);
     setQrExpanded(false);
-    setUpiAppOpened(false);
+    setCardLinkOpened(false);
     setQrPreviewOpen(false);
-    setCopiedUpi(false);
     setErrorMsg("");
     setShippingMode("singapore");
     setCustomer({ ...EMPTY_CUSTOMER });
@@ -247,12 +268,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
   const payableDisplay = formatSgd(grandTotal);
   const shippingStatus = getFreeShippingStatus(shippingMode, subtotal);
 
-  const upiDeepLink = `upi://pay?pa=${encodeURIComponent(
-    SHOP_UPI_ID
-  )}&pn=${encodeURIComponent(SHOP_PAYEE_NAME)}&am=${grandTotal.toFixed(
-    2
-  )}&cu=SGD&tn=${encodeURIComponent(`${SHOP_PAYEE_NAME} Order`)}`;
-
   const handleOpenScanner = () => {
     setQrRevealed(true);
     setQrExpanded(true);
@@ -263,8 +278,8 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     setQrExpanded(false);
   };
 
-  const handleOpenUpiAppClick = () => {
-    setUpiAppOpened(true);
+  const handleOpenCardLinkClick = () => {
+    setCardLinkOpened(true);
     if (errorMsg) setErrorMsg("");
   };
 
@@ -282,12 +297,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     } catch {
       // Ignore storage errors
     }
-  };
-
-  const handleCopyUpi = () => {
-    navigator.clipboard?.writeText(SHOP_UPI_ID);
-    setCopiedUpi(true);
-    setTimeout(() => setCopiedUpi(false), 2000);
   };
 
   const handleProofChange = (e) => {
@@ -346,7 +355,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     }
     if (!hasOpenedPaymentMethod) {
       setErrorMsg(
-        'Please open the QR Scanner ("Open Scan") or click "Open UPI App" before confirming payment.'
+        'Please open the PayNow QR Scanner ("Open QR Scanner") or click "Pay via Card (HitPay)" before confirming payment.'
       );
       return false;
     }
@@ -367,11 +376,13 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     const invoiceNo = `INV-GZ-${Date.now().toString().slice(-6)}`;
     const dateStr = new Date().toLocaleString();
     const paymentMethodUsed =
-      qrRevealed && upiAppOpened
-        ? "QR Scanner & UPI App"
+      paymentTab === "card" && cardLinkOpened
+        ? "Debit / Credit Card (HitPay)"
+        : qrRevealed && cardLinkOpened
+        ? "PayNow QR & Debit / Credit Card (HitPay)"
         : qrRevealed
-        ? "QR Code Scanner"
-        : "UPI / GPay App";
+        ? `PayNow QR (UEN ${SHOP_UEN})`
+        : "Debit / Credit Card (HitPay)";
 
     return {
       invoiceNo,
@@ -537,7 +548,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     }
     if (!hasOpenedPaymentMethod) {
       setErrorMsg(
-        'Please open the QR Scanner ("Open Scan") or click "Open UPI App" first.'
+        'Please open the PayNow QR Scanner ("Open QR Scanner") or click "Pay via Card (HitPay)" first.'
       );
       return;
     }
@@ -1061,7 +1072,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                 </div>
               </div>
 
-              {/* 03. Double Tab Payment: Shop QR Code & Shop UPI ID */}
+              {/* 03. Double Tab Payment: PayNow QR & Debit / Credit Card (HitPay) */}
               <div className="gz-checkout-card gz-qr-section gz-fade-up">
                 <div className="gz-step-head">
                   <span className="gz-step-num">03</span>
@@ -1082,30 +1093,30 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     }`}
                     onClick={() => setPaymentTab("qr")}
                   >
-                    Scan Shop QR
+                    PayNow (QR)
                   </button>
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={paymentTab === "upi"}
+                    aria-selected={paymentTab === "card"}
                     className={`gz-pay-tab ${
-                      paymentTab === "upi" ? "active" : ""
+                      paymentTab === "card" ? "active" : ""
                     }`}
                     onClick={() => {
-                      setPaymentTab("upi");
+                      setPaymentTab("card");
                       setQrExpanded(false);
                     }}
                   >
-                    Shop UPI ID
+                    Debit / Credit Card
                   </button>
                 </div>
 
                 {paymentTab === "qr" ? (
                   <div className="gz-reveal">
                     <p className="gz-qr-hint">
-                      Tap <strong>Open Scan</strong> to reveal{" "}
-                      <strong>{SHOP_PAYEE_NAME}</strong> QR code and pay{" "}
-                      <strong>{payableDisplay}</strong>.
+                      Pay via <strong>PayNow (UEN {SHOP_UEN})</strong>. Tap{" "}
+                      <strong>Open QR Scanner</strong> to reveal the QR code and
+                      pay <strong>{payableDisplay}</strong>.
                     </p>
 
                     <div
@@ -1116,9 +1127,9 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                       {!qrExpanded ? (
                         <div className="gz-qr-collapsed-card">
                           <p className="gz-qr-collapsed-copy">
-                            QR scanner is kept hidden until you open it. Tap
-                            below to scan and pay{" "}
-                            <strong>{payableDisplay}</strong>.
+                            PayNow QR scanner is hidden by default to keep your
+                            checkout clean. Tap below to reveal the QR code and
+                            pay <strong>{payableDisplay}</strong>.
                           </p>
                           <button
                             type="button"
@@ -1127,14 +1138,14 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                             onClick={handleOpenScanner}
                           >
                             <span className="gz-scan-dot" />
-                            Open Scan
+                            Open QR Scanner
                           </button>
 
                           <div className="gz-qr-status-row">
                             <span>
                               {qrRevealed
-                                ? "Scanner Ready ✓ — Tap Open Scan to view QR"
-                                : "Scanner Hidden — Tap Open Scan to Reveal QR"}
+                                ? `PayNow UEN ${SHOP_UEN} Ready ✓`
+                                : `PayNow UEN: ${SHOP_UEN}`}
                             </span>
                             <strong>{payableDisplay}</strong>
                           </div>
@@ -1155,10 +1166,22 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                             </button>
                           </div>
 
-                          <div className="gz-qr-box">
+                          <div
+                            className="gz-qr-box gz-qr-box-clickable"
+                            role="button"
+                            tabIndex={0}
+                            aria-label="Preview full-size PayNow QR code"
+                            onClick={() => setQrPreviewOpen(true)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setQrPreviewOpen(true);
+                              }
+                            }}
+                          >
                             <img
                               src={SHOP_QR_IMAGE}
-                              alt={`${SHOP_PAYEE_NAME} Payment QR Scanner`}
+                              alt={`${SHOP_PAYEE_NAME} PayNow QR Code`}
                               className="gz-qr-img clear"
                             />
                             <div className="gz-scan-beam" aria-hidden="true" />
@@ -1170,19 +1193,18 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                               className="gz-qr-center-preview-btn"
                               onClick={() => setQrPreviewOpen(true)}
                             >
-                              ↗ Preview Full QR
+                              ↗ Preview
                             </button>
                           </div>
 
                           <div className="gz-qr-meta-row">
+                            <span>PayNow UEN: {SHOP_UEN}</span>
                             <span>Merchant: {SHOP_PAYEE_NAME}</span>
-                            <span>UEN: {SHOP_UEN}</span>
-                            <span>Shop UPI ID: {SHOP_UPI_ID}</span>
                           </div>
 
                           <div className="gz-qr-status-row">
                             <span>
-                              Scanner Opened ✓ — Scan & Pay Payable Amount
+                              Scanner Opened ✓ — Tap QR or Preview to enlarge
                             </span>
                             <strong>{payableDisplay}</strong>
                           </div>
@@ -1191,36 +1213,49 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     </div>
                   </div>
                 ) : (
-                  <div className="gz-upi-panel gz-reveal">
+                  <div className="gz-card-pay-panel gz-reveal">
+                    <span className="gz-card-pay-kicker">
+                      Debit / Credit Card • HitPay Secure Checkout
+                    </span>
+
                     <p className="gz-qr-hint">
-                      Copy <strong>{SHOP_PAYEE_NAME}</strong> UPI ID below or
-                      tap <strong>Open UPI App</strong> to launch your UPI / GPay
-                      app with <strong>{payableDisplay}</strong>.
+                      Click <strong>Pay via Card (HitPay)</strong> below to open
+                      our secure HitPay page in a new tab and enter your exact
+                      order total in <strong>SGD</strong>.
                     </p>
 
-                    <div className="gz-upi-copy-row">
+                    <div className="gz-card-amount-box">
                       <div>
-                        <span className="gz-upi-label">
-                          {SHOP_PAYEE_NAME} UPI ID
+                        <span className="gz-card-amount-label">
+                          Order Total to Enter (SGD)
                         </span>
-                        <strong className="gz-upi-value">{SHOP_UPI_ID}</strong>
+                        <strong className="gz-card-amount-val">
+                          {payableDisplay}
+                        </strong>
                       </div>
-                      <button
-                        type="button"
-                        className="gz-copy-pill-btn"
-                        onClick={handleCopyUpi}
-                      >
-                        {copiedUpi ? "Copied ✓" : "Copy UPI ID"}
-                      </button>
+                      <span className="gz-card-merchant-tag">
+                        {SHOP_PAYEE_NAME}
+                      </span>
                     </div>
 
                     <a
-                      href={upiDeepLink}
-                      onClick={handleOpenUpiAppClick}
-                      className="gz-upi-app-btn"
+                      href={HITPAY_CARD_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={handleOpenCardLinkClick}
+                      className="gz-hitpay-btn"
                     >
-                      Open UPI App ({payableDisplay}) ↗
+                      Pay via Card (HitPay) ↗
                     </a>
+
+                    <div className="gz-qr-status-row gz-card-pay-status">
+                      <span>
+                        {cardLinkOpened
+                          ? "HitPay Opened ✓ — Upload card receipt below"
+                          : "After card payment, upload your receipt screenshot below"}
+                      </span>
+                      <strong>{payableDisplay}</strong>
+                    </div>
                   </div>
                 )}
 
@@ -1264,8 +1299,8 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                         hasOpenedPaymentMethod ? "is-done" : "is-pending"
                       }
                     >
-                      {hasOpenedPaymentMethod ? "✓" : "•"} QR Scanner or UPI App
-                      Opened
+                      {hasOpenedPaymentMethod ? "✓" : "•"} PayNow QR or Card
+                      Link Opened
                     </span>
                     <span className={hasRequiredProof ? "is-done" : "is-pending"}>
                       {hasRequiredProof ? "✓" : "•"} Payment Proof Uploaded
@@ -1498,48 +1533,53 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
           </div>
         )}
 
-        {qrPreviewOpen && (
-          <div
-            className="gz-qr-modal-backdrop"
-            onClick={() => setQrPreviewOpen(false)}
-            role="dialog"
-            aria-modal="true"
-            aria-label="QR Code Full Preview"
-          >
+        {qrPreviewOpen &&
+          createPortal(
             <div
-              className="gz-qr-modal-card"
-              onClick={(e) => e.stopPropagation()}
+              className="gz-qr-modal-backdrop"
+              onClick={() => setQrPreviewOpen(false)}
+              role="dialog"
+              aria-modal="true"
+              aria-label="PayNow QR Code Full Preview"
             >
-              <div className="gz-qr-modal-top">
-                <div>
-                  <span className="gz-qr-modal-kicker">SCAN TO PAY</span>
-                  <strong>
-                    {SHOP_PAYEE_NAME} • {payableDisplay}
-                  </strong>
+              <div
+                className="gz-qr-modal-card"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="gz-qr-modal-top">
+                  <div>
+                    <span className="gz-qr-modal-kicker">
+                      PAYNOW • SCAN TO PAY
+                    </span>
+                    <strong>
+                      {SHOP_PAYEE_NAME} • {payableDisplay}
+                    </strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="gz-qr-modal-close"
+                    aria-label="Close QR preview"
+                    onClick={() => setQrPreviewOpen(false)}
+                  >
+                    ×
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="gz-qr-modal-close"
-                  onClick={() => setQrPreviewOpen(false)}
-                >
-                  ✕ Close
-                </button>
-              </div>
 
-              <div className="gz-qr-modal-img-wrap">
-                <img
-                  src={SHOP_QR_IMAGE}
-                  alt={`${SHOP_PAYEE_NAME} Full Size Payment QR Code`}
-                  className="gz-qr-modal-img"
-                />
-              </div>
+                <div className="gz-qr-modal-img-wrap">
+                  <img
+                    src={SHOP_QR_IMAGE}
+                    alt={`${SHOP_PAYEE_NAME} Full Size PayNow QR Code`}
+                    className="gz-qr-modal-img"
+                  />
+                </div>
 
-              <p className="gz-qr-modal-upi">
-                Shop UPI ID: {SHOP_UPI_ID} • UEN: {SHOP_UEN}
-              </p>
-            </div>
-          </div>
-        )}
+                <p className="gz-qr-modal-upi">
+                  PayNow UEN: {SHOP_UEN} • {SHOP_PAYEE_NAME}
+                </p>
+              </div>
+            </div>,
+            document.body
+          )}
 
         {clearConfirmOpen &&
           createPortal(
