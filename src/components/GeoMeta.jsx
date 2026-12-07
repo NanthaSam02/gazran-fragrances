@@ -34,10 +34,22 @@ const ROUTE_META = {
       "1998 Reserve is an upcoming exclusive fragrance collection from Gazran Fragrances in Singapore. Coming soon.",
     robots: "index, follow",
   },
+  "/our-story": {
+    title: "Our Story — Heritage & Craft | GAZRAN 1998 Singapore",
+    description:
+      "Discover four generations of perfumery heritage behind Gazran 1998 and visit our Singapore showroom at 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628.",
+    robots: "index, follow",
+  },
   "/about": {
     title: "About Gazran Fragrances — Heritage & Craft | GAZRAN 1998 Singapore",
     description:
       "Discover four generations of perfumery heritage behind Gazran 1998 and visit our Singapore showroom at 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628.",
+    robots: "index, follow",
+  },
+  "/contact": {
+    title: "Contact Us | GAZRAN 1998 Singapore",
+    description:
+      "Get in touch with Gazran 1998 for fragrance inquiries, orders, or chat with us directly on WhatsApp (+65 96622429).",
     robots: "index, follow",
   },
   "/book-visit": {

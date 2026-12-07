@@ -48,6 +48,14 @@ export const SEO_ROUTES = {
     keywords: "1998 Reserve, Gazran Reserve collection, luxury oud Singapore",
     robots: "index, follow",
   },
+  "/our-story": {
+    title: "Our Story — Heritage & Craft | GAZRAN 1998 Singapore",
+    description:
+      "Discover four generations of perfumery heritage behind Gazran 1998 and visit our Singapore showroom at 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628.",
+    keywords:
+      "Gazran 1998 Our Story, perfume heritage Singapore, Song Lin Building showroom, artisan perfumery",
+    robots: "index, follow",
+  },
   "/about": {
     title: "About Gazran Fragrances — Heritage & Craft | GAZRAN 1998 Singapore",
     description:

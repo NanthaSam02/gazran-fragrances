@@ -1,0 +1,172 @@
+.gz-contact-page {
+  min-height: calc(100vh - 140px);
+  background-color: #FAF7F2;
+  color: #1E1B18;
+  padding: 138px 20px 104px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gz-contact-container {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.gz-contact-title {
+  font-family: var(--gz-font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(32px, 4.5vw, 44px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #1E1B18;
+  margin: 0 0 38px;
+}
+
+.gz-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.gz-contact-input,
+.gz-contact-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid #D6D3CD;
+  border-radius: 2px;
+  padding: 14px 16px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #1E1B18;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.gz-contact-input::placeholder,
+.gz-contact-textarea::placeholder {
+  color: rgba(30, 27, 24, 0.54);
+}
+
+.gz-contact-input:focus,
+.gz-contact-textarea:focus {
+  border-color: var(--gz-antique-gold, #B4935B);
+  background: #FFFFFF;
+}
+
+.gz-contact-textarea {
+  min-height: 148px;
+  resize: vertical;
+}
+
+.gz-contact-error {
+  margin: 0;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13px;
+  color: #991B1B;
+}
+
+.gz-contact-submit {
+  width: 100%;
+  margin-top: 4px;
+  padding: 16px 24px;
+  background: #0A0A0A;
+  color: #FFFFFF;
+  border: 1px solid #0A0A0A;
+  border-radius: 2px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+}
+
+.gz-contact-submit:hover:not(:disabled),
+.gz-contact-submit:focus-visible:not(:disabled) {
+  background: #24201C;
+  border-color: var(--gz-antique-gold, #B4935B);
+  transform: translateY(-1px);
+}
+
+.gz-contact-submit:disabled {
+  opacity: 0.68;
+  cursor: wait;
+}
+
+.gz-contact-success {
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: rgba(73, 82, 58, 0.08);
+  border: 1px solid rgba(73, 82, 58, 0.35);
+  border-radius: 2px;
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #1E1B18;
+  text-align: center;
+}
+
+.gz-contact-success p {
+  margin: 0;
+}
+
+.gz-contact-whatsapp-wrap {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(214, 211, 205, 0.85);
+  text-align: center;
+}
+
+.gz-contact-whatsapp-label {
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13px;
+  color: rgba(30, 27, 24, 0.72);
+  margin: 0 0 12px;
+}
+
+.gz-contact-whatsapp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 20px;
+  background: transparent;
+  border: 1px solid var(--gz-espresso, #33251F);
+  border-radius: 2px;
+  color: var(--gz-espresso, #33251F);
+  font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.gz-contact-whatsapp-btn:hover,
+.gz-contact-whatsapp-btn:focus-visible {
+  background: var(--gz-deep-olive, #49523A);
+  border-color: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
+}
+
+@media (max-width: 600px) {
+  .gz-contact-page {
+    padding: 112px 16px 76px;
+  }
+
+  .gz-contact-title {
+    margin-bottom: 28px;
+  }
+}

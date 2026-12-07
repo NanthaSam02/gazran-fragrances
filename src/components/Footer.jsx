@@ -80,11 +80,31 @@ export default function Footer({ cartCount = 0 }) {
 
           {/* Column 2: Help (Separate Pages) */}
           <div>
-            <h4 className="gz-footer-heading">Help</h4>
+            <h4 className="gz-footer-heading">Explore &amp; Help</h4>
          <ul className="gz-footer-links">
               <li>
-                <Link to="/about" onClick={scrollToTop}>
-                  About Gazran
+                <Link to="/" onClick={scrollToTop}>
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop" onClick={scrollToTop}>
+                  Shop
+                </Link>
+              </li>
+              <li>
+                <Link to="/our-story" onClick={scrollToTop}>
+                  Our Story
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" onClick={scrollToTop}>
+                  FAQ
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" onClick={scrollToTop}>
+                  Contact Us
                 </Link>
               </li>
               <li>
@@ -95,11 +115,6 @@ export default function Footer({ cartCount = 0 }) {
               <li>
                 <Link to="/how-it-works" onClick={scrollToTop}>
                   Ordering & Collection
-                </Link>
-              </li>
-              <li>
-                <Link to="/faq" onClick={scrollToTop}>
-                  FAQs
                 </Link>
               </li>
               <li>

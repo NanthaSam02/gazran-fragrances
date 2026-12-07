@@ -158,7 +158,7 @@ useEffect(() => {
             <p className="gz-legacy-copy">
               We specialise in inspired fragrances, original creations, distinctive oud blends and exclusive perfume gift sets. From recreating well-loved scent profiles to crafting something uniquely our own, we carry our family's passion into fragrances to wear, gift and remember.
             </p>
-            <Link to="/about" className="gz-legacy-cta">
+            <Link to="/our-story" className="gz-legacy-cta">
               DISCOVER OUR STORY →
             </Link>
           </div>

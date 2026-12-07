@@ -14,6 +14,7 @@ import About from "./pages/About";
 import BookVisit from "./pages/BookVisit";
 import HowItWorks from "./pages/HowItWorks";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Contact from "./pages/Contact";
 import ScrollToTop from "./components/ScrollToTop";
 import GeoMeta from "./components/GeoMeta";
 import SeoManager from "./components/SeoManager";   
@@ -130,15 +131,16 @@ export default function App() {
                 />
               }
             />
-            <Route path="*" element={<Navigate to="/shop" replace />} />
-
-            {/* Footer Help Pages */}
+            {/* Footer & Navigation Pages */}
+            <Route path="/our-story" element={<About />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/terms-and-conditions" element={<Terms />} />
             <Route path="/faq" element={<Faq />} />
-            <Route path="/about" element={<About />} />
             <Route path="/book-visit" element={<BookVisit />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="*" element={<Navigate to="/shop" replace />} />
           </Routes>
         </main>
 

@@ -18,7 +18,8 @@ const CHECKOUT_VAULT_KEY = "gz_checkout_vault_v1";
 const SHOP_UEN = "202607390D";
 const SHOP_PAYEE_NAME = "Gazran Fragrances";
 const SHOP_QR_IMAGE = "/images/gpay-qr.jpeg";
-const HITPAY_CARD_URL = "https://checkout.hitpay.com/@gazran-global-pte-ltd";
+const HITPAY_CARD_URL =
+  "https://checkout.hit-pay.com/payment-request/@gazran-global-pte-ltd";
 const SHOP_WHATSAPP = "6596622429"; // +65 96622429 (country code without +)
 const FORMSUBMIT_ENDPOINT =
   "https://formsubmit.co/ajax/admin@gazranfragrances.com";

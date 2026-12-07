@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useLocation } from "react-router-dom";
 import "./Header.css";
 
 export default function Header({ cartCount = 0 }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -13,6 +14,8 @@ export default function Header({ cartCount = 0 }) {
   }, []);
 
   const closeMenu = () => setMenuOpen(false);
+  const isOurStoryActive =
+    pathname === "/our-story" || pathname === "/about";
 
   return (
     <>
@@ -85,22 +88,66 @@ export default function Header({ cartCount = 0 }) {
 
             <li>
               <NavLink
-                to="/checkout"
+                to="/our-story"
                 onClick={closeMenu}
-                className={({ isActive }) => `gz-link ${isActive ? "active" : ""}`}
+                className={({ isActive }) =>
+                  `gz-link ${isActive || isOurStoryActive ? "active" : ""}`
+                }
               >
-                Checkout
+                Our Story
               </NavLink>
             </li>
 
-            {/* Animated Cart Button */}
             <li>
-              <Link to="/cart" onClick={closeMenu} className="gz-cart-btn">
+              <NavLink
+                to="/faq"
+                onClick={closeMenu}
+                className={({ isActive }) => `gz-link ${isActive ? "active" : ""}`}
+              >
+                FAQ
+              </NavLink>
+            </li>
+
+            <li>
+              <NavLink
+                to="/contact"
+                onClick={closeMenu}
+                className={({ isActive }) => `gz-link ${isActive ? "active" : ""}`}
+              >
+                Contact Us
+              </NavLink>
+            </li>
+
+            {/* Animated Cart Icon & Button */}
+            <li>
+              <NavLink
+                to="/cart"
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  `gz-cart-btn ${isActive ? "active" : ""}`
+                }
+                aria-label={`Cart (${cartCount} items)`}
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="9" cy="21" r="1" />
+                  <circle cx="20" cy="21" r="1" />
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                </svg>
                 <span>Cart</span>
                 <span key={cartCount} className="gz-cart-badge">
                   {cartCount}
                 </span>
-              </Link>
+              </NavLink>
             </li>
           </ul>
         </div>
