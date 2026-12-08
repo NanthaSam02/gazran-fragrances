@@ -5,12 +5,6 @@ export const SHIPPING_RATES = {
     baseFee: 10,
     freeThreshold: 150,
   },
-  overseas: {
-    key: "overseas",
-    label: "International Delivery",
-    baseFee: 25,
-    freeThreshold: 250,
-  },
   pickup: {
     key: "pickup",
     label: "Boutique Pickup",
@@ -58,7 +52,7 @@ export function getFreeShippingStatus(mode, subtotal) {
       qualified: true,
       threshold: null,
       remaining: 0,
-      message: "Showroom / Boutique Pickup is Free.",
+      message: "Boutique / Showroom Pickup is Free.",
     };
   }
 
@@ -80,9 +74,9 @@ export function getFreeShippingStatus(mode, subtotal) {
     remaining,
     message:
       remaining > 0
-        ? `Free ${rule.label} above SGD $${rule.freeThreshold} — SGD $${remaining.toFixed(
+        ? `Free ${rule.label} above SGD $${rule.freeThreshold} — add SGD $${remaining.toFixed(
             2
-          )} below threshold (Fee: SGD $${rule.baseFee}).`
-        : `Free ${rule.label} applies on orders strictly above SGD $${rule.freeThreshold} (Current fee: SGD $${rule.baseFee}).`,
+          )} more to unlock.`
+        : `Free ${rule.label} applies on orders strictly above SGD $${rule.freeThreshold} (Fee: SGD $${rule.baseFee}).`,
   };
 }

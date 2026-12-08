@@ -167,19 +167,23 @@ export default function Cart({
 
             {/* Right Column: Order Summary */}
             <aside className="gz-cart-summary">
-              
-              <h2 className="gz-summary-title">Order Summary</h2>
-
-              <div className="gz-summary-rows">
-                <div className="gz-concierge-header">
+              <div className="gz-summary-header">
+                <div className="gz-summary-heading-group">
+                  <h2 className="gz-summary-title">Order Summary</h2>
+                  <span className="gz-summary-kicker">
+                    1998 Reserve Concierge
+                  </span>
+                </div>
+                <div className="gz-summary-monogram-box">
                   <img
                     src="/images/gr-logo.png"
                     alt="GAZRAN 1998"
-                    className="gz-concierge-logo-img"
+                    className="gz-summary-monogram"
                   />
-                  <span className="gz-summary-kicker">1998 Reserve Concierge</span>
                 </div>
+              </div>
 
+              <div className="gz-summary-rows">
                 <div className="gz-summary-row">
                   <span>
                     Subtotal ({totalItems} {totalItems === 1 ? "item" : "items"})
@@ -192,7 +196,7 @@ export default function Cart({
                   role="radiogroup"
                   aria-label="Shipping or Pickup Method"
                 >
-                  {["singapore", "overseas", "pickup"].map((modeKey) => {
+                  {["singapore", "pickup"].map((modeKey) => {
                     const rate = SHIPPING_RATES[modeKey];
                     const modeFee = calculateShippingFee(modeKey, cartTotal);
                     return (

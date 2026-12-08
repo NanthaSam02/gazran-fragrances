@@ -49,6 +49,7 @@ export default function App() {
         {
           id: product.id,
           name: product.name,
+          scentFamily: product.scentFamily || "",
           image: product.image,
           selectedSize,
           price,

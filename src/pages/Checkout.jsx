@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { jsPDF } from "jspdf";
+import { products1 } from "../data/products1";
 import {
   SHIPPING_RATES,
   SHIPPING_PREF_KEY,
@@ -20,7 +21,7 @@ const SHOP_PAYEE_NAME = "Gazran Fragrances";
 const SHOP_QR_IMAGE = "/images/gpay-qr.jpeg";
 const HITPAY_CARD_URL =
   "https://checkout.hit-pay.com/payment-request/@gazran-global-pte-ltd";
-const SHOP_WHATSAPP = "6596622429"; // +65 96622429 (country code without +)
+const SHOP_WHATSAPP = "6596622429";
 const FORMSUBMIT_ENDPOINT =
   "https://formsubmit.co/ajax/admin@gazranfragrances.com";
 const BOUTIQUE_ADDRESS =
@@ -30,10 +31,8 @@ const EMPTY_CUSTOMER = {
   name: "",
   phone: "",
   email: "",
-  country: "",
   address: "",
   postalCode: "",
-  notes: "",
 };
 
 function readCheckoutVault() {
@@ -59,7 +58,31 @@ function readInitialShippingMode(vaultInit) {
   }
 }
 
-export default function Checkout({ cart = [], cartTotal = 0 }) {
+function createInvoiceMeta() {
+  return {
+    invoiceNo: `INV-GZ-${Date.now().toString().slice(-6)}`,
+    dateStr: new Date().toLocaleString(),
+  };
+}
+
+function getItemScentFamily(item) {
+  if (item?.scentFamily) return item.scentFamily;
+  const matched = products1.find(
+    (p) => (item?.id && p.id === item.id) || (item?.name && p.name === item.name)
+  );
+  return matched?.scentFamily || "";
+}
+
+function formatInvoiceItemLabel(item) {
+  const scentFamily = getItemScentFamily(item);
+  const sizeLabel = item?.size || item?.selectedSize || "100ml";
+  return scentFamily
+    ? `${item.name} — ${scentFamily} (${sizeLabel})`
+    : `${item.name} (${sizeLabel})`;
+}
+
+export default function Checkout({ cart = [], cartTotal = 0, clearCart }) {
+  const navigate = useNavigate();
   const vaultInit = readCheckoutVault();
 
   const [shippingMode, setShippingMode] = useState(() =>
@@ -67,23 +90,25 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
   );
   const [customer, setCustomer] = useState(() => ({
     ...EMPTY_CUSTOMER,
-    ...(vaultInit?.customer || {}),
+    name: vaultInit?.customer?.name || "",
+    phone: vaultInit?.customer?.phone || "",
+    email: vaultInit?.customer?.email || "",
+    address: vaultInit?.customer?.address || "",
+    postalCode: vaultInit?.customer?.postalCode || "",
   }));
 
-  const [paymentTab, setPaymentTab] = useState("qr"); // "qr" | "card"
+  const [paymentTab, setPaymentTab] = useState(() =>
+    vaultInit?.paymentTab === "card" ? "card" : "paynow"
+  );
   const [qrRevealed, setQrRevealed] = useState(() =>
     Boolean(vaultInit?.invoiceData || vaultInit?.qrRevealed)
   );
   const [qrExpanded, setQrExpanded] = useState(false);
   const [cardLinkOpened, setCardLinkOpened] = useState(() =>
-    Boolean(
-      vaultInit?.invoiceData ||
-        vaultInit?.cardLinkOpened ||
-        vaultInit?.upiAppOpened
-    )
+    Boolean(vaultInit?.invoiceData || vaultInit?.cardLinkOpened)
   );
   const [qrPreviewOpen, setQrPreviewOpen] = useState(false);
-  const [proofFile, setProofFile] = useState(() => vaultInit?.proofFile || null); // { name, size, type, dataUrl }
+  const [proofFile, setProofFile] = useState(() => vaultInit?.proofFile || null);
   const [invoiceData, setInvoiceData] = useState(
     () => vaultInit?.invoiceData || null
   );
@@ -96,10 +121,23 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
   const proofInputRef = useRef(null);
 
   const hasOpenedPaymentMethod = qrRevealed || cardLinkOpened;
-  const hasRequiredProof = Boolean(proofFile?.name);
+  const hasUploadedProof = Boolean(proofFile?.name);
+  const hasValidDetails = Boolean(
+    customer.name.trim() &&
+      customer.phone.trim() &&
+      customer.email.trim() &&
+      customer.email.includes("@") &&
+      (shippingMode === "pickup" ||
+        (customer.address.trim() && customer.postalCode.trim()))
+  );
+  const canPlaceOrder =
+    hasOpenedPaymentMethod && hasUploadedProof && hasValidDetails;
+
   const isOrderVerified = Boolean(
-    invoiceData ||
-      (hasOpenedPaymentMethod && hasRequiredProof && paymentConfirmed)
+    invoiceData &&
+      paymentConfirmed &&
+      hasOpenedPaymentMethod &&
+      hasUploadedProof
   );
 
   useEffect(() => {
@@ -152,7 +190,8 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
         qrRevealed ||
         cardLinkOpened ||
         hasCustomerData ||
-        shippingMode !== "singapore"
+        shippingMode !== "singapore" ||
+        paymentTab !== "paynow"
     );
 
     if (!hasVaultData) {
@@ -169,6 +208,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
         CHECKOUT_VAULT_KEY,
         JSON.stringify({
           shippingMode,
+          paymentTab,
           customer,
           proofFile,
           invoiceData,
@@ -194,6 +234,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
           CHECKOUT_VAULT_KEY,
           JSON.stringify({
             shippingMode,
+            paymentTab,
             customer,
             proofFile: compactProof,
             invoiceData: compactInvoice,
@@ -210,6 +251,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     invoiceData,
     proofFile,
     shippingMode,
+    paymentTab,
     customer,
     paymentConfirmed,
     qrRevealed,
@@ -228,6 +270,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       // Ignore storage errors
     }
 
+    document.body.style.overflow = "";
     setClearConfirmOpen(false);
     setInvoiceData(null);
     setProofFile(null);
@@ -236,12 +279,19 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     setQrExpanded(false);
     setCardLinkOpened(false);
     setQrPreviewOpen(false);
+    setPaymentTab("paynow");
     setErrorMsg("");
     setShippingMode("singapore");
     setCustomer({ ...EMPTY_CUSTOMER });
     if (proofInputRef.current) {
       proofInputRef.current.value = "";
     }
+    if (typeof clearCart === "function") {
+      clearCart();
+    }
+
+    navigate("/shop");
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   };
 
   const activeItems =
@@ -261,7 +311,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       ? Number(cartTotal) || 0
       : Number(invoiceData?.subtotal) || 0;
   const sgLiveFee = calculateShippingFee("singapore", subtotal);
-  const intlLiveFee = calculateShippingFee("overseas", subtotal);
   const shippingFee = invoiceData
     ? Number(invoiceData.shippingFee) || 0
     : calculateShippingFee(shippingMode, subtotal);
@@ -279,6 +328,15 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     setQrExpanded(false);
   };
 
+  const handleSelectPaymentMethod = (tab) => {
+    if (paymentConfirmed) return;
+    setPaymentTab(tab);
+    if (tab !== "paynow") {
+      setQrExpanded(false);
+    }
+    if (errorMsg) setErrorMsg("");
+  };
+
   const handleOpenCardLinkClick = () => {
     setCardLinkOpened(true);
     if (errorMsg) setErrorMsg("");
@@ -291,6 +349,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
   };
 
   const handleShippingSelect = (mode) => {
+    if (paymentConfirmed) return;
     setShippingMode(mode);
     setErrorMsg("");
     try {
@@ -340,29 +399,24 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       setErrorMsg("Please enter your Full Name and Phone / WhatsApp number.");
       return false;
     }
-    if (shippingMode === "overseas" && !customer.country.trim()) {
-      setErrorMsg(
-        "Please enter your Destination Country for International Delivery."
-      );
+    if (!customer.email.trim() || !customer.email.includes("@")) {
+      setErrorMsg("Please enter a valid Email Address for your invoice.");
       return false;
     }
-    if (shippingMode !== "pickup" && !customer.address.trim()) {
-      setErrorMsg("Please enter your Delivery Address.");
-      return false;
-    }
-    if (shippingMode !== "pickup" && !customer.postalCode.trim()) {
-      setErrorMsg("Please enter your Postal / ZIP Code.");
+    if (
+      shippingMode !== "pickup" &&
+      (!customer.address.trim() || !customer.postalCode.trim())
+    ) {
+      setErrorMsg("Please enter your Delivery Address and Postal Code.");
       return false;
     }
     if (!hasOpenedPaymentMethod) {
+  setErrorMsg("Please pay");
+  return false;
+}
+    if (!hasUploadedProof) {
       setErrorMsg(
-        'Please open the PayNow QR Scanner ("Open QR Scanner") or click "Pay via Card (HitPay)" before confirming payment.'
-      );
-      return false;
-    }
-    if (!hasRequiredProof) {
-      setErrorMsg(
-        "Payment Proof Screenshot / File is mandatory. Please upload your payment proof first."
+        "Please upload your payment receipt or screenshot before placing your order."
       );
       return false;
     }
@@ -370,32 +424,33 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     return true;
   };
 
-  const buildOrderPayload = (
+  const buildOrderPayload = ({
+    invoiceNo,
+    dateStr,
     proofName = proofFile?.name || "",
-    proofUrl = proofFile?.dataUrl || ""
-  ) => {
-    const invoiceNo = `INV-GZ-${Date.now().toString().slice(-6)}`;
-    const dateStr = new Date().toLocaleString();
+    proofUrl = proofFile?.dataUrl || "",
+  }) => {
     const paymentMethodUsed =
-      paymentTab === "card" && cardLinkOpened
+      paymentTab === "card"
         ? "Debit / Credit Card (HitPay)"
-        : qrRevealed && cardLinkOpened
-        ? "PayNow QR & Debit / Credit Card (HitPay)"
-        : qrRevealed
-        ? `PayNow QR (UEN ${SHOP_UEN})`
-        : "Debit / Credit Card (HitPay)";
+        : `PayNow (QR — UEN ${SHOP_UEN})`;
+
+    const effectiveShippingMode =
+      SHIPPING_RATES[shippingMode]?.key || "singapore";
 
     return {
       invoiceNo,
       dateStr,
       uen: SHOP_UEN,
       paymentMethodUsed,
-      shippingMode,
-      shippingLabel: SHIPPING_RATES[shippingMode].label,
+      shippingMode: effectiveShippingMode,
+      shippingLabel: SHIPPING_RATES[effectiveShippingMode].label,
       shippingFee,
       customer: { ...customer },
       items: cart.map((item) => ({
+        id: item.id,
         name: item.name,
+        scentFamily: getItemScentFamily(item),
         size: item.selectedSize || "100ml",
         qty: item.quantity,
         price: Number(item.price),
@@ -404,29 +459,27 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       subtotal,
       total: grandTotal,
       paidAmount: grandTotal,
-      paidDisplay: payableDisplay,
-      paymentStatus: `Verified via ${paymentMethodUsed}`,
       proofFileName: proofName,
       proofDataUrl: proofUrl,
+      paymentStatus: `${paymentMethodUsed}`,
     };
   };
 
   const sendOrderNotificationEmail = async (inv) => {
-    const fulfillmentSummary =
-      inv.shippingMode === "pickup"
-        ? `Boutique Pickup — ${BOUTIQUE_ADDRESS}`
-        : `${inv.shippingLabel} — ${inv.customer.address}, ${
-            inv.customer.postalCode
-          }${inv.customer.country ? `, ${inv.customer.country}` : ""}`;
-
     const itemsSummary = inv.items
       .map(
         (it) =>
-          `${it.name} (${it.size}) x ${it.qty} = ${formatSgd(it.lineTotal)}`
+          `${formatInvoiceItemLabel(it)} x ${it.qty} = ${formatSgd(it.lineTotal)}`
       )
       .join(" | ");
 
-    const totalFormatted = formatSgd(inv.paidAmount ?? inv.total);
+    const shippingCostText = formatShippingCost(inv.shippingFee);
+    const fulfillmentSummary =
+      inv.shippingMode === "pickup"
+        ? `Boutique Pickup (Free) — ${BOUTIQUE_ADDRESS}`
+        : `${inv.shippingLabel} (${shippingCostText}) — ${inv.customer.address}, ${inv.customer.postalCode}`;
+
+    const totalFormatted = formatSgd(inv.total);
     const payload = {
       invoice_no: inv.invoiceNo,
       date: inv.dateStr,
@@ -443,7 +496,6 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       payment_proof_status: inv.proofFileName
         ? `Attached (${inv.proofFileName})`
         : "Not attached",
-      notes: inv.customer.notes?.trim() || "None",
       _subject: `New Order ${inv.invoiceNo} — ${inv.customer.name} (${totalFormatted})`,
       _template: "table",
     };
@@ -462,38 +514,9 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
         signal: controller.signal,
       });
     } catch {
-      // Fail silently so network issues or unactivated FormSubmit never block checkout
+      // Fail silently so network issues never block checkout
     } finally {
       clearTimeout(timeoutId);
-    }
-  };
-
-  const handlePaymentConfirmToggle = (e) => {
-    const checked = e.target.checked;
-    if (!checked) {
-      if (invoiceData) {
-        return;
-      }
-      setPaymentConfirmed(false);
-      return;
-    }
-
-    if (cart.length === 0) {
-      setErrorMsg("Your cart is empty.");
-      return;
-    }
-    if (!validateForm()) return;
-
-    const isFirstConfirmation = !invoiceData;
-    const inv =
-      invoiceData ||
-      buildOrderPayload(proofFile?.name || "", proofFile?.dataUrl || "");
-    setInvoiceData(inv);
-    setPaymentConfirmed(true);
-    setErrorMsg("");
-
-    if (isFirstConfirmation) {
-      void sendOrderNotificationEmail(inv);
     }
   };
 
@@ -501,7 +524,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     const itemLines = inv.items
       .map(
         (it) =>
-          `• ${it.name} (${it.size}) x ${it.qty} = ${formatSgd(it.lineTotal)}`
+          `• ${formatInvoiceItemLabel(it)} x ${it.qty} = ${formatSgd(it.lineTotal)}`
       )
       .join("\n");
 
@@ -509,19 +532,15 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     const fulfillmentText =
       inv.shippingMode === "pickup"
         ? `Boutique Pickup (Free) — ${BOUTIQUE_ADDRESS}`
-        : `${inv.shippingLabel} (${shippingCostText}) — ${
-            inv.customer.address
-          }, ${inv.customer.postalCode}${
-            inv.customer.country ? `, ${inv.customer.country}` : ""
-          }`;
+        : `${inv.shippingLabel} (${shippingCostText}) — ${inv.customer.address}, ${inv.customer.postalCode}`;
 
     return [
       `*GAZRAN 1998 — ORDER & OFFICIAL INVOICE*`,
       `Merchant: ${SHOP_PAYEE_NAME} • UEN: ${inv.uen || SHOP_UEN}`,
       `Invoice No: *${inv.invoiceNo}*`,
       `Date: ${inv.dateStr}`,
-      `Payment Status: *${inv.paymentStatus}*`,
-      `Payment Proof: *${inv.proofFileName}*`,
+      `Payment Method: *${inv.paymentMethodUsed || inv.paymentStatus}*`,
+      inv.proofFileName ? `Payment Proof: *${inv.proofFileName}*` : null,
       ``,
       `*Customer Details:*`,
       `Name: ${inv.customer.name}`,
@@ -534,38 +553,49 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       ``,
       `Subtotal: ${formatSgd(inv.subtotal)}`,
       `Shipping (${inv.shippingLabel}): ${shippingCostText}`,
-      `Order Total: ${formatSgd(inv.total)}`,
-      `*Amount Paid: ${formatSgd(inv.paidAmount ?? inv.total)}*`,
-      inv.customer.notes ? `Notes: ${inv.customer.notes}` : null,
+      `*Order Total: ${formatSgd(inv.total)}*`,
     ]
       .filter(Boolean)
       .join("\n");
   };
 
-  const handleOpenWhatsApp = () => {
+  const handleCompleteOrder = () => {
     if (cart.length === 0 && !invoiceData) {
-      setErrorMsg("Your cart is empty.");
-      return;
-    }
-    if (!hasOpenedPaymentMethod) {
-      setErrorMsg(
-        'Please open the PayNow QR Scanner ("Open QR Scanner") or click "Pay via Card (HitPay)" first.'
-      );
-      return;
-    }
-    if (!hasRequiredProof) {
-      setErrorMsg(
-        "Please upload your Payment Proof Screenshot / File before placing/sending your order."
-      );
-      return;
-    }
-    if (!paymentConfirmed || !invoiceData) {
-      setErrorMsg(
-        'Please tick "I have completed the payment" to verify and lock your Official Invoice.'
-      );
+      setErrorMsg("Your bag is empty.");
       return;
     }
 
+    if (invoiceData && isOrderVerified) {
+      const waUrl = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(
+        buildWhatsAppText(invoiceData)
+      )}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    if (!validateForm() || !canPlaceOrder) return;
+
+    const { invoiceNo, dateStr } = createInvoiceMeta();
+    const inv = buildOrderPayload({
+      invoiceNo,
+      dateStr,
+      proofName: proofFile?.name || "",
+      proofUrl: proofFile?.dataUrl || "",
+    });
+    setInvoiceData(inv);
+    setPaymentConfirmed(true);
+    setErrorMsg("");
+
+    void sendOrderNotificationEmail(inv);
+
+    const waUrl = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(
+      buildWhatsAppText(inv)
+    )}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleOpenWhatsApp = () => {
+    if (!isOrderVerified || !invoiceData) return;
     const waUrl = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(
       buildWhatsAppText(invoiceData)
     )}`;
@@ -573,12 +603,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
   };
 
   const handleDownloadInvoicePdf = () => {
-    if (!isOrderVerified || !invoiceData) {
-      setErrorMsg(
-        "Complete payment method opening, payment proof upload, and confirmation to download your PDF invoice."
-      );
-      return;
-    }
+    if (!isOrderVerified || !invoiceData) return;
 
     const doc = new jsPDF({
       orientation: "portrait",
@@ -639,7 +664,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.5);
     doc.setTextColor(73, 82, 58);
-    doc.text(`Payment Status: ${invoiceData.paymentStatus}`, margin + 4, y + 7);
+    doc.text(`Payment Method: ${invoiceData.paymentStatus}`, margin + 4, y + 7);
     y += 18;
 
     doc.setFont("helvetica", "bold");
@@ -655,13 +680,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     const fulfillmentLine =
       invoiceData.shippingMode === "pickup"
         ? `Boutique Pickup — ${BOUTIQUE_ADDRESS}`
-        : `${invoiceData.shippingLabel} — ${invoiceData.customer.address}, ${
-            invoiceData.customer.postalCode
-          }${
-            invoiceData.customer.country
-              ? `, ${invoiceData.customer.country}`
-              : ""
-          }`;
+        : `${invoiceData.shippingLabel} — ${invoiceData.customer.address}, ${invoiceData.customer.postalCode}`;
 
     const detailRows = [
       `Customer: ${invoiceData.customer.name} (${invoiceData.customer.phone})`,
@@ -669,10 +688,9 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
         ? `Email: ${invoiceData.customer.email}`
         : null,
       `Fulfillment: ${fulfillmentLine}`,
-      invoiceData.customer.notes
-        ? `Notes: ${invoiceData.customer.notes}`
+      invoiceData.proofFileName
+        ? `Payment Proof: ${invoiceData.proofFileName}`
         : null,
-      `Payment Proof: ${invoiceData.proofFileName || "Verified"}`,
     ].filter(Boolean);
 
     doc.setFont("helvetica", "normal");
@@ -721,7 +739,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     };
 
     invoiceData.items.forEach((it) => {
-      drawRow(`${it.name} (${it.size})`, it.qty, formatSgd(it.lineTotal));
+      drawRow(formatInvoiceItemLabel(it), it.qty, formatSgd(it.lineTotal));
     });
 
     drawRow(
@@ -779,7 +797,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10.5);
     doc.setTextColor(73, 82, 58);
-    doc.text("Amount Paid:", totalsLabelX, y + 1.5);
+    doc.text("Order Total:", totalsLabelX, y + 1.5);
     doc.text(pdfPaidText, rightX - 3, y + 1.5, { align: "right" });
     y += 14;
 
@@ -845,14 +863,9 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
       <section className="gz-checkout-hero gz-fade-up">
         <div className="gz-checkout-hero-glow" />
         <p className="gz-checkout-kicker">
-          {SHOP_PAYEE_NAME} • UEN {SHOP_UEN} • Checkout
+          {SHOP_PAYEE_NAME} • UEN {SHOP_UEN}
         </p>
         <h1 className="gz-checkout-title">COMPLETE YOUR ORDER</h1>
-        <p className="gz-checkout-subtitle">
-          Select delivery or boutique pickup, open the shop QR scanner or UPI
-          app, upload mandatory payment proof, confirm payment to lock your
-          Official Invoice, and send your order on WhatsApp.
-        </p>
       </section>
 
       <section className="gz-checkout-container">
@@ -868,403 +881,315 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
           </div>
         ) : (
           <div className="gz-checkout-grid">
-            {/* Left Column */}
+            {/* Left Column: Streamlined Shopify-Style Form */}
             <div className="gz-checkout-left">
-              {/* 01. Shipping / Pickup */}
-              <div className="gz-checkout-card gz-fade-up">
-                <div className="gz-step-head">
-                  <span className="gz-step-num">01</span>
-                  <h2>Delivery or Boutique Pickup</h2>
-                </div>
-
-                <div className="gz-shipping-grid">
-                  <button
-                    type="button"
-                    disabled={paymentConfirmed}
-                    className={`gz-shipping-card ${
-                      shippingMode === "singapore" ? "active" : ""
-                    }`}
-                    onClick={() => handleShippingSelect("singapore")}
-                  >
-                    <span className="gz-shipping-name">Singapore Delivery</span>
-                    <strong className="gz-shipping-price">
-                      {sgLiveFee === 0 ? "Free" : "SGD $10"}
-                    </strong>
-                    <small className="gz-shipping-sub">
-                      {sgLiveFee === 0
-                        ? "Free unlocked (above SGD $150)"
-                        : "Free above SGD $150"}
-                    </small>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={paymentConfirmed}
-                    className={`gz-shipping-card ${
-                      shippingMode === "overseas" ? "active" : ""
-                    }`}
-                    onClick={() => handleShippingSelect("overseas")}
-                  >
-                    <span className="gz-shipping-name">
-                      International Delivery
-                    </span>
-                    <strong className="gz-shipping-price">
-                      {intlLiveFee === 0 ? "Free" : "SGD $25"}
-                    </strong>
-                    <small className="gz-shipping-sub">
-                      {intlLiveFee === 0
-                        ? "Free unlocked (above SGD $250)"
-                        : "Free above SGD $250"}
-                    </small>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={paymentConfirmed}
-                    className={`gz-shipping-card ${
-                      shippingMode === "pickup" ? "active" : ""
-                    }`}
-                    onClick={() => handleShippingSelect("pickup")}
-                  >
-                    <span className="gz-shipping-name">Boutique Pickup</span>
-                    <strong className="gz-shipping-price">Free</strong>
-                    <small className="gz-shipping-sub">Showroom pickup</small>
-                  </button>
-                </div>
-
-                {!paymentConfirmed && (
-                  <p
-                    className={`gz-shipping-threshold-banner ${
-                      shippingStatus.qualified ? "is-free" : ""
-                    }`}
-                  >
-                    {shippingStatus.message}
-                  </p>
-                )}
-{paymentConfirmed && (
-                  <p className="gz-shipping-locked-note">
-                    Locked after invoice confirmation. To change delivery or
-                    pickup, use <strong>Start New Order / Clear Invoice</strong>{" "}
-                    on your Official Invoice.
-                  </p>
-                )}
-                {shippingMode === "pickup" ? (
-                  <div className="gz-pickup-box gz-reveal">
-                    <strong>Boutique Pickup Location:</strong>
-                    <p>{BOUTIQUE_ADDRESS}</p>
+              <div className="gz-checkout-sheet gz-fade-up">
+                {/* 1. Contact */}
+                <div className="gz-form-section">
+                  <div className="gz-section-head-row">
+                    <h2>Contact</h2>
+                    {!paymentConfirmed && (
+                      <Link to="/cart" className="gz-edit-bag-link">
+                        Edit Bag
+                      </Link>
+                    )}
                   </div>
-                ) : (
-                  <div className="gz-form-group gz-reveal">
-                    {shippingMode === "overseas" && (
-                      <>
-                        <label htmlFor="gz-country">
-                          Destination Country *
+
+                  <div className="gz-form-group">
+                    <div className="gz-field-block">
+                      <label htmlFor="gz-name">Full Name *</label>
+                      <input
+                        id="gz-name"
+                        type="text"
+                        name="name"
+                        disabled={paymentConfirmed}
+                        value={customer.name}
+                        onChange={handleChange}
+                        placeholder="Full name"
+                      />
+                    </div>
+
+                    <div className="gz-field-row-2">
+                      <div className="gz-field-block">
+                        <label htmlFor="gz-phone">
+                          Phone / WhatsApp *
                         </label>
                         <input
-                          id="gz-country"
-                          type="text"
-                          name="country"
+                          id="gz-phone"
+                          type="tel"
+                          name="phone"
                           disabled={paymentConfirmed}
-                          value={customer.country}
+                          value={customer.phone}
                           onChange={handleChange}
-                          placeholder="e.g. Malaysia, UAE, UK, Australia"
+                          placeholder="+65 ..."
                         />
-                      </>
-                    )}
+                      </div>
 
-                    <label htmlFor="gz-address">Delivery Address *</label>
-                    <input
-                      id="gz-address"
-                      type="text"
-                      name="address"
-                      disabled={paymentConfirmed}
-                      value={customer.address}
-                      onChange={handleChange}
-                      placeholder="Street / Unit / Building"
-                    />
-
-                    <label htmlFor="gz-postal">Postal / ZIP Code *</label>
-                    <input
-                      id="gz-postal"
-                      type="text"
-                      name="postalCode"
-                      disabled={paymentConfirmed}
-                      value={customer.postalCode}
-                      onChange={handleChange}
-                      placeholder="e.g. 207628"
-                    />
+                      <div className="gz-field-block">
+                        <label htmlFor="gz-email">
+                          Email Address *
+                        </label>
+                        <input
+                          id="gz-email"
+                          type="email"
+                          name="email"
+                          disabled={paymentConfirmed}
+                          value={customer.email}
+                          onChange={handleChange}
+                          placeholder="you@example.com"
+                        />
+                      </div>
+                    </div>
                   </div>
-                )}
-              </div>
-{isOrderVerified && invoiceData && (
-                <div className="gz-mobile-invoice-jump">
-                  <div>
-                    <span>Invoice Ready • {invoiceData.invoiceNo}</span>
-                    <small>
-                      {formatSgd(invoiceData.paidAmount ?? invoiceData.total)}
-                    </small>
+                </div>
+
+                {/* 2. Delivery */}
+                <div className="gz-form-section">
+                  <div className="gz-section-head-row">
+                    <h2>Delivery</h2>
+                    <span className="gz-section-meta-badge">
+                      {SHIPPING_RATES[shippingMode].label} (
+                      {shippingFee === 0 ? "Free" : formatSgd(shippingFee)})
+                    </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      invoiceRef.current?.scrollIntoView({
-                        behavior: "smooth",
-                        block: "start",
-                      })
-                    }
+
+                  <div
+                    className="gz-delivery-switch"
+                    role="radiogroup"
+                    aria-label="Fulfillment Method"
                   >
-                    View Invoice ↓
-                  </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={shippingMode === "singapore"}
+                      disabled={paymentConfirmed}
+                      className={`gz-delivery-pill ${
+                        shippingMode === "singapore" ? "active" : ""
+                      }`}
+                      onClick={() => handleShippingSelect("singapore")}
+                    >
+                      <span>Singapore Delivery</span>
+                      <strong>
+                        {sgLiveFee === 0 ? "Free (> SGD $150)" : "SGD $10"}
+                      </strong>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={shippingMode === "pickup"}
+                      disabled={paymentConfirmed}
+                      className={`gz-delivery-pill ${
+                        shippingMode === "pickup" ? "active" : ""
+                      }`}
+                      onClick={() => handleShippingSelect("pickup")}
+                    >
+                      <span>Boutique Pickup</span>
+                      <strong>Free</strong>
+                    </button>
+                  </div>
+
+                  {shippingMode === "pickup" ? (
+                    <div className="gz-pickup-box gz-reveal">
+                      <strong>Showroom Pickup Location</strong>
+                      <p>{BOUTIQUE_ADDRESS}</p>
+                    </div>
+                  ) : (
+                    <div className="gz-form-group gz-reveal">
+                      <div className="gz-field-block">
+                        <label htmlFor="gz-address">Delivery Address *</label>
+                        <input
+                          id="gz-address"
+                          type="text"
+                          name="address"
+                          disabled={paymentConfirmed}
+                          value={customer.address}
+                          onChange={handleChange}
+                          placeholder="Street, unit / block number"
+                        />
+                      </div>
+
+                      <div className="gz-field-block">
+                        <label htmlFor="gz-postal">Postal Code *</label>
+                        <input
+                          id="gz-postal"
+                          type="text"
+                          name="postalCode"
+                          disabled={paymentConfirmed}
+                          value={customer.postalCode}
+                          onChange={handleChange}
+                          placeholder="e.g. 207628"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-              {/* 02. Customer Details */}
-              <div className="gz-checkout-card gz-fade-up">
-                <div className="gz-step-head">
-                  <span className="gz-step-num">02</span>
-                  <h2>Customer Details</h2>
-                </div>
 
-                <div className="gz-form-group">
-                  <label htmlFor="gz-name">Full Name *</label>
-                  <input
-                    id="gz-name"
-                    type="text"
-                    name="name"
-                    disabled={paymentConfirmed}
-                    value={customer.name}
-                    onChange={handleChange}
-                    placeholder="Enter your full name"
-                  />
+                {/* 3. Payment (Clean Bordered Radio Cards) */}
+                <div className="gz-form-section gz-form-section-last">
+                  <div className="gz-section-head-row">
+                    <h2>Payment</h2>
+                    <span className="gz-section-meta-badge">SGD</span>
+                  </div>
 
-                  <label htmlFor="gz-phone">Phone / WhatsApp Number *</label>
-                  <input
-                    id="gz-phone"
-                    type="tel"
-                    name="phone"
-                    disabled={paymentConfirmed}
-                    value={customer.phone}
-                    onChange={handleChange}
-                    placeholder="+65 ..."
-                  />
-
-                  <label htmlFor="gz-email">
-                    Email Address (for Invoice copy)
-                  </label>
-                  <input
-                    id="gz-email"
-                    type="email"
-                    name="email"
-                    disabled={paymentConfirmed}
-                    value={customer.email}
-                    onChange={handleChange}
-                    placeholder="you@example.com"
-                  />
-
-                  <label htmlFor="gz-notes">Special Note (Optional)</label>
-                  <input
-                    id="gz-notes"
-                    type="text"
-                    name="notes"
-                    disabled={paymentConfirmed}
-                    value={customer.notes}
-                    onChange={handleChange}
-                    placeholder="Gift wrap or delivery note"
-                  />
-                </div>
-              </div>
-
-              {/* 03. Double Tab Payment: PayNow QR & Debit / Credit Card (HitPay) */}
-              <div className="gz-checkout-card gz-qr-section gz-fade-up">
-                <div className="gz-step-head">
-                  <span className="gz-step-num">03</span>
-                  <h2>Shop Payment & Verification</h2>
-                </div>
-
-                <div
-                  className="gz-pay-tabs"
-                  role="tablist"
-                  aria-label="Payment Methods"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={paymentTab === "qr"}
-                    className={`gz-pay-tab ${
-                      paymentTab === "qr" ? "active" : ""
-                    }`}
-                    onClick={() => setPaymentTab("qr")}
+                  <div
+                    className="gz-pay-radio-list"
+                    role="radiogroup"
+                    aria-label="Payment Method"
                   >
-                    PayNow (QR)
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={paymentTab === "card"}
-                    className={`gz-pay-tab ${
-                      paymentTab === "card" ? "active" : ""
-                    }`}
-                    onClick={() => {
-                      setPaymentTab("card");
-                      setQrExpanded(false);
-                    }}
-                  >
-                    Debit / Credit Card
-                  </button>
-                </div>
-
-                {paymentTab === "qr" ? (
-                  <div className="gz-reveal">
-                    <p className="gz-qr-hint">
-                      Pay via <strong>PayNow (UEN {SHOP_UEN})</strong>. Tap{" "}
-                      <strong>Open QR Scanner</strong> to reveal the QR code and
-                      pay <strong>{payableDisplay}</strong>.
-                    </p>
-
+                    {/* Option 1: PayNow (QR Code — UEN 202607390D) */}
                     <div
-                      className={`gz-qr-stage ${
-                        qrExpanded ? "is-open" : "is-locked"
+                      className={`gz-pay-radio-card ${
+                        paymentTab === "paynow" ? "is-selected" : ""
                       }`}
                     >
-                      {!qrExpanded ? (
-                        <div className="gz-qr-collapsed-card">
-                          <p className="gz-qr-collapsed-copy">
-                            PayNow QR scanner is hidden by default to keep your
-                            checkout clean. Tap below to reveal the QR code and
-                            pay <strong>{payableDisplay}</strong>.
-                          </p>
-                          <button
-                            type="button"
-                            className="gz-open-scan-btn"
-                            aria-expanded={false}
-                            onClick={handleOpenScanner}
-                          >
-                            <span className="gz-scan-dot" />
-                            Open QR Scanner
-                          </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={paymentTab === "paynow"}
+                        disabled={paymentConfirmed}
+                        className="gz-pay-radio-header"
+                        onClick={() => handleSelectPaymentMethod("paynow")}
+                      >
+                        <span className="gz-radio-title-wrap">
+                          <span className="gz-radio-circle" aria-hidden="true">
+                            <span className="gz-radio-dot" />
+                          </span>
+                          <span className="gz-radio-label">
+                            PayNow (QR Code — UEN {SHOP_UEN})
+                          </span>
+                        </span>
+                        <span className="gz-radio-tag">PayNow</span>
+                      </button>
 
-                          <div className="gz-qr-status-row">
-                            <span>
-                              {qrRevealed
-                                ? `PayNow UEN ${SHOP_UEN} Ready ✓`
-                                : `PayNow UEN: ${SHOP_UEN}`}
-                            </span>
-                            <strong>{payableDisplay}</strong>
-                          </div>
+                      {paymentTab === "paynow" && (
+                        <div className="gz-pay-radio-body gz-reveal">
+                          {!qrExpanded ? (
+                            <div className="gz-qr-collapsed-card">
+                              <p className="gz-qr-collapsed-copy">
+                                Open the PayNow QR code to scan and pay{" "}
+                                <strong>{payableDisplay}</strong> to UEN{" "}
+                                <strong>{SHOP_UEN}</strong>.
+                              </p>
+                              <button
+                                type="button"
+                                className="gz-open-scan-btn"
+                                aria-expanded={false}
+                                onClick={handleOpenScanner}
+                              >
+                                <span className="gz-scan-dot" />
+                                Open QR Scanner
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="gz-qr-expanded-body gz-reveal">
+                              <div className="gz-qr-expanded-bar">
+                                <span className="gz-qr-active-pill">
+                                  UEN {SHOP_UEN} • {payableDisplay}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="gz-qr-collapse-btn"
+                                  aria-expanded={true}
+                                  onClick={handleCollapseScanner}
+                                >
+                                  Hide QR ↑
+                                </button>
+                              </div>
+
+                              <div
+                                className="gz-qr-box gz-qr-box-clickable"
+                                role="button"
+                                tabIndex={0}
+                                aria-label="Preview full-size PayNow QR code"
+                                onClick={() => setQrPreviewOpen(true)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    setQrPreviewOpen(true);
+                                  }
+                                }}
+                              >
+                                <img
+                                  src={SHOP_QR_IMAGE}
+                                  alt={`${SHOP_PAYEE_NAME} PayNow QR Code`}
+                                  className="gz-qr-img clear"
+                                />
+                              </div>
+
+                              <div className="gz-qr-preview-bar">
+                                <button
+                                  type="button"
+                                  className="gz-qr-center-preview-btn"
+                                  onClick={() => setQrPreviewOpen(true)}
+                                >
+                                  ↗ Preview
+                                </button>
+                              </div>
+
+                              <div className="gz-qr-meta-row">
+                                <span>PayNow UEN: {SHOP_UEN}</span>
+                                <span>Merchant: {SHOP_PAYEE_NAME}</span>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      ) : (
-                        <div className="gz-qr-expanded-body gz-reveal">
-                          <div className="gz-qr-expanded-bar">
-                            <span className="gz-qr-active-pill">
-                              Scanner Opened ✓
-                            </span>
-                            <button
-                              type="button"
-                              className="gz-qr-collapse-btn"
-                              aria-expanded={true}
-                              onClick={handleCollapseScanner}
-                            >
-                              Hide QR ↑
-                            </button>
-                          </div>
+                      )}
+                    </div>
 
-                          <div
-                            className="gz-qr-box gz-qr-box-clickable"
-                            role="button"
-                            tabIndex={0}
-                            aria-label="Preview full-size PayNow QR code"
-                            onClick={() => setQrPreviewOpen(true)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                setQrPreviewOpen(true);
-                              }
-                            }}
+                    {/* Option 2: Debit / Credit Card (via HitPay) */}
+                    <div
+                      className={`gz-pay-radio-card ${
+                        paymentTab === "card" ? "is-selected" : ""
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={paymentTab === "card"}
+                        disabled={paymentConfirmed}
+                        className="gz-pay-radio-header"
+                        onClick={() => handleSelectPaymentMethod("card")}
+                      >
+                        <span className="gz-radio-title-wrap">
+                          <span className="gz-radio-circle" aria-hidden="true">
+                            <span className="gz-radio-dot" />
+                          </span>
+                          <span className="gz-radio-label">
+                            Debit / Credit Card (via HitPay)
+                          </span>
+                        </span>
+                        <span className="gz-radio-tag">Visa / Mastercard</span>
+                      </button>
+
+                      {paymentTab === "card" && (
+                        <div className="gz-pay-radio-body gz-reveal">
+                          <p className="gz-card-pay-copy">
+                            Complete card payment via our secure HitPay checkout
+                            link in a new tab by entering your total of{" "}
+                            <strong>{payableDisplay}</strong> in SGD.
+                          </p>
+                          <a
+                            href={HITPAY_CARD_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={handleOpenCardLinkClick}
+                            className="gz-hitpay-btn"
                           >
-                            <img
-                              src={SHOP_QR_IMAGE}
-                              alt={`${SHOP_PAYEE_NAME} PayNow QR Code`}
-                              className="gz-qr-img clear"
-                            />
-                            <div className="gz-scan-beam" aria-hidden="true" />
-                          </div>
-
-                          <div className="gz-qr-preview-bar">
-                            <button
-                              type="button"
-                              className="gz-qr-center-preview-btn"
-                              onClick={() => setQrPreviewOpen(true)}
-                            >
-                              ↗ Preview
-                            </button>
-                          </div>
-
-                          <div className="gz-qr-meta-row">
-                            <span>PayNow UEN: {SHOP_UEN}</span>
-                            <span>Merchant: {SHOP_PAYEE_NAME}</span>
-                          </div>
-
-                          <div className="gz-qr-status-row">
-                            <span>
-                              Scanner Opened ✓ — Tap QR or Preview to enlarge
-                            </span>
-                            <strong>{payableDisplay}</strong>
-                          </div>
+                            Pay via Card (HitPay) ↗
+                          </a>
                         </div>
                       )}
                     </div>
                   </div>
-                ) : (
-                  <div className="gz-card-pay-panel gz-reveal">
-                    <span className="gz-card-pay-kicker">
-                      Debit / Credit Card • HitPay Secure Checkout
-                    </span>
 
-                    <p className="gz-qr-hint">
-                      Click <strong>Pay via Card (HitPay)</strong> below to open
-                      our secure HitPay page in a new tab and enter your exact
-                      order total in <strong>SGD</strong>.
-                    </p>
-
-                    <div className="gz-card-amount-box">
-                      <div>
-                        <span className="gz-card-amount-label">
-                          Order Total to Enter (SGD)
-                        </span>
-                        <strong className="gz-card-amount-val">
-                          {payableDisplay}
-                        </strong>
-                      </div>
-                      <span className="gz-card-merchant-tag">
-                        {SHOP_PAYEE_NAME}
-                      </span>
-                    </div>
-
-                    <a
-                      href={HITPAY_CARD_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={handleOpenCardLinkClick}
-                      className="gz-hitpay-btn"
+                  {/* Minimal Receipt / Proof Attachment (Required for verification) */}
+                  <div className="gz-proof-minimal-row">
+                    <label
+                      htmlFor="gz-proof-file"
+                      className="gz-proof-minimal-label"
                     >
-                      Pay via Card (HitPay) ↗
-                    </a>
-
-                    <div className="gz-qr-status-row gz-card-pay-status">
-                      <span>
-                        {cardLinkOpened
-                          ? "HitPay Opened ✓ — Upload card receipt below"
-                          : "After card payment, upload your receipt screenshot below"}
-                      </span>
-                      <strong>{payableDisplay}</strong>
-                    </div>
-                  </div>
-                )}
-
-                {/* Mandatory Proof Upload + Verification Checklist + Confirmation Checkbox */}
-                <div className="gz-proof-confirm-box">
-                  <div className="gz-proof-upload-wrap">
-                    <label htmlFor="gz-proof-file" className="gz-proof-label">
-                      Payment Proof Screenshot / File (Required *)
+                      Payment Receipt / Screenshot *
                     </label>
                     <input
                       ref={proofInputRef}
@@ -1273,74 +1198,69 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                       accept="image/*,.pdf"
                       required
                       onChange={handleProofChange}
-                      className="gz-proof-input"
+                      className="gz-proof-minimal-input"
                     />
-                    {proofFile ? (
+                    {proofFile && (
                       <div className="gz-proof-attached">
                         {proofFile.dataUrl && (
                           <img
                             src={proofFile.dataUrl}
-                            alt="Uploaded payment proof"
+                            alt="Attached payment receipt"
                             className="gz-proof-thumb"
                           />
                         )}
-                        <span>Attached Proof: {proofFile.name} ✓</span>
+                        <span>Attached: {proofFile.name} ✓</span>
                       </div>
-                    ) : (
-                      <small className="gz-proof-req-hint">
-                        Required: Upload payment screenshot or receipt to verify
-                        and place your order.
-                      </small>
                     )}
                   </div>
 
-                  <div className="gz-verify-status-list">
-                    <span
-                      className={
-                        hasOpenedPaymentMethod ? "is-done" : "is-pending"
-                      }
-                    >
-                      {hasOpenedPaymentMethod ? "✓" : "•"} PayNow QR or Card
-                      Link Opened
-                    </span>
-                    <span className={hasRequiredProof ? "is-done" : "is-pending"}>
-                      {hasRequiredProof ? "✓" : "•"} Payment Proof Uploaded
-                    </span>
-                  </div>
+                  {errorMsg && (
+                    <p className="gz-error-text" role="alert">
+                      {errorMsg}
+                    </p>
+                  )}
 
-                  <label
-                    className={`gz-confirm-check-row ${
-                      paymentConfirmed ? "is-locked" : ""
-                    }`}
+                  <button
+                    type="button"
+                    className="gz-complete-order-btn"
+                    onClick={handleCompleteOrder}
                   >
-                    <input
-                      type="checkbox"
-                      checked={paymentConfirmed}
-                      disabled={paymentConfirmed}
-                      onChange={handlePaymentConfirmToggle}
-                    />
                     <span>
-                      I have completed the payment to {SHOP_PAYEE_NAME} and
-                      uploaded proof
-                      {paymentConfirmed && " (Verified • Invoice Locked)"}
+                      {isOrderVerified && invoiceData
+                        ? "Send Order Details via WhatsApp"
+                        : `Place Order • ${payableDisplay}`}
                     </span>
-                  </label>
+                    <span className="gz-btn-arrow">→</span>
+                  </button>
+
+                  {isOrderVerified && invoiceData && (
+                    <div className="gz-invoice-ready-banner gz-reveal">
+                      <div>
+                        <span>Invoice Ready • {invoiceData.invoiceNo}</span>
+                        <small>
+                          {formatSgd(
+                            invoiceData.paidAmount ?? invoiceData.total
+                          )}
+                        </small>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          invoiceRef.current?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          })
+                        }
+                      >
+                        View Invoice ↓
+                      </button>
+                    </div>
+                  )}
                 </div>
-
-                {errorMsg && <p className="gz-error-text">{errorMsg}</p>}
-
-                <button
-                  type="button"
-                  className="gz-wa-pay-btn"
-                  onClick={handleOpenWhatsApp}
-                >
-                  <span>Open WhatsApp (Order Details)</span>
-                  <span className="gz-btn-arrow">→</span>
-                </button>
               </div>
             </div>
 
-            {/* Right Column: Order Summary + Persistent Official Invoice */}
+            {/* Right Column: Sticky Order Summary + Official Invoice */}
             <aside className="gz-checkout-right">
               <div className="gz-checkout-card gz-summary-sticky gz-fade-up">
                 <h2>Order Summary ({totalItems})</h2>
@@ -1384,8 +1304,18 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                   </div>
                 </div>
 
+                {!invoiceData && (
+                  <p
+                    className={`gz-summary-ship-note ${
+                      shippingStatus.qualified ? "is-free" : ""
+                    }`}
+                  >
+                    {shippingStatus.message}
+                  </p>
+                )}
+
                 <div className="gz-summary-total-row">
-                  <span>Grand Total</span>
+                  <span>Total (SGD)</span>
                   <strong className="gz-grand-total-val">
                     {formatSgd(grandTotal)}
                   </strong>
@@ -1405,7 +1335,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     </div>
                     <div className="gz-invoice-header-badges">
                       <span className="gz-invoice-saved-pill">
-                        ● Saved & Locked
+                        ● Order Saved
                       </span>
                       <span className="gz-invoice-badge">
                         {invoiceData.paymentStatus}
@@ -1427,34 +1357,35 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                       <strong>Fulfillment:</strong>{" "}
                       {invoiceData.shippingMode === "pickup"
                         ? `Boutique Pickup — ${BOUTIQUE_ADDRESS}`
-                        : `${invoiceData.shippingLabel} — ${
-                            invoiceData.customer.address
-                          }, ${invoiceData.customer.postalCode}${
-                            invoiceData.customer.country
-                              ? `, ${invoiceData.customer.country}`
-                              : ""
-                          }`}
+                        : `${invoiceData.shippingLabel} — ${invoiceData.customer.address}, ${invoiceData.customer.postalCode}`}
                     </p>
-                    {invoiceData.customer.notes && (
+                    {invoiceData.proofFileName && (
                       <p>
-                        <strong>Notes:</strong> {invoiceData.customer.notes}
+                        <strong>Payment Proof:</strong>{" "}
+                        {invoiceData.proofFileName}
                       </p>
                     )}
-                    <p>
-                      <strong>Payment Proof:</strong>{" "}
-                      {invoiceData.proofFileName}
-                    </p>
                   </div>
 
                   <div className="gz-invoice-lines">
-                    {invoiceData.items.map((it, idx) => (
-                      <div key={idx} className="gz-invoice-line">
-                        <span>
-                          {it.name} ({it.size}) × {it.qty}
-                        </span>
-                        <strong>{formatSgd(it.lineTotal)}</strong>
-                      </div>
-                    ))}
+                    {invoiceData.items.map((it, idx) => {
+                      const scentFamily = getItemScentFamily(it);
+                      return (
+                        <div key={idx} className="gz-invoice-line">
+                          <span className="gz-invoice-item-label">
+                            <span>
+                              {it.name} ({it.size}) × {it.qty}
+                            </span>
+                            {scentFamily && (
+                              <small className="gz-invoice-scent-sub">
+                                {scentFamily}
+                              </small>
+                            )}
+                          </span>
+                          <strong>{formatSgd(it.lineTotal)}</strong>
+                        </div>
+                      );
+                    })}
                     <div className="gz-invoice-line">
                       <span>{invoiceData.shippingLabel}</span>
                       <strong>
@@ -1464,7 +1395,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                   </div>
 
                   <div className="gz-invoice-grand">
-                    <span>Total Paid</span>
+                    <span>Order Total</span>
                     <strong>
                       {formatSgd(invoiceData.paidAmount ?? invoiceData.total)}
                     </strong>
@@ -1474,7 +1405,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     <div className="gz-invoice-proof-box">
                       <div className="gz-invoice-proof-head">
                         <span>
-                          Saved Proof ({invoiceData.proofFileName || "Image"})
+                          Saved Receipt ({invoiceData.proofFileName || "Image"})
                         </span>
                         <a
                           href={invoiceData.proofDataUrl}
@@ -1518,14 +1449,14 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                       onClick={handleOpenWhatsApp}
                       className="gz-btn-outline"
                     >
-                      Open WhatsApp (Order Details)
+                      Open WhatsApp
                     </button>
                     <button
                       type="button"
                       onClick={handleStartNewOrder}
                       className="gz-btn-clear-order"
                     >
-                      Start New Order / Clear Invoice
+                      Start New Order
                     </button>
                   </div>
                 </div>
@@ -1600,11 +1531,11 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                 </div>
                 <span className="gz-warn-kicker">Warning</span>
                 <h3 id="gz-warn-modal-title" className="gz-warn-title">
-                  Clear Saved Invoice & Start New Order?
+                  Clear Saved Invoice &amp; Start New Order?
                 </h3>
                 <p className="gz-warn-desc">
                   This action will permanently remove your saved Official Invoice,
-                  attached payment proof, and checkout details from this page.
+                  attached payment receipt, and checkout details from this page.
                   Please download your PDF invoice first if needed.
                 </p>
 
@@ -1621,7 +1552,7 @@ export default function Checkout({ cart = [], cartTotal = 0 }) {
                     className="gz-warn-confirm-btn"
                     onClick={handleConfirmClearOrder}
                   >
-                    Yes, Clear & Start New
+                    Yes, Clear &amp; Start New
                   </button>
                 </div>
               </div>
