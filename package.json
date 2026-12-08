@@ -13,6 +13,8 @@
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "jspdf": "^4.2.1",
+    "nodemailer": "^10.6.4",
+    "pdfkit": "^0.21.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",

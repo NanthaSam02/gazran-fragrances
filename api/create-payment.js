@@ -1,0 +1,157 @@
+import { signOrderToken } from "./_lib.js";
+
+function computeSingaporeShippingFee(mode, subtotal) {
+  if (mode === "pickup") return 0;
+  return subtotal > 150 ? 0 : 10;
+}
+
+export default async function handler(req, res) {
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method Not Allowed" });
+  }
+
+  try {
+    const hitpayApiKey =
+      process.env.HITPAY_API_KEY || process.env.HitPayLiveAPIKey;
+    const hitpayApiUrl =
+      process.env.HITPAY_API_URL || "https://api.hit-pay.com/v1/payment-requests";
+    const siteUrl = (
+      process.env.SITE_URL || "https://gazran-fragrances.vercel.app"
+    ).replace(/\/+$/, "");
+
+    if (!hitpayApiKey) {
+      return res.status(500).json({
+        error:
+          "HitPay API key is missing on the server (set HITPAY_API_KEY or HitPayLiveAPIKey).",
+      });
+    }
+
+    const body =
+      typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+
+    const customerEmail = String(body.customerEmail || "").trim();
+    const fulfillmentMode =
+      body.fulfillmentMode === "pickup" ? "pickup" : "delivery";
+    const name = fulfillmentMode === "pickup" ? "" : String(body.name || "").trim();
+    const address =
+      fulfillmentMode === "pickup" ? "" : String(body.address || "").trim();
+    const apartment =
+      fulfillmentMode === "pickup" ? "" : String(body.apartment || "").trim();
+    const rawItems = Array.isArray(body.items) ? body.items : [];
+
+    if (!customerEmail || !customerEmail.includes("@")) {
+      return res.status(400).json({ error: "Valid customer email is required." });
+    }
+    if (fulfillmentMode === "delivery" && (!name || !address)) {
+      return res.status(400).json({
+        error: "Recipient name and delivery address are required for delivery.",
+      });
+    }
+    if (rawItems.length === 0) {
+      return res.status(400).json({ error: "Order items cannot be empty." });
+    }
+
+    const normalizedItems = rawItems.map((it) => {
+      const qty = Math.max(1, Math.floor(Number(it.quantity) || 1));
+      const price = Math.max(0, Number(it.price) || 0);
+      return {
+        name: String(it.name || "Gazran Fragrance").slice(0, 80),
+        variant: String(it.variant || it.size || "100ml").slice(0, 24),
+        scentFamily: String(it.scentFamily || "").slice(0, 48),
+        quantity: qty,
+        price,
+        lineTotal: Number((price * qty).toFixed(2)),
+      };
+    });
+
+    const computedSubtotal = Number(
+      normalizedItems.reduce((sum, it) => sum + it.lineTotal, 0).toFixed(2)
+    );
+    const computedDeliveryFee = computeSingaporeShippingFee(
+      fulfillmentMode,
+      computedSubtotal
+    );
+    const computedTotal = Number(
+      (computedSubtotal + computedDeliveryFee).toFixed(2)
+    );
+
+    const orderId = String(
+      body.orderId ||
+        body.invoiceNumber ||
+        `INV-GZ-${Date.now().toString().slice(-6)}`
+    )
+      .replace(/[^a-zA-Z0-9_-]/g, "")
+      .slice(0, 40);
+
+    const orderPayload = {
+      orderId,
+      dateStr: new Date().toLocaleString("en-SG", { timeZone: "Asia/Singapore" }),
+      customerEmail,
+      fulfillmentMode,
+      name,
+      address,
+      apartment,
+      items: normalizedItems,
+      subtotal: computedSubtotal,
+      deliveryFee: computedDeliveryFee,
+      total: computedTotal,
+    };
+
+    const orderToken = signOrderToken(orderPayload);
+    const redirectUrl = `${siteUrl}/order-placed?orderId=${encodeURIComponent(
+      orderId
+    )}&token=${encodeURIComponent(orderToken)}`;
+    const webhookUrl = `${siteUrl}/api/hitpay-webhook?token=${encodeURIComponent(
+      orderToken
+    )}`;
+
+    const totalBottles = normalizedItems.reduce((s, it) => s + it.quantity, 0);
+
+    const hitpayResponse = await fetch(hitpayApiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        "HitPAY-Api-Key": hitpayApiKey,
+        "X-BUSINESS-API-KEY": hitpayApiKey,
+      },
+      body: JSON.stringify({
+        amount: computedTotal.toFixed(2),
+        currency: "SGD",
+        email: customerEmail,
+        name: fulfillmentMode === "pickup" ? customerEmail : name,
+        purpose: `Gazran 1998 Order ${orderId} (${totalBottles} ${
+          totalBottles === 1 ? "bottle" : "bottles"
+        })`,
+        reference_number: orderId,
+        redirect_url: redirectUrl,
+        webhook: webhookUrl,
+      }),
+    });
+
+    const hitpayData = await hitpayResponse.json().catch(() => ({}));
+
+    if (!hitpayResponse.ok || !hitpayData?.url) {
+      return res.status(hitpayResponse.status || 502).json({
+        error:
+          hitpayData?.message ||
+          "Unable to create HitPay payment request. Please try again.",
+      });
+    }
+
+    return res.status(200).json({
+      checkoutUrl: hitpayData.url,
+      paymentId: hitpayData.id || "",
+      orderId,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      error: error?.message || "Failed to initiate HitPay payment.",
+    });
+  }
+}

@@ -124,6 +124,13 @@ export const SEO_ROUTES = {
     keywords: "Gazran checkout, PayNow QR, HitPay card payment, order fragrances SGD",
     robots: "noindex, nofollow",
   },
+  "/order-placed": {
+    title: "Order Placed | GAZRAN 1998 Singapore",
+    description:
+      "Order confirmation for your Gazran 1998 fragrance purchase via HitPay Singapore.",
+    keywords: "Gazran order confirmation, Gazran invoice, order placed Singapore",
+    robots: "noindex, nofollow",
+  },
 };
 
 export function getDynamicProductSeo(pathname) {

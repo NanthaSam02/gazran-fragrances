@@ -1,0 +1,233 @@
+.gz-order-placed-page {
+  min-height: calc(100vh - 120px);
+  background-color: #F7F2EA;
+  color: #2B2118;
+  padding: 118px 20px 88px;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  box-sizing: border-box;
+}
+
+.gz-order-placed-wrap {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.gz-order-placed-card {
+  background: linear-gradient(165deg, #FCF9F3 0%, #EDE3D2 100%);
+  border: 1px solid rgba(180, 147, 91, 0.65);
+  border-radius: 18px;
+  padding: 40px 32px 34px;
+  box-shadow: 0 24px 60px rgba(43, 33, 24, 0.1);
+  text-align: center;
+}
+
+.gz-op-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #3D4334;
+  border: 1.5px solid #B4935B;
+  color: #F7F2EA;
+  font-size: 24px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gz-op-kicker {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #3D4334;
+}
+
+.gz-op-title {
+  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #2B2118;
+  margin: 0 0 12px;
+}
+
+.gz-op-subtitle {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: rgba(43, 33, 24, 0.85);
+  max-width: 520px;
+  margin: 0 auto 28px;
+}
+
+.gz-op-summary-box {
+  text-align: left;
+  background: #FAF6EE;
+  border: 1px solid rgba(180, 147, 91, 0.5);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.gz-op-summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(180, 147, 91, 0.35);
+}
+
+.gz-op-summary-head span {
+  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: #2B2118;
+}
+
+.gz-op-summary-head strong {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #3D4334;
+}
+
+.gz-op-meta-grid {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(43, 33, 24, 0.16);
+}
+
+.gz-op-meta-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #3D4334;
+  margin-bottom: 2px;
+}
+
+.gz-op-meta-val {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #2B2118;
+}
+
+.gz-op-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.gz-op-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(43, 33, 24, 0.12);
+  font-size: 13.5px;
+}
+
+.gz-op-item-name {
+  display: block;
+  font-weight: 600;
+  color: #2B2118;
+}
+
+.gz-op-item-scent {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #3D4334;
+  margin-top: 2px;
+}
+
+.gz-op-totals {
+  padding-top: 4px;
+}
+
+.gz-op-total-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 13.5px;
+  color: #2B2118;
+}
+
+.gz-op-grand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1.5px solid #2B2118;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.gz-op-grand-row strong {
+  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
+  font-size: 26px;
+}
+
+.gz-op-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gz-op-primary-btn,
+.gz-op-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 22px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.gz-op-primary-btn {
+  background: #3D4334;
+  color: #F7F2EA;
+  border: 1px solid #B4935B;
+}
+
+.gz-op-primary-btn:hover {
+  background: #2B2118;
+  transform: translateY(-1px);
+}
+
+.gz-op-secondary-btn {
+  background: transparent;
+  color: #2B2118;
+  border: 1px solid #B6A389;
+}
+
+.gz-op-secondary-btn:hover {
+  background: #2B2118;
+  border-color: #2B2118;
+  color: #F7F2EA;
+}
+
+@media (max-width: 560px) {
+  .gz-order-placed-page {
+    padding: 96px 14px 64px;
+  }
+
+  .gz-order-placed-card {
+    padding: 28px 18px 24px;
+  }
+}

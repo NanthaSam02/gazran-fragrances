@@ -94,6 +94,12 @@ const ROUTE_META = {
       "Complete your Gazran Fragrances order in SGD with PayNow QR or Debit/Credit Card, Singapore delivery (SGD $10, free above SGD $150), International delivery (SGD $25, free above SGD $250), or Free showroom pickup.",
     robots: "noindex, nofollow",
   },
+  "/order-placed": {
+    title: "Order Placed | GAZRAN 1998 Singapore",
+    description:
+      "Order confirmation for your Gazran 1998 fragrance purchase via HitPay Singapore.",
+    robots: "noindex, nofollow",
+  },
 };
 
 function upsertMetaTag(name, content) {

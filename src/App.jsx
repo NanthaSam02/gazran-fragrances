@@ -8,6 +8,7 @@ import Shop from "./pages/Shop";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
+import OrderPlaced from "./pages/OrderPlaced";
 import Terms from "./pages/Terms";
 import Faq from "./pages/Faq";
 import About from "./pages/About";
@@ -17,7 +18,8 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Contact from "./pages/Contact";
 import ScrollToTop from "./components/ScrollToTop";
 import GeoMeta from "./components/GeoMeta";
-import SeoManager from "./components/SeoManager";   
+import SeoManager from "./components/SeoManager";
+import WelcomePopup from "./components/WelcomePopup";
 
 export default function App() {
   // Cart state synced with localStorage
@@ -95,6 +97,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <WelcomePopup />
       <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
         {/* Common Header */}
         <Header cartCount={cartCount} />
@@ -128,9 +131,12 @@ export default function App() {
                 <Checkout
                   cart={cart}
                   cartTotal={cartTotal}
-                  clearCart={clearCart}
                 />
               }
+            />
+            <Route
+              path="/order-placed"
+              element={<OrderPlaced clearCart={clearCart} />}
             />
             {/* Footer & Navigation Pages */}
             <Route path="/our-story" element={<About />} />

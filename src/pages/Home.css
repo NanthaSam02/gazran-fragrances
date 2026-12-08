@@ -1008,6 +1008,42 @@
   margin: 0 auto;
 }
 
+.gz-milestone-kicker-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.gz-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #2E7D32;
+  box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.55);
+  animation: gzLivePulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes gzLivePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(46, 125, 50, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(46, 125, 50, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gz-live-dot {
+    animation: none;
+  }
+}
+
 .gz-milestone-kicker {
   font-family: var(--gz-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: 11px;
@@ -1015,7 +1051,7 @@
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--gz-deep-olive, #49523A);
-  margin: 0 0 10px;
+  margin: 0;
 }
 
 .gz-milestone-number {

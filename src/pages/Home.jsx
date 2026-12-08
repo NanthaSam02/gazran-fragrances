@@ -6,6 +6,10 @@ import ProductCard from "../components/ProductCard";
 import { Canvas } from "@react-three/fiber";
 import BottleModel from "../components/BottleModel";
 import { ScentJourney } from "../components/ScentPyramid";
+import {
+  BASE_BOTTLES_SOLD,
+  fetchLiveBottlesSold,
+} from "../utils/bottlesCounter";
 
 const GOOGLE_REVIEWS_URL =
   "https://www.google.com/maps/place/GAZRAN+FRAGRANCES/@1.3063023,103.8589018,17z/data=!3m1!5s0x31da19b7c82c64ed:0x852f625d46a5a3cb!4m16!1m9!3m8!1s0x31da19b016e6b157:0x8d1d6c79a919f1ac!2sGAZRAN+FRAGRANCES!8m2!3d1.3063023!4d103.8589018!9m1!1b1!16s%2Fg%2F11n52n5__d!3m5!1s0x31da19b016e6b157:0x8d1d6c79a919f1ac!8m2!3d1.3063023!4d103.8589018!16s%2Fg%2F11n52n5__d?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D";
@@ -44,6 +48,33 @@ const GOOGLE_REVIEWS = [
 export default function Home({ addToCart }) {
   const [hoveredBottle, setHoveredBottle] = useState(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [bottlesSold, setBottlesSold] = useState(BASE_BOTTLES_SOLD);
+
+  useEffect(() => {
+    let mounted = true;
+    const syncLiveCount = async () => {
+      const liveTotal = await fetchLiveBottlesSold();
+      if (mounted) {
+        setBottlesSold(liveTotal);
+      }
+    };
+
+    void syncLiveCount();
+
+    const handleFocus = () => {
+      void syncLiveCount();
+    };
+    window.addEventListener("focus", handleFocus);
+    const intervalId = window.setInterval(syncLiveCount, 30000);
+
+    return () => {
+      mounted = false;
+      window.removeEventListener("focus", handleFocus);
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
+  const formattedBottlesSold = bottlesSold.toLocaleString("en-SG");
 
 const handleAnimaticMouseMove = (e) => {
   const rect = e.currentTarget.getBoundingClientRect();
@@ -337,12 +368,15 @@ useEffect(() => {
       {/* Milestone Highlight Section (Directly Above Google Reviews) */}
       <section className="gz-milestone-section gz-animatic-reveal">
         <div className="gz-milestone-inner">
-          <p className="gz-milestone-kicker">GAZRAN 1998 MILESTONE</p>
+          <div className="gz-milestone-kicker-row">
+            <span className="gz-live-dot" aria-hidden="true" />
+            <p className="gz-milestone-kicker">GAZRAN 1998 MILESTONE • LIVE</p>
+          </div>
           <div className="gz-milestone-number" aria-hidden="true">
-            3,000+
+            {formattedBottlesSold}
           </div>
           <h2 className="gz-milestone-heading">
-            Over 3,000+ bottles sold till now
+            Over {formattedBottlesSold} bottles sold till now
           </h2>
           <p className="gz-milestone-sub">
             Trusted across Singapore and beyond for signature scents crafted to wear, gift and remember.

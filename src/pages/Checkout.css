@@ -1,7 +1,7 @@
 /* GAZRAN 1998 — Streamlined Shopify-Style Checkout (Ivory / Espresso / Gold Palette) */
 .gz-checkout-page {
-  background-color: var(--gz-ivory, #F6F1E8);
-  color: var(--gz-espresso, #33251F);
+  background-color: #F7F2EA;
+  color: #2B2118;
   min-height: 100vh;
   font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
 }
@@ -11,7 +11,7 @@
   position: relative;
   text-align: center;
   padding: 94px 20px 30px;
-  background: var(--gz-cave-beige, #D8C7AE);
+  background: #EDE3D2;
   border-bottom: 1px solid rgba(180, 147, 91, 0.55);
   overflow: hidden;
 }
@@ -162,6 +162,13 @@
 
 .gz-edit-bag-link:hover {
   color: var(--gz-espresso, #33251F);
+}
+
+.gz-fulfillment-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .gz-section-meta-badge {
@@ -667,6 +674,56 @@
   border: 1px solid var(--gz-antique-gold, #B4935B);
 }
 
+/* HitPay Redirect Panel */
+.gz-hitpay-gateway-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(180, 147, 91, 0.55);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.gz-hitpay-gateway-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(180, 147, 91, 0.45);
+}
+
+.gz-hitpay-gateway-top strong {
+  display: block;
+  font-size: 14px;
+  color: var(--gz-espresso, #33251F);
+  margin-bottom: 4px;
+}
+
+.gz-hitpay-gateway-top p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(51, 37, 31, 0.78);
+}
+
+.gz-hitpay-amount-pill {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #F6F1E8;
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gz-espresso, #33251F);
+}
+
+.gz-pay-note-list {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: rgba(51, 37, 31, 0.85);
+}
+
 /* Primary Complete Order CTA */
 .gz-complete-order-btn {
   width: 100%;
@@ -689,10 +746,15 @@
   transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.gz-complete-order-btn:hover {
+.gz-complete-order-btn:hover:not(:disabled) {
   background: var(--gz-espresso, #33251F);
   transform: translateY(-1px);
   box-shadow: 0 10px 24px rgba(51, 37, 31, 0.2);
+}
+
+.gz-complete-order-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
 }
 
 .gz-btn-arrow {
