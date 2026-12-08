@@ -148,6 +148,7 @@ export default async function handler(req, res) {
       checkoutUrl: hitpayData.url,
       paymentId: hitpayData.id || "",
       orderId,
+      orderToken,
     });
   } catch (error) {
     return res.status(500).json({

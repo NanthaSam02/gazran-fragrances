@@ -185,6 +185,23 @@ function Checkout({ cart, cartTotal }) {
         );
       }
 
+      if (data.orderToken || data.paymentId) {
+        try {
+          const enrichedOrder = {
+            ...pendingOrder,
+            orderToken: data.orderToken || "",
+            paymentId: data.paymentId || "",
+          };
+          localStorage.setItem(
+            `gazran_pending_order_${orderId}`,
+            JSON.stringify(enrichedOrder)
+          );
+          localStorage.setItem("gazran_last_order_v1", JSON.stringify(enrichedOrder));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
       window.location.assign(data.checkoutUrl);
     } catch (err) {
       setErrorMsg(

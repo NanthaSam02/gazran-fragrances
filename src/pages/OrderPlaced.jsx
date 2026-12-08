@@ -1,9 +1,9 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { formatSgd, formatShippingCost } from "../utils/shipping";
 import "./OrderPlaced.css";
 
-const SHOP_WHATSAPP = "6596622429";
+const SHOP_WHATSAPP = "6583890798";
 const BOUTIQUE_ADDRESS =
   "1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628";
 
@@ -33,9 +33,54 @@ function loadSavedOrder(orderId) {
   return null;
 }
 
+function buildInvoiceQueryString({ orderId, token, order }) {
+  const params = new URLSearchParams();
+  params.set("orderId", orderId);
+
+  if (token) {
+    params.set("token", token);
+    return params.toString();
+  }
+
+  if (order) {
+    params.set("mode", order.fulfillmentMode === "pickup" ? "pickup" : "delivery");
+    if (order.customerEmail) params.set("email", order.customerEmail);
+    if (order.name) params.set("name", order.name);
+    if (order.address) params.set("address", order.address);
+    if (order.apartment) params.set("apartment", order.apartment);
+    if (order.subtotal !== undefined) params.set("subtotal", String(order.subtotal));
+    if (order.deliveryFee !== undefined) params.set("fee", String(order.deliveryFee));
+    if (order.total !== undefined) params.set("total", String(order.total));
+    if (Array.isArray(order.items) && order.items.length > 0) {
+      params.set(
+        "items",
+        JSON.stringify(
+          order.items.map((it) => ({
+            name: it.name,
+            variant: it.variant || "100ml",
+            scentFamily: it.scentFamily || "",
+            quantity: it.quantity || 1,
+            price: it.price || 0,
+            lineTotal:
+              it.lineTotal !== undefined
+                ? it.lineTotal
+                : Number(it.price || 0) * Number(it.quantity || 1),
+          }))
+        )
+      );
+    }
+  }
+
+  return params.toString();
+}
+
 export default function OrderPlaced({ clearCart }) {
   const [searchParams] = useSearchParams();
-  const orderId = searchParams.get("orderId") || searchParams.get("reference") || "";
+  const [showPromptBanner, setShowPromptBanner] = useState(true);
+
+  const orderId =
+    searchParams.get("orderId") || searchParams.get("reference") || "";
+  const urlToken = searchParams.get("token") || "";
   const paymentStatus = (searchParams.get("status") || "").toLowerCase();
   const isCanceled =
     paymentStatus === "canceled" ||
@@ -53,13 +98,35 @@ export default function OrderPlaced({ clearCart }) {
   }, [isCanceled]);
 
   const resolvedOrderId = order?.orderId || orderId || "GZ-ORDER";
+  const resolvedToken = urlToken || order?.orderToken || "";
   const isPickup = order?.fulfillmentMode === "pickup";
+
+  const invoicePath = useMemo(() => {
+    const qs = buildInvoiceQueryString({
+      orderId: resolvedOrderId,
+      token: resolvedToken,
+      order,
+    });
+    return `/api/invoice?${qs}`;
+  }, [resolvedOrderId, resolvedToken, order]);
+
+  const fullInvoiceUrl = useMemo(() => {
+    const origin =
+      typeof window !== "undefined" && window.location?.origin
+        ? window.location.origin
+        : "https://gazran-fragrances.vercel.app";
+    return `${origin}${invoicePath}`;
+  }, [invoicePath]);
 
   const whatsappUrl = useMemo(() => {
     if (!order) {
-      return `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(
-        `Hello Gazran Fragrances, I have just completed my order (${resolvedOrderId}).`
-      )}`;
+      const basicMsg = [
+        `*GAZRAN 1998 — ORDER CONFIRMATION*`,
+        `Invoice ID: *${resolvedOrderId}*`,
+        ``,
+        `Official PDF Invoice: ${fullInvoiceUrl}`,
+      ].join("\n");
+      return `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(basicMsg)}`;
     }
 
     const itemLines = (order.items || [])
@@ -76,30 +143,33 @@ export default function OrderPlaced({ clearCart }) {
       .join("\n");
 
     const fulfillmentLine = isPickup
-      ? `Boutique Pickup (Free) — ${BOUTIQUE_ADDRESS}`
+      ? `Pickup — ${BOUTIQUE_ADDRESS}`
       : `Singapore Delivery — ${order.address || ""}${
           order.apartment ? `, ${order.apartment}` : ""
         }`;
 
     const message = [
-      `*GAZRAN 1998 — ORDER CONFIRMATION COPY*`,
-      `Order ID: *${resolvedOrderId}*`,
+      `*GAZRAN 1998 — ORDER CONFIRMATION*`,
+      `Invoice ID: *${resolvedOrderId}*`,
       `Email: ${order.customerEmail || "Not provided"}`,
       !isPickup && order.name ? `Name: ${order.name}` : null,
-      `Fulfillment: *${fulfillmentLine}*`,
+      `Fulfillment Mode: *${fulfillmentLine}*`,
       ``,
       `*Items:*`,
       itemLines,
       ``,
       `Subtotal: ${formatSgd(order.subtotal)}`,
       `Shipping: ${formatShippingCost(order.deliveryFee)}`,
-      `*Total Paid: ${formatSgd(order.total)}*`,
+      `*Total (SGD): ${formatSgd(order.total)}*`,
+      ``,
+      `*PDF Invoice Link:*`,
+      fullInvoiceUrl,
     ]
       .filter(Boolean)
       .join("\n");
 
     return `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(message)}`;
-  }, [order, resolvedOrderId, isPickup]);
+  }, [order, resolvedOrderId, isPickup, fullInvoiceUrl]);
 
   return (
     <div className="gz-order-placed-page">
@@ -130,11 +200,41 @@ export default function OrderPlaced({ clearCart }) {
               <>
                 Thank you for ordering with Gazran Fragrances. Reference{" "}
                 <strong>{resolvedOrderId}</strong> is confirmed, and your official
-                PDF invoice is sent to{" "}
+                PDF invoice is emailed to{" "}
                 <strong>{order?.customerEmail || "your email"}</strong>.
               </>
             )}
           </p>
+
+          {!isCanceled && showPromptBanner && (
+            <div className="gz-op-wa-prompt" role="region" aria-label="WhatsApp confirmation prompt">
+              <div className="gz-op-wa-prompt-copy">
+                <strong>Instant Boutique Confirmation</strong>
+                <span>
+                  Send your order copy &amp; clickable PDF invoice to Gazran 1998
+                  on WhatsApp in one tap.
+                </span>
+              </div>
+              <div className="gz-op-wa-prompt-btns">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="gz-op-wa-mini-btn"
+                >
+                  Open WhatsApp ↗
+                </a>
+                <button
+                  type="button"
+                  className="gz-op-wa-dismiss"
+                  aria-label="Dismiss WhatsApp prompt"
+                  onClick={() => setShowPromptBanner(false)}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          )}
 
           {order && (
             <div className="gz-op-summary-box">
@@ -212,14 +312,25 @@ export default function OrderPlaced({ clearCart }) {
                 Return to Checkout →
               </Link>
             ) : (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="gz-op-primary-btn"
-              >
-                Send Order Copy on WhatsApp ↗
-              </a>
+              <>
+                <a
+                  href={invoicePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="gz-op-pdf-btn"
+                >
+                  Download PDF Invoice ↓
+                </a>
+
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="gz-op-primary-btn"
+                >
+                  Send Order Copy on WhatsApp ↗
+                </a>
+              </>
             )}
 
             <Link to="/shop" className="gz-op-secondary-btn">
