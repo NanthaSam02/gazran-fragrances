@@ -10,22 +10,22 @@ export function getProductSlug(product) {
 export const products1 = [
   {
     "id": "gz-test-01",
-    "sku": "GZ-TEST-010",
-    "name": "Test Sample (SGD $0.10)",
+    "sku": "GZ-TEST-030",
+    "name": "Test Sample (SGD $0.30)",
     "kicker": "Temporary Test Sample • 100ml",
     "category": "inspired-edition",
     "scentFamily": "Fruity / Musky",
-    "description": "Temporary SGD $0.10 payment test item for HitPay, promo code, PDF invoice, and email verification.",
-    "price": 0.1,
+    "description": "Temporary SGD $0.30 payment test item for HitPay, promo code, PDF invoice, and email verification.",
+    "price": 0.3,
     "prices": {
-      "100ml": 0.1
+      "100ml": 0.3
     },
     "isTestProduct": true,
     "image": "/images/products/page-1/01_GAZRAN_PURETTA_1254x1254.png",
     "hoverImage": "/images/products/page-3/01_GAZRAN_PURETTA_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/01_GAZRAN_PURETTA_PAGE_2_1254x1254.png",
-    "websiteTitle": "Test Sample (SGD $0.10) — Payment Testing",
-    "fullDescription": "Temporary test item priced at SGD $0.10 so checkout payment methods, GAZRAN10 10% promo discount, pickup/delivery details, PDF invoice generation, and email notifications can be tested cleanly."
+    "websiteTitle": "Test Sample (SGD $0.30) — Payment Testing",
+    "fullDescription": "Temporary test item priced at SGD $0.30 to match HitPay's SGD $0.30 minimum requirement so checkout payment methods, pickup/delivery details, PDF invoice generation, and email notifications can be tested cleanly."
   },
   {
     "id": "gz-01",

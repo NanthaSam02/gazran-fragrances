@@ -24,8 +24,18 @@ import WelcomePopup from "./components/WelcomePopup";
 export default function App() {
   // Cart state synced with localStorage
   const [cart, setCart] = useState(() => {
-    const savedCart = localStorage.getItem("gazran_cart");
-    return savedCart ? JSON.parse(savedCart) : [];
+    try {
+      const savedCart = localStorage.getItem("gazran_cart");
+      const parsed = savedCart ? JSON.parse(savedCart) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map((item) =>
+        item?.id === "gz-test-01"
+          ? { ...item, name: "Test Sample (SGD $0.30)", price: 0.3 }
+          : item
+      );
+    } catch {
+      return [];
+    }
   });
 
   useEffect(() => {

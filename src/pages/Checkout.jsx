@@ -153,6 +153,13 @@ function Checkout({ cart, cartTotal }) {
       return;
     }
 
+    if (finalTotal < 0.3) {
+      setErrorMsg(
+        "HitPay requires a minimum payment of SGD $0.30. Increase bottle quantity or remove the promo discount to proceed."
+      );
+      return;
+    }
+
     const orderId = generateOrderId();
     const normalizedItems = cart.map((item) => {
       const qty = Math.max(1, Number(item.quantity) || 1);
@@ -429,26 +436,11 @@ function Checkout({ cart, cartTotal }) {
 
                 <div className="gz-hitpay-gateway-card">
                   <div className="gz-hitpay-gateway-top">
-                    <div>
-                      <strong>HitPay Official Checkout (SGD)</strong>
-                      <p>
-                        Pay seamlessly using PayNow QR, Visa, Mastercard, Apple Pay,
-                        or Google Pay on HitPay’s encrypted checkout page.
-                      </p>
-                    </div>
+                    <strong>HitPay Official Checkout (SGD)</strong>
                     <span className="gz-hitpay-amount-pill">
                       {formatSgd(finalTotal)}
                     </span>
                   </div>
-
-                  <ul className="gz-pay-note-list">
-                    <li>Instant payment verification via HitPay</li>
-                    <li>
-                      Official <strong>Gazran 1998 PDF Invoice</strong> emailed
-                      automatically upon completion
-                    </li>
-                    <li>Redirected straight to your Order Placed confirmation</li>
-                  </ul>
                 </div>
 
                 {errorMsg && <p className="gz-error-text">{errorMsg}</p>}

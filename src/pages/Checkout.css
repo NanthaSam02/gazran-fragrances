@@ -685,24 +685,15 @@
 .gz-hitpay-gateway-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed rgba(180, 147, 91, 0.45);
 }
 
 .gz-hitpay-gateway-top strong {
   display: block;
   font-size: 14px;
   color: var(--gz-espresso, #33251F);
-  margin-bottom: 4px;
-}
-
-.gz-hitpay-gateway-top p {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: rgba(51, 37, 31, 0.78);
 }
 
 .gz-hitpay-amount-pill {
@@ -714,14 +705,6 @@
   font-size: 13px;
   font-weight: 700;
   color: var(--gz-espresso, #33251F);
-}
-
-.gz-pay-note-list {
-  margin: 12px 0 0;
-  padding-left: 18px;
-  font-size: 12.5px;
-  line-height: 1.65;
-  color: rgba(51, 37, 31, 0.85);
 }
 
 /* Primary Complete Order CTA */
