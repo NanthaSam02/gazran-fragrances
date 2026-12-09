@@ -169,7 +169,9 @@ export default function Cart({
 
               <div className="gz-cart-list">
                 {cart.map((item) => {
-                  const lineTotal = item.price * item.quantity;
+                  const lineTotal = Number(
+                    (Number(item.price) * Number(item.quantity)).toFixed(2)
+                  );
                   return (
                     <article
                       key={`${item.id}-${item.selectedSize}`}

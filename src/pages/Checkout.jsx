@@ -461,7 +461,7 @@ function Checkout({ cart, cartTotal }) {
                   <span>
                     {isCreatingPayment
                       ? "Redirecting to HitPay..."
-                      : `Pay ${formatSgd(finalTotal)} via HitPay`}
+                      : `Pay ${formatSgd(finalTotal)}`}
                   </span>
                   <span className="gz-btn-arrow" aria-hidden="true">
                     →

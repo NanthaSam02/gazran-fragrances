@@ -34,7 +34,7 @@ export default function App() {
 
   // Add item to cart (checks id + selectedSize)
   const addToCart = (product, selectedSize = "100ml", quantity = 1) => {
-    const price = product.prices[selectedSize];
+    const price = Number(product.prices?.[selectedSize] ?? product.price ?? 0);
     setCart((prev) => {
       const existingIndex = prev.findIndex(
         (item) => item.id === product.id && item.selectedSize === selectedSize
@@ -90,9 +90,10 @@ export default function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   // Total price
-  const cartTotal = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
+  const cartTotal = Number(
+    cart
+      .reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0)
+      .toFixed(2)
   );
 
   return (

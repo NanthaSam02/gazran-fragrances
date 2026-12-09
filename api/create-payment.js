@@ -1,5 +1,13 @@
 import { signOrderToken } from "./_lib.js";
 
+function cleanEnvUrl(rawValue, fallbackUrl) {
+  const value = String(rawValue || fallbackUrl).trim();
+  const markdownMatch = value.match(/\((https?:\/\/[^)]+)\)/);
+  const extracted = markdownMatch ? markdownMatch[1] : value;
+  const cleaned = extracted.replace(/[[\]"'<>]/g, "").trim();
+  return cleaned || fallbackUrl;
+}
+
 function computeSingaporeShippingFee(mode, subtotal) {
   if (mode === "pickup") return 0;
   return subtotal > 150 ? 0 : 10;
@@ -20,13 +28,10 @@ export default async function handler(req, res) {
       process.env.HITPAY_API_KEY || process.env.HitPayLiveAPIKey || ""
     ).trim();
 
-    const cleanedHitpayUrl =
-      String(
-        process.env.HITPAY_API_URL ||
-          "https://api.hit-pay.com/v1/payment-requests"
-      )
-        .replace(/[\[\]"'<>]/g, "")
-        .trim() || "https://api.hit-pay.com/v1/payment-requests";
+    const cleanedHitpayUrl = cleanEnvUrl(
+      process.env.HITPAY_API_URL,
+      "https://api.hit-pay.com/v1/payment-requests"
+    );
 
     let hitpayApiUrl;
     try {
@@ -37,11 +42,10 @@ export default async function handler(req, res) {
       });
     }
 
-    const cleanedSiteUrl =
-      String(process.env.SITE_URL || "https://gazran-fragrances.vercel.app")
-        .replace(/[\[\]"'<>]/g, "")
-        .trim()
-        .replace(/\/+$/, "") || "https://gazran-fragrances.vercel.app";
+    const cleanedSiteUrl = cleanEnvUrl(
+      process.env.SITE_URL,
+      "https://gazran-fragrances.vercel.app"
+    ).replace(/\/+$/, "");
 
     let siteUrl;
     try {
@@ -120,6 +124,9 @@ export default async function handler(req, res) {
       ? Number((baseTotal * 0.1).toFixed(2))
       : 0;
     const finalTotal = Number((baseTotal - discountAmount).toFixed(2));
+    if (finalTotal <= 0) {
+      return res.status(400).json({ error: "Order total must be greater than SGD $0.00." });
+    }
 
     const orderId = String(
       body.orderId ||

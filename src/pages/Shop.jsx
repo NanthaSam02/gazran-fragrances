@@ -57,7 +57,7 @@ const HERO_COPY = {
 
 const INITIAL_COUNT = 6;    // 2 rows initially
 const LOAD_MORE_STEP = 6; // Load 2 more rows per click
-const TEST_MODE = false;
+const TEST_MODE = true;
 
 export default function Shop({ addToCart }) {
   const { category } = useParams();

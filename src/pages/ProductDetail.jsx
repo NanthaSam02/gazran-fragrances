@@ -19,9 +19,8 @@ export default function ProductDetail({ addToCart }) {
 
   const product = products1.find(
     (p) =>
-      !p.isTestProduct &&
-      (getProductSlug(p) === normalizedSlug ||
-        String(p.id).toLowerCase() === normalizedSlug)
+      getProductSlug(p) === normalizedSlug ||
+      String(p.id).toLowerCase() === normalizedSlug
   );
 
   const galleryItems = useMemo(
