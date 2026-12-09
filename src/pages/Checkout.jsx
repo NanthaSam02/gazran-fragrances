@@ -4,7 +4,9 @@ import { products1 } from "../data/products1";
 import {
   SHIPPING_RATES,
   SHIPPING_PREF_KEY,
-  calculateShippingFee,
+  PROMO_PREF_KEY,
+  normalizePromoCode,
+  calculateOrderTotals,
   formatSgd,
   formatShippingCost,
   getFreeShippingStatus,
@@ -25,19 +27,30 @@ function readInitialShippingMode() {
   return "singapore";
 }
 
+function readInitialPromoCode() {
+  try {
+    return normalizePromoCode(localStorage.getItem(PROMO_PREF_KEY));
+  } catch {
+    return "";
+  }
+}
+
 function readDraftCustomer() {
   try {
     const raw = localStorage.getItem(CHECKOUT_DRAFT_KEY);
-    if (!raw) return { email: "", name: "", address: "", apartment: "" };
+    if (!raw) {
+      return { email: "", name: "", phone: "", address: "", apartment: "" };
+    }
     const parsed = JSON.parse(raw);
     return {
       email: parsed?.email || "",
       name: parsed?.name || "",
+      phone: parsed?.phone || "",
       address: parsed?.address || "",
       apartment: parsed?.apartment || "",
     };
   } catch {
-    return { email: "", name: "", address: "", apartment: "" };
+    return { email: "", name: "", phone: "", address: "", apartment: "" };
   }
 }
 
@@ -55,6 +68,7 @@ function getItemScentFamily(item) {
 
 function Checkout({ cart, cartTotal }) {
   const [shippingMode, setShippingMode] = useState(readInitialShippingMode);
+  const [appliedPromo, setAppliedPromo] = useState(readInitialPromoCode);
   const [customer, setCustomer] = useState(readDraftCustomer);
   const [errorMsg, setErrorMsg] = useState("");
   const [isCreatingPayment, setIsCreatingPayment] = useState(false);
@@ -64,18 +78,19 @@ function Checkout({ cart, cartTotal }) {
   const activeRate = SHIPPING_RATES[shippingMode] || SHIPPING_RATES.singapore;
 
   useEffect(() => {
-    const syncShippingFromCart = () => {
+    const syncPrefsFromCart = () => {
       try {
         const saved = localStorage.getItem(SHIPPING_PREF_KEY);
         if (saved && SHIPPING_RATES[saved]) {
           setShippingMode(saved);
         }
+        setAppliedPromo(normalizePromoCode(localStorage.getItem(PROMO_PREF_KEY)));
       } catch {
         // Ignore storage read errors
       }
     };
-    window.addEventListener("storage", syncShippingFromCart);
-    return () => window.removeEventListener("storage", syncShippingFromCart);
+    window.addEventListener("storage", syncPrefsFromCart);
+    return () => window.removeEventListener("storage", syncPrefsFromCart);
   }, []);
 
   useEffect(() => {
@@ -86,9 +101,14 @@ function Checkout({ cart, cartTotal }) {
     }
   }, [customer]);
 
-  const subtotal = Number(cartTotal) || 0;
-  const shippingFee = calculateShippingFee(shippingMode, subtotal);
-  const grandTotal = subtotal + shippingFee;
+  const {
+    subtotal,
+    shippingFee,
+    baseTotal,
+    promoCode,
+    discountAmount,
+    finalTotal,
+  } = calculateOrderTotals(shippingMode, cartTotal, appliedPromo);
   const freeShippingStatus = getFreeShippingStatus(shippingMode, subtotal);
 
   const handleFieldChange = (field) => (e) => {
@@ -102,23 +122,30 @@ function Checkout({ cart, cartTotal }) {
 
     const cleanEmail = customer.email.trim();
     const cleanName = customer.name.trim();
+    const cleanPhone = customer.phone.trim();
     const cleanAddress = customer.address.trim();
     const cleanApartment = customer.apartment.trim();
 
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setErrorMsg("Please enter a valid email address for your invoice and order updates.");
+      setErrorMsg(
+        "Please enter a valid email address for your invoice and order updates."
+      );
       return;
     }
 
-    if (!isPickup) {
-      if (!cleanName) {
-        setErrorMsg("Please enter the recipient's full name for Singapore delivery.");
-        return;
-      }
-      if (!cleanAddress) {
-        setErrorMsg("Please enter your Singapore street address.");
-        return;
-      }
+    if (!cleanName) {
+      setErrorMsg("Please enter your full name.");
+      return;
+    }
+
+    if (!cleanPhone || cleanPhone.replace(/\D/g, "").length < 6) {
+      setErrorMsg("Please enter a valid contact phone number.");
+      return;
+    }
+
+    if (!isPickup && !cleanAddress) {
+      setErrorMsg("Please enter your Singapore street address.");
+      return;
     }
 
     if (!cart || cart.length === 0) {
@@ -148,13 +175,18 @@ function Checkout({ cart, cartTotal }) {
       dateStr: new Date().toLocaleString("en-SG", { timeZone: "Asia/Singapore" }),
       customerEmail: cleanEmail,
       fulfillmentMode,
-      name: isPickup ? "" : cleanName,
+      name: cleanName,
+      phone: cleanPhone,
       address: isPickup ? "" : cleanAddress,
       apartment: isPickup ? "" : cleanApartment,
       items: normalizedItems,
       subtotal,
       deliveryFee: shippingFee,
-      total: grandTotal,
+      baseTotal,
+      promoCode,
+      discountAmount,
+      finalTotal,
+      total: finalTotal,
     };
 
     try {
@@ -227,7 +259,11 @@ function Checkout({ cart, cartTotal }) {
               Select a signature bottle from Gazran 1998 before proceeding to
               checkout.
             </p>
-            <Link to="/shop" className="gz-complete-order-btn" style={{ textDecoration: "none" }}>
+            <Link
+              to="/shop"
+              className="gz-complete-order-btn"
+              style={{ textDecoration: "none" }}
+            >
               Explore Fragrances
             </Link>
           </div>
@@ -293,7 +329,11 @@ function Checkout({ cart, cartTotal }) {
               {/* 2. Conditional Contact / Shipping Details */}
               <div className="gz-form-section">
                 <div className="gz-section-head-row">
-                  <h2>{isPickup ? "Contact Email" : "Contact & Delivery Details"}</h2>
+                  <h2>
+                    {isPickup
+                      ? "Pickup Contact Details"
+                      : "Contact & Delivery Details"}
+                  </h2>
                 </div>
 
                 <div className="gz-form-group">
@@ -311,22 +351,42 @@ function Checkout({ cart, cartTotal }) {
                     />
                   </div>
 
+                  <div className="gz-field-row-2">
+                    <div className="gz-field-block">
+                      <label htmlFor="gz-checkout-name">Name *</label>
+                      <input
+                        id="gz-checkout-name"
+                        type="text"
+                        autoComplete="name"
+                        placeholder={
+                          isPickup
+                            ? "Full name for pickup"
+                            : "Full recipient name"
+                        }
+                        value={customer.name}
+                        onChange={handleFieldChange("name")}
+                        disabled={isCreatingPayment}
+                        required
+                      />
+                    </div>
+
+                    <div className="gz-field-block">
+                      <label htmlFor="gz-checkout-phone">Phone Number *</label>
+                      <input
+                        id="gz-checkout-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder="+65 9123 4567"
+                        value={customer.phone}
+                        onChange={handleFieldChange("phone")}
+                        disabled={isCreatingPayment}
+                        required
+                      />
+                    </div>
+                  </div>
+
                   {!isPickup && (
                     <>
-                      <div className="gz-field-block">
-                        <label htmlFor="gz-checkout-name">Name *</label>
-                        <input
-                          id="gz-checkout-name"
-                          type="text"
-                          autoComplete="name"
-                          placeholder="Full recipient name"
-                          value={customer.name}
-                          onChange={handleFieldChange("name")}
-                          disabled={isCreatingPayment}
-                          required
-                        />
-                      </div>
-
                       <div className="gz-field-block">
                         <label htmlFor="gz-checkout-address">Address *</label>
                         <input
@@ -377,7 +437,7 @@ function Checkout({ cart, cartTotal }) {
                       </p>
                     </div>
                     <span className="gz-hitpay-amount-pill">
-                      {formatSgd(grandTotal)}
+                      {formatSgd(finalTotal)}
                     </span>
                   </div>
 
@@ -401,7 +461,7 @@ function Checkout({ cart, cartTotal }) {
                   <span>
                     {isCreatingPayment
                       ? "Redirecting to HitPay..."
-                      : `Pay ${formatSgd(grandTotal)} via HitPay`}
+                      : `Pay ${formatSgd(finalTotal)} via HitPay`}
                   </span>
                   <span className="gz-btn-arrow" aria-hidden="true">
                     →
@@ -456,6 +516,12 @@ function Checkout({ cart, cartTotal }) {
                     {formatShippingCost(shippingFee)}
                   </span>
                 </div>
+                {discountAmount > 0 && (
+                  <div className="gz-summary-line gz-summary-discount-line">
+                    <span>Promo ({promoCode} — 10% OFF)</span>
+                    <span>-{formatSgd(discountAmount)}</span>
+                  </div>
+                )}
               </div>
 
               {freeShippingStatus && (
@@ -475,7 +541,7 @@ function Checkout({ cart, cartTotal }) {
               <div className="gz-summary-total-row">
                 <span>Total (SGD)</span>
                 <strong className="gz-grand-total-val">
-                  {formatSgd(grandTotal)}
+                  {formatSgd(finalTotal)}
                 </strong>
               </div>
             </div>

@@ -167,6 +167,7 @@ export default async function handler(req, res) {
           customerEmail: String(payload.email || "").trim(),
           fulfillmentMode: "delivery",
           name: String(payload.customer_name || payload.name || "").trim(),
+          phone: String(payload.phone || payload.customer_phone || "").trim(),
           address: "",
           apartment: "",
           items: [
@@ -181,6 +182,9 @@ export default async function handler(req, res) {
           ],
           subtotal: Number(payload.amount) || 0,
           deliveryFee: 0,
+          promoCode: "",
+          discountAmount: 0,
+          finalTotal: Number(payload.amount) || 0,
           total: Number(payload.amount) || 0,
         };
 
@@ -191,7 +195,7 @@ export default async function handler(req, res) {
     const isPickup = resolvedOrder.fulfillmentMode === "pickup";
     const fulfillmentSummary = isPickup
       ? "Boutique Pickup (Free) — 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore 207628"
-      : `Singapore Delivery — ${resolvedOrder.name || ""}, ${resolvedOrder.address || ""}${
+      : `Singapore Delivery — ${resolvedOrder.address || ""}${
           resolvedOrder.apartment ? `, ${resolvedOrder.apartment}` : ""
         }`;
 
@@ -204,14 +208,22 @@ export default async function handler(req, res) {
       })
       .join("\n");
 
+    const discountAmount = Number(resolvedOrder.discountAmount) || 0;
+    const finalPayable =
+      resolvedOrder.finalTotal !== undefined
+        ? Number(resolvedOrder.finalTotal)
+        : Number(resolvedOrder.total);
+
     const emailBodyText = [
       `GAZRAN 1998 — Official Order Confirmation & Invoice`,
       `Gazran Global Pte Ltd (UEN: 202607390D)`,
       ``,
       `Order / Invoice ID: ${resolvedOrder.orderId}`,
       paymentId ? `HitPay Payment ID: ${paymentId}` : null,
-      `Fulfillment: ${fulfillmentSummary}`,
+      resolvedOrder.name ? `Customer Name: ${resolvedOrder.name}` : null,
       customerEmail ? `Customer Email: ${customerEmail}` : null,
+      resolvedOrder.phone ? `Phone Number: ${resolvedOrder.phone}` : null,
+      `Fulfillment: ${fulfillmentSummary}`,
       ``,
       `Items:`,
       itemsLines,
@@ -222,7 +234,12 @@ export default async function handler(req, res) {
           ? "Free"
           : formatSgd(resolvedOrder.deliveryFee)
       }`,
-      `Total Paid: ${formatSgd(resolvedOrder.total)}`,
+      discountAmount > 0 || resolvedOrder.promoCode
+        ? `Promo (${resolvedOrder.promoCode || "GAZRAN10"} 10% OFF): -${formatSgd(
+            discountAmount
+          )}`
+        : null,
+      `Total Paid: ${formatSgd(finalPayable)}`,
       ``,
       `Your official PDF invoice (Invoice-${resolvedOrder.orderId}.pdf) is attached.`,
     ]
@@ -247,7 +264,7 @@ export default async function handler(req, res) {
             to: ownerEmail,
             replyTo: customerEmail || ownerEmail,
             subject: `New Paid Order ${resolvedOrder.orderId} — ${formatSgd(
-              resolvedOrder.total
+              finalPayable
             )}`,
             text: emailBodyText,
             attachments: [attachment],

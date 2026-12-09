@@ -838,6 +838,11 @@
   color: var(--gz-espresso, #33251F);
 }
 
+.gz-summary-discount-line {
+  color: var(--gz-deep-olive, #49523A);
+  font-weight: 700;
+}
+
 .gz-summary-free-val {
   color: var(--gz-deep-olive, #49523A);
   font-weight: 700;

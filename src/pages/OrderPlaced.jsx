@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { formatSgd, formatShippingCost } from "../utils/shipping";
+import { PROMO_PREF_KEY, formatSgd, formatShippingCost } from "../utils/shipping";
 import "./OrderPlaced.css";
 
 const SHOP_WHATSAPP = "6583890798";
@@ -46,11 +46,18 @@ function buildInvoiceQueryString({ orderId, token, order }) {
     params.set("mode", order.fulfillmentMode === "pickup" ? "pickup" : "delivery");
     if (order.customerEmail) params.set("email", order.customerEmail);
     if (order.name) params.set("name", order.name);
+    if (order.phone) params.set("phone", order.phone);
     if (order.address) params.set("address", order.address);
     if (order.apartment) params.set("apartment", order.apartment);
     if (order.subtotal !== undefined) params.set("subtotal", String(order.subtotal));
     if (order.deliveryFee !== undefined) params.set("fee", String(order.deliveryFee));
-    if (order.total !== undefined) params.set("total", String(order.total));
+    if (order.promoCode) params.set("promoCode", order.promoCode);
+    if (order.discountAmount !== undefined) {
+      params.set("discount", String(order.discountAmount));
+    }
+    const payable =
+      order.finalTotal !== undefined ? order.finalTotal : order.total;
+    if (payable !== undefined) params.set("finalTotal", String(payable));
     if (Array.isArray(order.items) && order.items.length > 0) {
       params.set(
         "items",
@@ -90,16 +97,28 @@ export default function OrderPlaced({ clearCart }) {
   const order = useMemo(() => loadSavedOrder(orderId), [orderId]);
 
   useEffect(() => {
-    if (!isCanceled && typeof clearCart === "function") {
-      clearCart();
+    if (!isCanceled) {
+      if (typeof clearCart === "function") {
+        clearCart();
+      }
+      try {
+        localStorage.removeItem(PROMO_PREF_KEY);
+      } catch {
+        // Ignore storage errors
+      }
     }
-    // Clear bag once upon landing on confirmed /order-placed redirect
+    // Clear bag and promo once upon landing on confirmed /order-placed redirect
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCanceled]);
 
   const resolvedOrderId = order?.orderId || orderId || "GZ-ORDER";
   const resolvedToken = urlToken || order?.orderToken || "";
   const isPickup = order?.fulfillmentMode === "pickup";
+  const discountAmount = Number(order?.discountAmount) || 0;
+  const finalTotal =
+    order?.finalTotal !== undefined
+      ? Number(order.finalTotal)
+      : Number(order?.total) || 0;
 
   const invoicePath = useMemo(() => {
     const qs = buildInvoiceQueryString({
@@ -151,8 +170,9 @@ export default function OrderPlaced({ clearCart }) {
     const message = [
       `*GAZRAN 1998 — ORDER CONFIRMATION*`,
       `Invoice ID: *${resolvedOrderId}*`,
+      order.name ? `Name: ${order.name}` : null,
       `Email: ${order.customerEmail || "Not provided"}`,
-      !isPickup && order.name ? `Name: ${order.name}` : null,
+      order.phone ? `Phone: ${order.phone}` : null,
       `Fulfillment Mode: *${fulfillmentLine}*`,
       ``,
       `*Items:*`,
@@ -160,7 +180,12 @@ export default function OrderPlaced({ clearCart }) {
       ``,
       `Subtotal: ${formatSgd(order.subtotal)}`,
       `Shipping: ${formatShippingCost(order.deliveryFee)}`,
-      `*Total (SGD): ${formatSgd(order.total)}*`,
+      discountAmount > 0 || order.promoCode
+        ? `Promo (${order.promoCode || "GAZRAN10"} 10% OFF): -${formatSgd(
+            discountAmount
+          )}`
+        : null,
+      `*Total Paid (SGD): ${formatSgd(finalTotal)}*`,
       ``,
       `*PDF Invoice Link:*`,
       fullInvoiceUrl,
@@ -169,7 +194,7 @@ export default function OrderPlaced({ clearCart }) {
       .join("\n");
 
     return `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(message)}`;
-  }, [order, resolvedOrderId, isPickup, fullInvoiceUrl]);
+  }, [order, resolvedOrderId, isPickup, discountAmount, finalTotal, fullInvoiceUrl]);
 
   return (
     <div className="gz-order-placed-page">
@@ -207,7 +232,11 @@ export default function OrderPlaced({ clearCart }) {
           </p>
 
           {!isCanceled && showPromptBanner && (
-            <div className="gz-op-wa-prompt" role="region" aria-label="WhatsApp confirmation prompt">
+            <div
+              className="gz-op-wa-prompt"
+              role="region"
+              aria-label="WhatsApp confirmation prompt"
+            >
               <div className="gz-op-wa-prompt-copy">
                 <strong>Instant Boutique Confirmation</strong>
                 <span>
@@ -249,15 +278,27 @@ export default function OrderPlaced({ clearCart }) {
                   <p className="gz-op-meta-val">
                     {isPickup
                       ? `Boutique Pickup — ${BOUTIQUE_ADDRESS}`
-                      : `Singapore Delivery — ${order.name}, ${order.address}${
+                      : `Singapore Delivery — ${order.address || ""}${
                           order.apartment ? `, ${order.apartment}` : ""
                         }`}
                   </p>
                 </div>
+                {order.name && (
+                  <div>
+                    <span className="gz-op-meta-label">Name</span>
+                    <p className="gz-op-meta-val">{order.name}</p>
+                  </div>
+                )}
                 {order.customerEmail && (
                   <div>
                     <span className="gz-op-meta-label">Email</span>
                     <p className="gz-op-meta-val">{order.customerEmail}</p>
+                  </div>
+                )}
+                {order.phone && (
+                  <div>
+                    <span className="gz-op-meta-label">Phone Number</span>
+                    <p className="gz-op-meta-val">{order.phone}</p>
                   </div>
                 )}
               </div>
@@ -298,9 +339,15 @@ export default function OrderPlaced({ clearCart }) {
                   </span>
                   <span>{formatShippingCost(order.deliveryFee)}</span>
                 </div>
+                {(discountAmount > 0 || order.promoCode) && (
+                  <div className="gz-op-total-line gz-op-discount-line">
+                    <span>Promo ({order.promoCode || "GAZRAN10"} • 10% OFF)</span>
+                    <span>-{formatSgd(discountAmount)}</span>
+                  </div>
+                )}
                 <div className="gz-op-grand-row">
                   <span>Total Paid (SGD)</span>
-                  <strong>{formatSgd(order.total)}</strong>
+                  <strong>{formatSgd(finalTotal)}</strong>
                 </div>
               </div>
             </div>

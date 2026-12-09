@@ -16,13 +16,41 @@ export default async function handler(req, res) {
   }
 
   try {
-    const hitpayApiKey =
-      process.env.HITPAY_API_KEY || process.env.HitPayLiveAPIKey;
-    const hitpayApiUrl =
-      process.env.HITPAY_API_URL || "https://api.hit-pay.com/v1/payment-requests";
-    const siteUrl = (
-      process.env.SITE_URL || "https://gazran-fragrances.vercel.app"
-    ).replace(/\/+$/, "");
+    const hitpayApiKey = String(
+      process.env.HITPAY_API_KEY || process.env.HitPayLiveAPIKey || ""
+    ).trim();
+
+    const cleanedHitpayUrl =
+      String(
+        process.env.HITPAY_API_URL ||
+          "https://api.hit-pay.com/v1/payment-requests"
+      )
+        .replace(/[\[\]"'<>]/g, "")
+        .trim() || "https://api.hit-pay.com/v1/payment-requests";
+
+    let hitpayApiUrl;
+    try {
+      hitpayApiUrl = new URL(cleanedHitpayUrl);
+    } catch {
+      return res.status(500).json({
+        error: `Invalid HITPAY_API_URL configured on the server ("${cleanedHitpayUrl}"). Expected a valid URL like https://api.hit-pay.com/v1/payment-requests.`,
+      });
+    }
+
+    const cleanedSiteUrl =
+      String(process.env.SITE_URL || "https://gazran-fragrances.vercel.app")
+        .replace(/[\[\]"'<>]/g, "")
+        .trim()
+        .replace(/\/+$/, "") || "https://gazran-fragrances.vercel.app";
+
+    let siteUrl;
+    try {
+      siteUrl = new URL(cleanedSiteUrl).toString().replace(/\/+$/, "");
+    } catch {
+      return res.status(500).json({
+        error: `Invalid SITE_URL configured on the server ("${cleanedSiteUrl}"). Expected a valid URL like https://gazran-fragrances.vercel.app.`,
+      });
+    }
 
     if (!hitpayApiKey) {
       return res.status(500).json({
@@ -37,19 +65,28 @@ export default async function handler(req, res) {
     const customerEmail = String(body.customerEmail || "").trim();
     const fulfillmentMode =
       body.fulfillmentMode === "pickup" ? "pickup" : "delivery";
-    const name = fulfillmentMode === "pickup" ? "" : String(body.name || "").trim();
+    const name = String(body.name || "").trim();
+    const phone = String(body.phone || "").trim();
     const address =
       fulfillmentMode === "pickup" ? "" : String(body.address || "").trim();
     const apartment =
       fulfillmentMode === "pickup" ? "" : String(body.apartment || "").trim();
     const rawItems = Array.isArray(body.items) ? body.items : [];
+    const normalizedPromo = String(body.promoCode || "").trim().toUpperCase();
+    const promoCode = normalizedPromo === "GAZRAN10" ? "GAZRAN10" : "";
 
     if (!customerEmail || !customerEmail.includes("@")) {
       return res.status(400).json({ error: "Valid customer email is required." });
     }
-    if (fulfillmentMode === "delivery" && (!name || !address)) {
+    if (!name) {
+      return res.status(400).json({ error: "Full name is required." });
+    }
+    if (!phone) {
+      return res.status(400).json({ error: "Phone number is required." });
+    }
+    if (fulfillmentMode === "delivery" && !address) {
       return res.status(400).json({
-        error: "Recipient name and delivery address are required for delivery.",
+        error: "Delivery address is required for Singapore delivery.",
       });
     }
     if (rawItems.length === 0) {
@@ -76,9 +113,13 @@ export default async function handler(req, res) {
       fulfillmentMode,
       computedSubtotal
     );
-    const computedTotal = Number(
+    const baseTotal = Number(
       (computedSubtotal + computedDeliveryFee).toFixed(2)
     );
+    const discountAmount = promoCode
+      ? Number((baseTotal * 0.1).toFixed(2))
+      : 0;
+    const finalTotal = Number((baseTotal - discountAmount).toFixed(2));
 
     const orderId = String(
       body.orderId ||
@@ -94,12 +135,17 @@ export default async function handler(req, res) {
       customerEmail,
       fulfillmentMode,
       name,
+      phone,
       address,
       apartment,
       items: normalizedItems,
       subtotal: computedSubtotal,
       deliveryFee: computedDeliveryFee,
-      total: computedTotal,
+      baseTotal,
+      promoCode,
+      discountAmount,
+      finalTotal,
+      total: finalTotal,
     };
 
     const orderToken = signOrderToken(orderPayload);
@@ -112,7 +158,7 @@ export default async function handler(req, res) {
 
     const totalBottles = normalizedItems.reduce((s, it) => s + it.quantity, 0);
 
-    const hitpayResponse = await fetch(hitpayApiUrl, {
+    const hitpayResponse = await fetch(hitpayApiUrl.toString(), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -121,13 +167,14 @@ export default async function handler(req, res) {
         "X-BUSINESS-API-KEY": hitpayApiKey,
       },
       body: JSON.stringify({
-        amount: computedTotal.toFixed(2),
+        amount: finalTotal.toFixed(2),
         currency: "SGD",
         email: customerEmail,
-        name: fulfillmentMode === "pickup" ? customerEmail : name,
+        name,
+        phone,
         purpose: `Gazran 1998 Order ${orderId} (${totalBottles} ${
           totalBottles === 1 ? "bottle" : "bottles"
-        })`,
+        })${promoCode ? ` [${promoCode} 10% OFF]` : ""}`,
         reference_number: orderId,
         redirect_url: redirectUrl,
         webhook: webhookUrl,
@@ -149,6 +196,9 @@ export default async function handler(req, res) {
       paymentId: hitpayData.id || "",
       orderId,
       orderToken,
+      promoCode,
+      discountAmount,
+      finalTotal,
     });
   } catch (error) {
     return res.status(500).json({

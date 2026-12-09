@@ -36,11 +36,11 @@
 .gz-welcome-card {
   position: relative;
   width: 100%;
-  max-width: 450px;
+  max-width: 440px;
   background: linear-gradient(165deg, #F7F2EA 0%, #EDE3D2 100%);
   border: 1px solid rgba(180, 147, 91, 0.65);
   border-radius: 18px;
-  padding: 42px 32px 34px;
+  padding: 36px 30px 32px;
   text-align: center;
   color: #2B2118;
   box-shadow: 0 30px 70px rgba(18, 13, 9, 0.45);
@@ -75,54 +75,101 @@
   color: #F7F2EA;
 }
 
-.gz-welcome-brand {
-  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.34em;
-  color: #2B2118;
-  margin: 0 0 10px;
+.gz-welcome-logo-wrap {
+  width: 170px;
+  height: 62px;
+  margin: 0 auto 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gz-welcome-logo-img {
+  width: 174px;
+  height: 174px;
+  max-width: none;
+  object-fit: contain;
+  display: block;
 }
 
 .gz-welcome-rule {
-  width: 46px;
+  width: 52px;
   height: 1px;
   background: #B4935B;
   margin: 0 auto 20px;
 }
 
-.gz-welcome-badge {
-  display: inline-block;
-  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #3D4334;
-  background: rgba(61, 67, 52, 0.08);
-  border: 1px solid rgba(61, 67, 52, 0.28);
-  padding: 5px 14px;
-  border-radius: 999px;
-  margin-bottom: 14px;
-}
-
 .gz-welcome-title {
   font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
-  font-size: clamp(30px, 4.6vw, 40px);
+  font-size: clamp(30px, 4.8vw, 40px);
   font-weight: 600;
   line-height: 1.12;
   letter-spacing: 0.06em;
   color: #2B2118;
-  margin: 0 0 12px;
+  margin: 0 0 20px;
 }
 
-.gz-welcome-subtitle {
+.gz-welcome-promo-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 310px;
+  margin: 0 auto 12px;
+  padding: 6px 6px 6px 18px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px dashed #B4935B;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+
+.gz-welcome-promo-code {
   font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: rgba(43, 33, 24, 0.82);
-  max-width: 340px;
-  margin: 0 auto 26px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #2B2118;
+  user-select: all;
+}
+
+.gz-welcome-copy-btn {
+  flex-shrink: 0;
+  min-width: 78px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid #3D4334;
+  background: #3D4334;
+  color: #F7F2EA;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.gz-welcome-copy-btn:hover,
+.gz-welcome-copy-btn:focus-visible {
+  background: #2B2118;
+  border-color: #2B2118;
+}
+
+.gz-welcome-copy-btn.is-copied {
+  background: #B4935B;
+  border-color: #B4935B;
+  color: #2B2118;
+}
+
+.gz-welcome-helper {
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(43, 33, 24, 0.8);
+  margin: 0 auto 24px;
+  max-width: 320px;
 }
 
 .gz-welcome-cta {
@@ -150,7 +197,12 @@
 
 @media (max-width: 480px) {
   .gz-welcome-card {
-    padding: 36px 20px 26px;
+    padding: 32px 20px 26px;
+  }
+
+  .gz-welcome-promo-row {
+    max-width: 100%;
+    padding-left: 14px;
   }
 }
 

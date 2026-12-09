@@ -162,6 +162,11 @@
   color: #2B2118;
 }
 
+.gz-op-discount-line {
+  color: #3D4334;
+  font-weight: 700;
+}
+
 .gz-op-grand-row {
   display: flex;
   justify-content: space-between;

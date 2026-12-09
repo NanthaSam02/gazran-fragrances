@@ -139,8 +139,9 @@ export function buildInvoicePdfBuffer(order) {
         }`;
 
     const metaLines = [
-      !isPickup && order.name ? `Customer Name: ${order.name}` : null,
+      order.name ? `Customer Name: ${order.name}` : null,
       order.customerEmail ? `Email: ${order.customerEmail}` : null,
+      order.phone ? `Phone: ${order.phone}` : null,
       `Fulfillment Mode: ${fulfillmentText}`,
     ].filter(Boolean);
 
@@ -220,7 +221,28 @@ export function buildInvoicePdfBuffer(order) {
         width: 90,
       })
       .text(feeText, summaryLabelX + 90, y, { width: 90, align: "right" });
-    y += 22;
+    y += 18;
+
+    const discountAmount = Number(order.discountAmount) || 0;
+    if (discountAmount > 0 || order.promoCode) {
+      const promoLabel = order.promoCode
+        ? `Promo (${order.promoCode}):`
+        : "Promo (10% OFF):";
+      doc
+        .fillColor("#3D4334")
+        .text(promoLabel, summaryLabelX, y, { width: 105 })
+        .text(`-${formatSgd(discountAmount)}`, summaryLabelX + 90, y, {
+          width: 90,
+          align: "right",
+        });
+      doc.fillColor("#2B2118");
+      y += 20;
+    } else {
+      y += 4;
+    }
+
+    const finalPayable =
+      order.finalTotal !== undefined ? Number(order.finalTotal) : Number(order.total);
 
     doc
       .roundedRect(summaryLabelX - 10, y - 6, 190, 28, 4)
@@ -231,7 +253,7 @@ export function buildInvoicePdfBuffer(order) {
       .fontSize(11.5)
       .fillColor("#3D4334")
       .text("Total Paid:", summaryLabelX, y + 2, { width: 90 })
-      .text(formatSgd(order.total), summaryLabelX + 90, y + 2, {
+      .text(formatSgd(finalPayable), summaryLabelX + 90, y + 2, {
         width: 90,
         align: "right",
       });

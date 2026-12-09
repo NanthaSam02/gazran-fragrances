@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./WelcomePopup.css";
 
 const WELCOME_POPUP_KEY = "gazran_welcome_popup_closed";
+const PROMO_CODE = "GAZRAN10";
 
 export default function WelcomePopup() {
   const [isOpen, setIsOpen] = useState(() => {
@@ -11,6 +12,8 @@ export default function WelcomePopup() {
       return true;
     }
   });
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -23,6 +26,14 @@ export default function WelcomePopup() {
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleDismiss = () => {
     try {
       sessionStorage.setItem(WELCOME_POPUP_KEY, "true");
@@ -31,6 +42,43 @@ export default function WelcomePopup() {
     }
     document.body.style.overflow = "";
     setIsOpen(false);
+  };
+
+  const handleCopyCode = async () => {
+    let copySucceeded = false;
+
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(PROMO_CODE);
+        copySucceeded = true;
+      }
+    } catch {
+      // Fallback below
+    }
+
+    if (!copySucceeded) {
+      try {
+        const helper = document.createElement("textarea");
+        helper.value = PROMO_CODE;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        copySucceeded = document.execCommand("copy");
+        document.body.removeChild(helper);
+      } catch {
+        copySucceeded = false;
+      }
+    }
+
+    setCopied(true);
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      setCopied(false);
+    }, 2200);
   };
 
   if (!isOpen) return null;
@@ -52,17 +100,33 @@ export default function WelcomePopup() {
           ×
         </button>
 
-        <p className="gz-welcome-brand">GAZRAN 1998</p>
+        <div className="gz-welcome-logo-wrap">
+          <img
+            src="/images/gazran-logo.png"
+            alt="GAZRAN 1998"
+            className="gz-welcome-logo-img"
+          />
+        </div>
         <div className="gz-welcome-rule" aria-hidden="true" />
-
-        <span className="gz-welcome-badge">10% DISCOUNT</span>
 
         <h2 id="gz-welcome-heading" className="gz-welcome-title">
           ENJOY 10% OFF
         </h2>
 
-        <p className="gz-welcome-subtitle">
-          Welcome to Gazran 1998 — crafted signature scents across Singapore.
+        <div className="gz-welcome-promo-row">
+          <span className="gz-welcome-promo-code">{PROMO_CODE}</span>
+          <button
+            type="button"
+            className={`gz-welcome-copy-btn ${copied ? "is-copied" : ""}`}
+            onClick={handleCopyCode}
+            aria-label={copied ? "Promo code copied" : "Copy promo code GAZRAN10"}
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+
+        <p className="gz-welcome-helper">
+          key in promo code at checkout to get your 10% off
         </p>
 
         <button

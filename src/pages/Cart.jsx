@@ -3,7 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   SHIPPING_RATES,
   SHIPPING_PREF_KEY,
+  PROMO_PREF_KEY,
+  PROMO_CODE_TARGET,
+  normalizePromoCode,
   calculateShippingFee,
+  calculateOrderTotals,
   formatSgd,
   formatShippingCost,
   getFreeShippingStatus,
@@ -19,6 +23,14 @@ function readInitialShippingMode() {
   }
 }
 
+function readInitialPromoCode() {
+  try {
+    return normalizePromoCode(localStorage.getItem(PROMO_PREF_KEY));
+  } catch {
+    return "";
+  }
+}
+
 export default function Cart({
   cart = [],
   cartTotal = 0,
@@ -27,15 +39,85 @@ export default function Cart({
 }) {
   const navigate = useNavigate();
   const [shippingMode, setShippingMode] = useState(readInitialShippingMode);
+  const [appliedPromo, setAppliedPromo] = useState(readInitialPromoCode);
+  const [promoInput, setPromoInput] = useState(readInitialPromoCode);
+  const [promoFeedback, setPromoFeedback] = useState(() => {
+    const initial = readInitialPromoCode();
+    return initial
+      ? {
+          type: "success",
+          text: `${initial} applied — 10% off deducted from your total.`,
+        }
+      : { type: "", text: "" };
+  });
+
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const shippingFee = calculateShippingFee(shippingMode, cartTotal);
-  const grandTotal = cartTotal + shippingFee;
+  const { shippingFee, discountAmount, finalTotal } = calculateOrderTotals(
+    shippingMode,
+    cartTotal,
+    appliedPromo
+  );
   const shippingStatus = getFreeShippingStatus(shippingMode, cartTotal);
 
   const handleShippingModeChange = (mode) => {
     setShippingMode(mode);
     try {
       localStorage.setItem(SHIPPING_PREF_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleApplyPromo = () => {
+    const cleaned = promoInput.trim().toUpperCase();
+    if (!cleaned) {
+      setAppliedPromo("");
+      try {
+        localStorage.removeItem(PROMO_PREF_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      setPromoFeedback({
+        type: "error",
+        text: `Enter promo code ${PROMO_CODE_TARGET} to unlock 10% off.`,
+      });
+      return;
+    }
+
+    const validCode = normalizePromoCode(cleaned);
+    if (validCode) {
+      setPromoInput(validCode);
+      setAppliedPromo(validCode);
+      try {
+        localStorage.setItem(PROMO_PREF_KEY, validCode);
+      } catch {
+        // Ignore storage errors
+      }
+      setPromoFeedback({
+        type: "success",
+        text: `${validCode} applied — 10% off deducted from your total.`,
+      });
+      return;
+    }
+
+    setAppliedPromo("");
+    try {
+      localStorage.removeItem(PROMO_PREF_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setPromoFeedback({
+      type: "error",
+      text: `Invalid promo code. Enter ${PROMO_CODE_TARGET} for 10% off.`,
+    });
+  };
+
+  const handleRemovePromo = () => {
+    setAppliedPromo("");
+    setPromoInput("");
+    setPromoFeedback({ type: "", text: "" });
+    try {
+      localStorage.removeItem(PROMO_PREF_KEY);
     } catch {
       // Ignore storage errors
     }
@@ -230,6 +312,65 @@ export default function Cart({
                   </span>
                 </div>
 
+                {/* Promo Code Box (Both Delivery & Pickup) */}
+                <div className="gz-cart-promo-box">
+                  <label htmlFor="gz-cart-promo-input" className="gz-cart-promo-label">
+                    Promo Code
+                  </label>
+                  <div className="gz-cart-promo-row">
+                    <input
+                      id="gz-cart-promo-input"
+                      type="text"
+                      className="gz-cart-promo-input"
+                      placeholder="Enter GAZRAN10"
+                      value={promoInput}
+                      onChange={(e) => {
+                        setPromoInput(e.target.value);
+                        if (promoFeedback.text) {
+                          setPromoFeedback({ type: "", text: "" });
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleApplyPromo();
+                        }
+                      }}
+                    />
+                    {appliedPromo ? (
+                      <button
+                        type="button"
+                        className="gz-cart-promo-btn is-remove"
+                        onClick={handleRemovePromo}
+                      >
+                        Remove
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="gz-cart-promo-btn"
+                        onClick={handleApplyPromo}
+                      >
+                        Apply
+                      </button>
+                    )}
+                  </div>
+                  {promoFeedback.text && (
+                    <p
+                      className={`gz-cart-promo-feedback is-${promoFeedback.type}`}
+                    >
+                      {promoFeedback.text}
+                    </p>
+                  )}
+                </div>
+
+                {discountAmount > 0 && (
+                  <div className="gz-summary-row gz-cart-discount-row">
+                    <span>Promo ({appliedPromo} — 10% OFF)</span>
+                    <strong>-{formatSgd(discountAmount)}</strong>
+                  </div>
+                )}
+
                 <p
                   className={`gz-shipping-hint ${
                     shippingStatus.qualified ? "is-free" : ""
@@ -243,7 +384,7 @@ export default function Cart({
 
               <div className="gz-summary-total">
                 <span>Estimated Total</span>
-                <strong>{formatSgd(grandTotal)}</strong>
+                <strong>{formatSgd(finalTotal)}</strong>
               </div>
 
               <Link to="/checkout" className="gz-checkout-cta">
@@ -252,29 +393,29 @@ export default function Cart({
 
               <div className="gz-boutique-note">
                 <div
-                className="gz-cart-policy-box"
-                role="button"
-                tabIndex={0}
-                onClick={() => navigate("/privacy-policy")}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    navigate("/privacy-policy");
-                  }
-                }}
-              >
-                <p>
-                  <strong>Order & Payment Policy:</strong> Please review our{" "}
-                  <Link
-                    to="/privacy-policy"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    Privacy Policy
-                  </Link>{" "}
-                  for payment proof handling, invoice storage, and WhatsApp order
-                  confirmation details.
-                </p>
-              </div>
+                  className="gz-cart-policy-box"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => navigate("/privacy-policy")}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      navigate("/privacy-policy");
+                    }
+                  }}
+                >
+                  <p>
+                    <strong>Order & Payment Policy:</strong> Please review our{" "}
+                    <Link
+                      to="/privacy-policy"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      Privacy Policy
+                    </Link>{" "}
+                    for payment proof handling, invoice storage, and WhatsApp order
+                    confirmation details.
+                  </p>
+                </div>
               </div>
             </aside>
           </div>

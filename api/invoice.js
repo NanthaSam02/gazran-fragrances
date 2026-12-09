@@ -51,9 +51,12 @@ export default async function handler(req, res) {
 
       const safeId = sanitizeOrderId(rawOrderId);
       const fulfillmentMode = query.mode === "pickup" ? "pickup" : "delivery";
-      const parsedTotal = Number(query.total) || 0;
+      const parsedTotal = Number(query.finalTotal ?? query.total) || 0;
       const parsedFee = Number(query.fee) || 0;
-      const parsedSubtotal = Number(query.subtotal) || Math.max(0, parsedTotal - parsedFee);
+      const parsedDiscount = Number(query.discount) || 0;
+      const parsedSubtotal =
+        Number(query.subtotal) ||
+        Math.max(0, parsedTotal + parsedDiscount - parsedFee);
       const fallbackItems = parseFallbackItems(query.items);
 
       invoiceOrder = {
@@ -65,9 +68,13 @@ export default async function handler(req, res) {
         customerEmail: typeof query.email === "string" ? query.email : "",
         fulfillmentMode,
         name: typeof query.name === "string" ? query.name : "",
+        phone: typeof query.phone === "string" ? query.phone : "",
         address: typeof query.address === "string" ? query.address : "",
         apartment: typeof query.apartment === "string" ? query.apartment : "",
         paymentId,
+        promoCode: typeof query.promoCode === "string" ? query.promoCode : "",
+        discountAmount: parsedDiscount,
+        finalTotal: parsedTotal,
         items:
           fallbackItems.length > 0
             ? fallbackItems

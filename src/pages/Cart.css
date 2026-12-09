@@ -411,6 +411,99 @@
   font-weight: 700;
 }
 
+.gz-cart-promo-box {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--gz-ivory, #F6F1E8);
+  border: 1px solid rgba(180, 147, 91, 0.55);
+}
+
+.gz-cart-promo-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gz-espresso, #33251F);
+  margin-bottom: 7px;
+}
+
+.gz-cart-promo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gz-cart-promo-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--gz-sandstone, #B6A389);
+  background: #FFFFFF;
+  color: var(--gz-espresso, #33251F);
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gz-cart-promo-input:focus {
+  outline: none;
+  border-color: var(--gz-antique-gold, #B4935B);
+  box-shadow: 0 0 0 2px rgba(180, 147, 91, 0.2);
+}
+
+.gz-cart-promo-btn {
+  flex-shrink: 0;
+  padding: 9px 15px;
+  border-radius: 8px;
+  border: 1px solid var(--gz-antique-gold, #B4935B);
+  background: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.gz-cart-promo-btn:hover {
+  background: var(--gz-espresso, #33251F);
+}
+
+.gz-cart-promo-btn.is-remove {
+  background: transparent;
+  color: var(--gz-espresso, #33251F);
+}
+
+.gz-cart-promo-btn.is-remove:hover {
+  background: rgba(51, 37, 31, 0.08);
+}
+
+.gz-cart-promo-feedback {
+  margin: 7px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.gz-cart-promo-feedback.is-success {
+  color: var(--gz-deep-olive, #49523A);
+}
+
+.gz-cart-promo-feedback.is-error {
+  color: #7d1a1a;
+}
+
+.gz-cart-discount-row {
+  color: var(--gz-deep-olive, #49523A);
+  font-weight: 700;
+}
+
 .gz-shipping-hint {
   margin: 2px 0 0;
   padding: 10px 12px;

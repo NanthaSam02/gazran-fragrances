@@ -14,6 +14,34 @@ export const SHIPPING_RATES = {
 };
 
 export const SHIPPING_PREF_KEY = "gz_shipping_mode_v1";
+export const PROMO_PREF_KEY = "gz_promo_code_v1";
+export const PROMO_CODE_TARGET = "GAZRAN10";
+
+export function normalizePromoCode(code) {
+  return String(code || "").trim().toUpperCase() === PROMO_CODE_TARGET
+    ? PROMO_CODE_TARGET
+    : "";
+}
+
+export function calculateOrderTotals(mode, subtotal, promoCode = "") {
+  const numericSubtotal = Number(subtotal) || 0;
+  const shippingFee = calculateShippingFee(mode, numericSubtotal);
+  const baseTotal = Number((numericSubtotal + shippingFee).toFixed(2));
+  const appliedPromo = normalizePromoCode(promoCode);
+  const discountAmount = appliedPromo
+    ? Number((baseTotal * 0.1).toFixed(2))
+    : 0;
+  const finalTotal = Number((baseTotal - discountAmount).toFixed(2));
+
+  return {
+    subtotal: numericSubtotal,
+    shippingFee,
+    baseTotal,
+    promoCode: appliedPromo,
+    discountAmount,
+    finalTotal,
+  };
+}
 
 export function formatSgd(amount, decimals = 2) {
   const num = Number(amount) || 0;
