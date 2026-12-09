@@ -30,7 +30,7 @@ export default function App() {
       if (!Array.isArray(parsed)) return [];
       return parsed.map((item) =>
         item?.id === "gz-test-01"
-          ? { ...item, name: "Test Sample (SGD $0.30)", price: 0.3 }
+          ? { ...item, name: "Test Sample (SGD $0.50)", price: 0.5 }
           : item
       );
     } catch {
