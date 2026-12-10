@@ -44,7 +44,7 @@ export default async function handler(req, res) {
 
     const cleanedSiteUrl = cleanEnvUrl(
       process.env.SITE_URL,
-      "https://gazran-fragrances.vercel.app"
+      "https://gazranfragrances.com"
     ).replace(/\/+$/, "");
 
     let siteUrl;
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
       siteUrl = new URL(cleanedSiteUrl).toString().replace(/\/+$/, "");
     } catch {
       return res.status(500).json({
-        error: `Invalid SITE_URL configured on the server ("${cleanedSiteUrl}"). Expected a valid URL like https://gazran-fragrances.vercel.app.`,
+        error: `Invalid SITE_URL configured on the server ("${cleanedSiteUrl}"). Expected a valid URL like https://gazranfragrances.com.`,
       });
     }
 

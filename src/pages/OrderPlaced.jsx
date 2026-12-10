@@ -241,7 +241,7 @@ export default function OrderPlaced({ clearCart }) {
     const origin =
       typeof window !== "undefined" && window.location?.origin
         ? window.location.origin
-        : "https://gazran-fragrances.vercel.app";
+        : "https://gazranfragrances.com";
     return `${origin}${invoicePath}`;
   }, [invoicePath]);
 
