@@ -1,4 +1,4 @@
-import { signOrderToken } from "./_lib.js";
+import { signOrderToken, formatSgtReceiptDate } from "./_lib.js";
 
 function cleanEnvUrl(rawValue, fallbackUrl) {
   const value = String(rawValue || fallbackUrl).trim();
@@ -124,10 +124,9 @@ export default async function handler(req, res) {
       ? Number((baseTotal * 0.1).toFixed(2))
       : 0;
     const finalTotal = Number((baseTotal - discountAmount).toFixed(2));
-    if (finalTotal < 0.3) {
+    if (finalTotal <= 0) {
       return res.status(400).json({
-        error:
-          "HitPay requires a minimum payment of SGD $0.30. Please increase quantity or remove the promo code.",
+        error: "Order total must be greater than SGD $0.00.",
       });
     }
 
@@ -141,7 +140,7 @@ export default async function handler(req, res) {
 
     const orderPayload = {
       orderId,
-      dateStr: new Date().toLocaleString("en-SG", { timeZone: "Asia/Singapore" }),
+      dateStr: formatSgtReceiptDate(new Date()),
       customerEmail,
       fulfillmentMode,
       name,

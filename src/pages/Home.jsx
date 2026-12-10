@@ -113,18 +113,12 @@ useEffect(() => {
   };
 
   const ownCreationsProducts = products1.filter(
-    (item) =>
-      !item.isTestProduct &&
-      !item.comingSoon &&
-      item.category === "own-creations"
+    (item) => !item.comingSoon && item.category === "own-creations"
   );
 
   const inspiredCollectionProducts = products1
     .filter(
-      (item) =>
-        !item.isTestProduct &&
-        !item.comingSoon &&
-        item.category === "inspired-edition"
+      (item) => !item.comingSoon && item.category === "inspired-edition"
     )
     .slice(0, 6);
 

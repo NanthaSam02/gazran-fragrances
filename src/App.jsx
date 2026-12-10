@@ -28,11 +28,7 @@ export default function App() {
       const savedCart = localStorage.getItem("gazran_cart");
       const parsed = savedCart ? JSON.parse(savedCart) : [];
       if (!Array.isArray(parsed)) return [];
-      return parsed.map((item) =>
-        item?.id === "gz-test-01"
-          ? { ...item, name: "Test Sample (SGD $0.50)", price: 0.5 }
-          : item
-      );
+      return parsed.filter((item) => item && item.id !== "gz-test-01");
     } catch {
       return [];
     }

@@ -1,239 +1,386 @@
-.gz-order-placed-page {
+.gz-receipt-page {
   min-height: calc(100vh - 120px);
-  background-color: #F7F2EA;
+  background: #F2ECE2;
   color: #2B2118;
-  padding: 118px 20px 88px;
+  padding: 112px 18px 80px;
   font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
   box-sizing: border-box;
 }
 
-.gz-order-placed-wrap {
+.gz-receipt-wrap {
   max-width: 680px;
   margin: 0 auto;
 }
 
-.gz-order-placed-card {
-  background: linear-gradient(165deg, #FCF9F3 0%, #EDE3D2 100%);
-  border: 1px solid rgba(180, 147, 91, 0.65);
-  border-radius: 18px;
-  padding: 40px 32px 34px;
-  box-shadow: 0 24px 60px rgba(43, 33, 24, 0.1);
+.gz-receipt-sheet {
+  background: #FCF9F3;
+  border: 1px solid #D8C8AE;
+  border-radius: 14px;
+  padding: 36px 38px 32px;
+  box-shadow: 0 22px 54px rgba(43, 33, 24, 0.08);
+  box-sizing: border-box;
+}
+
+/* 1. Top Centered Brand Header */
+.gz-receipt-brand {
   text-align: center;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #E2D5BE;
 }
 
-.gz-op-icon {
-  width: 54px;
-  height: 54px;
-  margin: 0 auto 14px;
-  border-radius: 50%;
-  background: #3D4334;
-  border: 1.5px solid #B4935B;
-  color: #F7F2EA;
-  font-size: 24px;
+.gz-receipt-brand-name {
+  display: block;
+  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
+  font-size: 28px;
   font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: #2B2118;
+  line-height: 1.1;
 }
 
-.gz-op-kicker {
-  margin: 0 0 8px;
+.gz-receipt-brand-year {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: #7C684C;
+}
+
+/* 2. Receipt Intro Row */
+.gz-receipt-intro {
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #E2D5BE;
+}
+
+.gz-receipt-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.gz-receipt-section-label {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: #3D4334;
+  letter-spacing: 0.22em;
+  color: #49523A;
 }
 
-.gz-op-title {
-  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
-  font-size: clamp(32px, 5vw, 46px);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: #2B2118;
-  margin: 0 0 12px;
-}
-
-.gz-op-subtitle {
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: rgba(43, 33, 24, 0.85);
-  max-width: 520px;
-  margin: 0 auto 28px;
-}
-
-.gz-op-summary-box {
-  text-align: left;
-  background: #FAF6EE;
-  border: 1px solid rgba(180, 147, 91, 0.5);
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 24px;
-}
-
-.gz-op-summary-head {
-  display: flex;
-  justify-content: space-between;
+.gz-receipt-status-badge {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid rgba(180, 147, 91, 0.35);
-}
-
-.gz-op-summary-head span {
-  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
-  font-size: 22px;
-  font-weight: 600;
-  color: #2B2118;
-}
-
-.gz-op-summary-head strong {
-  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #E4F1E6;
+  border: 1px solid #8DBA93;
+  color: #235D31;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  color: #3D4334;
 }
 
-.gz-op-meta-grid {
+.gz-receipt-status-badge.is-canceled {
+  background: #F9E6E4;
+  border-color: rgba(125, 26, 26, 0.35);
+  color: #7D1A1A;
+}
+
+.gz-receipt-thankyou {
+  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(27px, 4.2vw, 34px);
+  line-height: 1.15;
+  color: #2B2118;
+  margin: 0 0 6px;
+}
+
+.gz-receipt-subcopy {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #5E4F41;
+}
+
+/* 3. Metadata 2-Column Grid */
+.gz-receipt-meta-section {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #E2D5BE;
+}
+
+.gz-receipt-meta-grid {
   display: grid;
-  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
   margin-bottom: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed rgba(43, 33, 24, 0.16);
 }
 
-.gz-op-meta-label {
+.gz-receipt-meta-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gz-rcp-label {
   display: block;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
+  color: #8A7659;
   text-transform: uppercase;
-  color: #3D4334;
-  margin-bottom: 2px;
 }
 
-.gz-op-meta-val {
-  margin: 0;
+.gz-rcp-val {
   font-size: 13.5px;
-  line-height: 1.5;
+  font-weight: 700;
   color: #2B2118;
 }
 
-.gz-op-items {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.gz-receipt-payref {
+  margin: 0;
+  font-size: 12px;
+  color: #6D5D4E;
+  word-break: break-all;
+}
+
+.gz-receipt-payref span {
+  font-weight: 600;
+  color: #2B2118;
+}
+
+/* 4. Customer Block */
+.gz-receipt-customer {
+  margin-bottom: 18px;
+}
+
+.gz-receipt-cust-name {
+  margin: 4px 0 2px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #2B2118;
+}
+
+.gz-receipt-cust-contact {
+  margin: 0;
+  font-size: 13px;
+  color: #5E4F41;
+}
+
+/* 5. Line Items Table */
+.gz-receipt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
   margin-bottom: 14px;
 }
 
-.gz-op-item-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 6px 0;
-  border-bottom: 1px dashed rgba(43, 33, 24, 0.12);
-  font-size: 13.5px;
+.gz-receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
 }
 
-.gz-op-item-name {
-  display: block;
-  font-weight: 600;
+.gz-receipt-table thead tr {
+  background: #EFE7D8;
+}
+
+.gz-receipt-table th {
+  padding: 9px 10px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #5E4F41;
+  white-space: nowrap;
+}
+
+.gz-receipt-table td {
+  padding: 12px 10px;
+  vertical-align: top;
+  border-bottom: 1px solid #EAE0CF;
   color: #2B2118;
 }
 
-.gz-op-item-scent {
+.gz-receipt-table .is-center {
+  text-align: center;
+}
+
+.gz-receipt-table .is-right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.gz-receipt-table .is-bold {
+  font-weight: 700;
+}
+
+.gz-rcp-item-name {
   display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: #3D4334;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2B2118;
+}
+
+.gz-rcp-item-sub {
+  display: block;
+  font-size: 11.5px;
+  color: #6D5D4E;
   margin-top: 2px;
 }
 
-.gz-op-totals {
-  padding-top: 4px;
+/* 6. Summary Breakdown & TOTAL PAID Box */
+.gz-receipt-totals {
+  margin-bottom: 18px;
 }
 
-.gz-op-total-line {
+.gz-rcp-sum-row {
   display: flex;
   justify-content: space-between;
-  padding: 4px 0;
-  font-size: 13.5px;
-  color: #2B2118;
+  align-items: center;
+  padding: 4px 4px;
+  font-size: 13px;
+  color: #5E4F41;
 }
 
-.gz-op-discount-line {
+.gz-rcp-sum-row span:last-child {
+  color: #2B2118;
+  font-weight: 600;
+}
+
+.gz-rcp-sum-row.is-discount span {
   color: #3D4334;
   font-weight: 700;
 }
 
-.gz-op-grand-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-top: 8px;
-  padding-top: 10px;
-  border-top: 1.5px solid #2B2118;
-  font-size: 15px;
+.gz-rcp-sum-row .is-free {
+  color: #3D4334;
   font-weight: 700;
 }
 
-.gz-op-grand-row strong {
-  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
-  font-size: 26px;
-}
-
-.gz-op-actions {
+.gz-rcp-total-box {
+  margin-top: 10px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #EFE5D4;
+  border: 1px solid #B4935B;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
-.gz-op-wa-prompt {
+.gz-rcp-total-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #3D4334;
+}
+
+.gz-rcp-total-val {
+  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
+  font-size: 28px;
+  font-weight: 700;
+  color: #2B2118;
+  line-height: 1;
+}
+
+.gz-rcp-currency-note {
+  margin: 6px 2px 0;
+  text-align: right;
+  font-size: 11px;
+  color: #7C684C;
+}
+
+/* 7. Fulfillment Pin Box */
+.gz-receipt-fulfillment-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #F6F1E8;
+  border: 1px solid #D8C7AE;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.gz-rcp-pin-icon {
+  color: #49523A;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.gz-rcp-fulfill-title {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #49523A;
+  margin-bottom: 4px;
+}
+
+.gz-rcp-fulfill-addr {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #2B2118;
+}
+
+.gz-rcp-fulfill-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6D5D4E;
+}
+
+/* WhatsApp Quick Prompt */
+.gz-receipt-wa-prompt {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  text-align: left;
   background: #FAF6EE;
   border: 1px solid #B4935B;
   border-left: 4px solid #3D4334;
-  border-radius: 12px;
-  padding: 12px 14px;
-  margin-bottom: 20px;
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 16px;
 }
 
-.gz-op-wa-prompt-copy strong {
+.gz-rcp-wa-copy strong {
   display: block;
-  font-size: 13px;
+  font-size: 12.5px;
   color: #2B2118;
   margin-bottom: 2px;
 }
 
-.gz-op-wa-prompt-copy span {
+.gz-rcp-wa-copy span {
   display: block;
-  font-size: 12px;
-  line-height: 1.45;
-  color: rgba(43, 33, 24, 0.8);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #5E4F41;
 }
 
-.gz-op-wa-prompt-btns {
+.gz-rcp-wa-btns {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
 }
 
-.gz-op-wa-mini-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 14px;
+.gz-rcp-wa-mini {
+  padding: 7px 13px;
   border-radius: 999px;
   background: #3D4334;
-  color: #F7F2EA;
   border: 1px solid #B4935B;
-  font-size: 11px;
+  color: #F7F2EA;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -241,29 +388,35 @@
   white-space: nowrap;
 }
 
-.gz-op-wa-mini-btn:hover {
+.gz-rcp-wa-mini:hover {
   background: #2B2118;
 }
 
-.gz-op-wa-dismiss {
+.gz-rcp-wa-close {
   background: transparent;
   border: none;
-  color: rgba(43, 33, 24, 0.65);
+  color: #6D5D4E;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
-  padding: 2px 6px;
+  padding: 2px 5px;
 }
 
-.gz-op-primary-btn,
-.gz-op-pdf-btn,
-.gz-op-secondary-btn {
+/* Action Buttons */
+.gz-receipt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.gz-rcp-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 22px;
+  padding: 13px 20px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -271,50 +424,87 @@
   transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.gz-op-pdf-btn {
+.gz-rcp-btn-dark {
   background: #2B2118;
   color: #F7F2EA;
   border: 1px solid #B4935B;
 }
 
-.gz-op-pdf-btn:hover {
+.gz-rcp-btn-dark:hover {
   background: #3D4334;
   transform: translateY(-1px);
 }
 
-.gz-op-primary-btn {
+.gz-rcp-btn-olive {
   background: #3D4334;
   color: #F7F2EA;
   border: 1px solid #B4935B;
 }
 
-.gz-op-primary-btn:hover {
+.gz-rcp-btn-olive:hover {
   background: #2B2118;
   transform: translateY(-1px);
 }
 
-.gz-op-secondary-btn {
+.gz-rcp-btn-outline {
   background: transparent;
   color: #2B2118;
   border: 1px solid #B6A389;
 }
 
-.gz-op-secondary-btn:hover {
+.gz-rcp-btn-outline:hover {
   background: #2B2118;
   border-color: #2B2118;
   color: #F7F2EA;
 }
 
+/* 8. Legal Footer */
+.gz-receipt-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #E2D5BE;
+  text-align: center;
+}
+
+.gz-rcp-footer-thanks {
+  margin: 0 0 6px;
+  font-family: var(--gz-font-heading, "Cormorant Garamond", Georgia, serif);
+  font-style: italic;
+  font-size: 18px;
+  color: #2B2118;
+}
+
+.gz-rcp-footer-legal {
+  margin: 0 0 3px;
+  font-size: 11.5px;
+  color: #5E4F41;
+}
+
+.gz-rcp-footer-site {
+  margin: 0;
+  font-size: 11.5px;
+  color: #7C684C;
+}
+
+.gz-receipt-canceled .gz-receipt-subcopy {
+  margin-bottom: 22px;
+}
+
 @media (max-width: 560px) {
-  .gz-order-placed-page {
-    padding: 96px 14px 64px;
+  .gz-receipt-page {
+    padding: 96px 12px 64px;
   }
 
-  .gz-order-placed-card {
-    padding: 28px 18px 24px;
+  .gz-receipt-sheet {
+    padding: 26px 18px 24px;
   }
 
-  .gz-op-wa-prompt {
+  .gz-receipt-meta-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .gz-receipt-wa-prompt {
     flex-direction: column;
     align-items: flex-start;
   }

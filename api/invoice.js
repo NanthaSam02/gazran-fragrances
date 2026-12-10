@@ -1,10 +1,16 @@
-import { verifyOrderToken, buildInvoicePdfBuffer } from "./_lib.js";
+import {
+  verifyOrderToken,
+  buildInvoicePdfBuffer,
+  getReceiptMeta,
+  formatSgtReceiptDate,
+  resolvePaymentMethodLabel,
+} from "./_lib.js";
 
 function sanitizeOrderId(rawId) {
   const cleaned = String(rawId || "")
     .replace(/[^a-zA-Z0-9_-]/g, "")
     .slice(0, 48);
-  return cleaned || "GZ-ORDER";
+  return cleaned || "GZ-000000";
 }
 
 function parseFallbackItems(rawItems) {
@@ -31,16 +37,22 @@ export default async function handler(req, res) {
     const query = req.query || {};
     const token = typeof query.token === "string" ? query.token.trim() : "";
     const rawOrderId = query.orderId || query.reference || query.id || "";
-    const paymentId = typeof query.paymentId === "string" ? query.paymentId.trim() : "";
+    const paymentId =
+      typeof query.paymentId === "string" ? query.paymentId.trim() : "";
+    const paymentMethod =
+      typeof query.paymentMethod === "string" ? query.paymentMethod.trim() : "";
 
     const verifiedOrder = token ? verifyOrderToken(token) : null;
 
-    let invoiceOrder;
+    let receiptOrder;
     if (verifiedOrder) {
-      invoiceOrder = {
+      receiptOrder = {
         ...verifiedOrder,
         orderId: sanitizeOrderId(verifiedOrder.orderId || rawOrderId),
         paymentId: paymentId || verifiedOrder.paymentId || "",
+        paymentMethod: paymentMethod
+          ? resolvePaymentMethodLabel(paymentMethod)
+          : verifiedOrder.paymentMethod || "",
       };
     } else {
       if (!rawOrderId) {
@@ -59,12 +71,12 @@ export default async function handler(req, res) {
         Math.max(0, parsedTotal + parsedDiscount - parsedFee);
       const fallbackItems = parseFallbackItems(query.items);
 
-      invoiceOrder = {
+      receiptOrder = {
         orderId: safeId,
         dateStr:
           typeof query.date === "string" && query.date
             ? query.date
-            : new Date().toLocaleString("en-SG", { timeZone: "Asia/Singapore" }),
+            : formatSgtReceiptDate(new Date()),
         customerEmail: typeof query.email === "string" ? query.email : "",
         fulfillmentMode,
         name: typeof query.name === "string" ? query.name : "",
@@ -72,6 +84,9 @@ export default async function handler(req, res) {
         address: typeof query.address === "string" ? query.address : "",
         apartment: typeof query.apartment === "string" ? query.apartment : "",
         paymentId,
+        paymentMethod: paymentMethod
+          ? resolvePaymentMethodLabel(paymentMethod)
+          : "",
         promoCode: typeof query.promoCode === "string" ? query.promoCode : "",
         discountAmount: parsedDiscount,
         finalTotal: parsedTotal,
@@ -81,7 +96,7 @@ export default async function handler(req, res) {
             : [
                 {
                   name: `Gazran 1998 Order (${safeId})`,
-                  variant: "Official Concierge Invoice",
+                  variant: "100 ml",
                   scentFamily: "Gazran Signature Collection",
                   quantity: 1,
                   price: parsedSubtotal,
@@ -94,19 +109,19 @@ export default async function handler(req, res) {
       };
     }
 
-    const pdfBuffer = await buildInvoicePdfBuffer(invoiceOrder);
-    const filenameId = sanitizeOrderId(invoiceOrder.orderId);
+    const pdfBuffer = await buildInvoicePdfBuffer(receiptOrder);
+    const { receiptFilename } = getReceiptMeta(receiptOrder);
 
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader(
       "Content-Disposition",
-      `inline; filename="Invoice-${filenameId}.pdf"`
+      `inline; filename="${receiptFilename}"`
     );
     res.setHeader("Cache-Control", "private, max-age=3600");
     return res.status(200).send(pdfBuffer);
   } catch (error) {
     return res.status(500).json({
-      error: error?.message || "Failed to generate PDF invoice.",
+      error: error?.message || "Failed to generate PDF receipt.",
     });
   }
 }

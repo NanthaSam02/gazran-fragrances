@@ -57,7 +57,6 @@ const HERO_COPY = {
 
 const INITIAL_COUNT = 6;    // 2 rows initially
 const LOAD_MORE_STEP = 6; // Load 2 more rows per click
-const TEST_MODE = true;
 
 export default function Shop({ addToCart }) {
   const { category } = useParams();
@@ -158,8 +157,6 @@ export default function Shop({ addToCart }) {
 
 const filteredProducts = products1
     .filter((item) => {
-      if (!TEST_MODE && item.isTestProduct) return false;
-
       const matchesCat =
         activeCategory === "all" ||
         (item.category && item.category.toLowerCase() === activeCategory.toLowerCase());

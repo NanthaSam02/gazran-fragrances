@@ -153,13 +153,6 @@ function Checkout({ cart, cartTotal }) {
       return;
     }
 
-    if (finalTotal < 0.3) {
-      setErrorMsg(
-        "HitPay requires a minimum payment of SGD $0.30. Increase bottle quantity or remove the promo discount to proceed."
-      );
-      return;
-    }
-
     const orderId = generateOrderId();
     const normalizedItems = cart.map((item) => {
       const qty = Math.max(1, Number(item.quantity) || 1);
@@ -179,7 +172,7 @@ function Checkout({ cart, cartTotal }) {
     const pendingOrder = {
       orderId,
       invoiceNumber: orderId,
-      dateStr: new Date().toLocaleString("en-SG", { timeZone: "Asia/Singapore" }),
+      dateStr: new Date().toISOString(),
       customerEmail: cleanEmail,
       fulfillmentMode,
       name: cleanName,
