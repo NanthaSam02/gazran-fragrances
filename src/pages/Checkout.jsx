@@ -317,11 +317,11 @@ function Checkout({ cart, cartTotal }) {
                     </small>
                   </div>
                 ) : (
-                  <div className="gz-pickup-box">
+                 <div className="gz-pickup-box">
                     <strong>Local Islandwide Courier:</strong>{" "}
                     {shippingFee === 0
-                      ? "Complimentary Singapore delivery unlocked (Orders above SGD $150)."
-                      : "Standard SGD $10.00 Singapore courier (Free above SGD $150)."}
+                      ? "Complimentary Singapore delivery unlocked (Orders above SGD $200)."
+                      : "Standard SGD $10.00 Singapore courier (Free above SGD $200)."}
                   </div>
                 )}
               </div>
@@ -516,7 +516,7 @@ function Checkout({ cart, cartTotal }) {
                   }`}
                 >
                   {freeShippingStatus.qualified
-                    ? "Free Singapore courier unlocked on orders above SGD $150."
+                    ? "Free Singapore courier unlocked on orders above SGD $200."
                     : `Add ${formatSgd(
                         freeShippingStatus.remaining
                       )} more to unlock free Singapore delivery.`}

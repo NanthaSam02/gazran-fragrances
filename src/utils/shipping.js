@@ -3,7 +3,7 @@ export const SHIPPING_RATES = {
     key: "singapore",
     label: "Singapore Delivery",
     baseFee: 10,
-    freeThreshold: 150,
+    freeThreshold: 200,
   },
   pickup: {
     key: "pickup",
@@ -96,7 +96,7 @@ export function getFreeShippingStatus(mode, subtotal) {
     };
   }
 
-  return {
+return {
     qualified: false,
     threshold: rule.freeThreshold,
     remaining,

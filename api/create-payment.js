@@ -10,7 +10,7 @@ function cleanEnvUrl(rawValue, fallbackUrl) {
 
 function computeSingaporeShippingFee(mode, subtotal) {
   if (mode === "pickup") return 0;
-  return subtotal > 150 ? 0 : 10;
+  return subtotal > 200 ? 0 : 10;
 }
 
 export default async function handler(req, res) {
