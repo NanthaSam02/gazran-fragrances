@@ -377,6 +377,47 @@
   color: #e3c178;
 }
 
+.gz-shop-page .gz-card-price.is-struck {
+  color: rgba(244, 236, 225, 0.52);
+}
+
+.gz-shop-page .gz-card-oos-tag {
+  background: rgba(186, 92, 82, 0.22);
+  border-color: rgba(236, 155, 146, 0.52);
+  color: #f6cdc7;
+}
+
+.gz-shop-page .gz-corner-plus.is-disabled,
+.gz-shop-page .gz-corner-plus:disabled {
+  background: rgba(17, 23, 20, 0.45);
+  border-color: rgba(212, 175, 106, 0.25);
+  color: rgba(244, 236, 225, 0.4);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.gz-shop-page .gz-card.is-coming-soon {
+  opacity: 0.86;
+}
+
+.gz-shop-page .gz-card.is-coming-soon:hover,
+.gz-shop-page .gz-card.is-coming-soon:focus-within {
+  opacity: 1;
+}
+
+.gz-shop-page .gz-card.is-coming-soon .gz-card-img-box {
+  background-color: #ffffff;
+  border-color: rgba(212, 175, 106, 0.28);
+}
+
+.gz-shop-page .gz-card.is-coming-soon .gz-card-kicker {
+  color: rgba(244, 236, 225, 0.62);
+}
+
+.gz-shop-page .gz-card.is-coming-soon .gz-card-title {
+  color: #f4ece1;
+}
+
 /* Dedicated 1998 Reserve Coming Soon Card */
 .gz-reserve-coming-soon {
   margin-top: 28px;

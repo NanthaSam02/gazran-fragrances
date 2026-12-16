@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PROMO_PREF_KEY, formatShippingCost } from "../utils/shipping";
+import { incrementLiveBottlesSold } from "../utils/bottlesCounter";
 import "./OrderPlaced.css";
 
 const SHOP_WHATSAPP = "6583890798";
@@ -205,6 +206,22 @@ export default function OrderPlaced({ clearCart }) {
   const receiptNo = `RCP-GZ-${shortId}`;
   const orderNumber = `GZ-${shortId}`;
   const resolvedToken = urlToken || order?.orderToken || "";
+
+  useEffect(() => {
+    if (isCanceled) return;
+    const hasConfirmedItems =
+      Array.isArray(order?.items) && order.items.length > 0;
+    if (!hasConfirmedItems && !resolvedToken) return;
+
+    const totalBottles = hasConfirmedItems
+      ? order.items.reduce(
+          (sum, it) => sum + Math.max(1, Math.floor(Number(it.quantity) || 1)),
+          0
+        )
+      : 1;
+
+    void incrementLiveBottlesSold(totalBottles, orderNumber, resolvedToken);
+  }, [isCanceled, order, orderNumber, resolvedToken]);
   const paymentRef = hitpayReference || order?.paymentId || orderNumber;
   const paymentMethodLabel = resolvePaymentMethod(
     hitpayMethodParam || order?.paymentMethod

@@ -294,8 +294,72 @@
   transition: background 0.2s ease;
 }
 
-.gz-qty-btn:hover {
+.gz-qty-btn:hover:not(:disabled) {
   background: var(--gz-cave-beige, #D8C7AE);
+}
+
+.gz-qty-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.gz-cart-item.is-oos-item {
+  border-color: rgba(125, 26, 26, 0.35);
+}
+
+.gz-cart-oos-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(125, 26, 26, 0.12);
+  border: 1px solid rgba(125, 26, 26, 0.35);
+  color: #7d1a1a;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.gz-cart-switch-btn {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--gz-deep-olive, #49523A);
+  background: var(--gz-ivory, #F6F1E8);
+  color: var(--gz-deep-olive, #49523A);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.gz-cart-switch-btn:hover {
+  background: var(--gz-deep-olive, #49523A);
+  color: var(--gz-ivory, #F6F1E8);
+}
+
+.gz-cart-oos-blocker p {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f9e6e4;
+  border: 1px solid rgba(125, 26, 26, 0.32);
+  color: #7d1a1a;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.gz-checkout-cta.is-disabled {
+  background: rgba(51, 37, 31, 0.45);
+  border-color: rgba(180, 147, 91, 0.45);
+  color: rgba(246, 241, 232, 0.78);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .gz-qty-value {

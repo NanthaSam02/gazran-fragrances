@@ -191,7 +191,7 @@
 }
 
 /* Hover Rotate Animation */
-.gz-corner-plus:hover {
+.gz-corner-plus:hover:not(:disabled) {
   background: var(--gz-espresso-hover, #4A372C);
   border-color: var(--gz-antique-gold, #B4935B);
   color: var(--gz-ivory, #F6F1E8);
@@ -199,8 +199,18 @@
   box-shadow: 0 0 16px rgba(180, 147, 91, 0.45);
 }
 
-.gz-corner-plus:hover .gz-plus-icon {
+.gz-corner-plus:hover:not(:disabled) .gz-plus-icon {
   transform: rotate(180deg);
+}
+
+.gz-corner-plus.is-disabled,
+.gz-corner-plus:disabled {
+  background: rgba(51, 37, 31, 0.45);
+  border-color: rgba(180, 147, 91, 0.35);
+  color: rgba(246, 241, 232, 0.55);
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.72;
 }
 
 /* Added to Cart State */
@@ -259,41 +269,99 @@
   margin: 0;
 }
 
-.gz-coming-soon-badge {
+.gz-coming-soon-badge,
+.gz-oos-badge {
   position: absolute;
   top: 10px;
   left: 10px;
   z-index: 4;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(17, 23, 20, 0.92);
-  border: 1px solid var(--gz-antique-gold, #B4935B);
+  background: rgba(20, 20, 19, 0.9);
+  border: 1px solid rgba(180, 147, 91, 0.72);
   color: #f3d58d;
   font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   pointer-events: none;
+  opacity: 0.92;
+  transition: opacity 0.3s ease;
 }
 
-.gz-corner-coming-soon {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  z-index: 4;
-  padding: 6px 10px;
+.gz-oos-badge {
+  background: rgba(43, 33, 24, 0.92);
+  border-color: rgba(186, 92, 82, 0.68);
+  color: #f6cdc7;
+  opacity: 1;
+}
+
+.gz-card.is-variant-oos .gz-card-img.front {
+  opacity: 0.86;
+}
+
+.gz-card-oos-price-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gz-card-price.is-struck {
+  text-decoration: line-through;
+  opacity: 0.56;
+}
+
+.gz-card-oos-tag {
+  display: inline-block;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(24, 30, 27, 0.92);
-  border: 1px solid rgba(180, 147, 91, 0.55);
-  color: #e3c178;
+  background: rgba(125, 26, 26, 0.12);
+  border: 1px solid rgba(125, 26, 26, 0.35);
+  color: #7d1a1a;
   font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  cursor: not-allowed;
-  user-select: none;
+}
+
+/* Coming Soon Card Subtle Opacity + Hover Clarity */
+.gz-card.is-coming-soon {
+  opacity: 0.86;
+  transition: opacity 0.32s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gz-card.is-coming-soon:hover,
+.gz-card.is-coming-soon:focus-within {
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+.gz-card.is-coming-soon .gz-card-img-box {
+  background-color: #ffffff;
+  border-color: rgba(180, 147, 91, 0.32);
+}
+
+.gz-card.is-coming-soon .gz-card-img.front {
+  opacity: 0.92;
+}
+
+.gz-card.is-coming-soon:hover .gz-card-img.front {
+  opacity: 0;
+}
+
+.gz-card.is-coming-soon:hover .gz-card-img.hover {
+  opacity: 1;
+}
+
+.gz-card.is-coming-soon:hover .gz-coming-soon-badge {
+  opacity: 1;
+}
+
+.gz-card.is-coming-soon .gz-card-kicker {
+  color: rgba(51, 37, 31, 0.62);
 }
 
 .gz-card-scent {
@@ -331,6 +399,16 @@
   border-color: var(--gz-antique-gold, #B4935B);
   color: #141414;
   font-weight: 700;
+}
+
+.gz-size-pill.is-oos {
+  border-style: dashed;
+}
+
+.gz-size-pill.is-oos.active {
+  background: rgba(125, 26, 26, 0.88);
+  border-color: rgba(186, 92, 82, 0.85);
+  color: #f6e7e5;
 }
 
 .gz-notes-modal-title-row {

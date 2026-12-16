@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { isCartItemOutOfStock } from "../data/products1";
 import {
   SHIPPING_RATES,
   SHIPPING_PREF_KEY,
@@ -36,6 +37,7 @@ export default function Cart({
   cartTotal = 0,
   updateQuantity,
   removeFromCart,
+  switchCartItemTo100ml,
 }) {
   const navigate = useNavigate();
   const [shippingMode, setShippingMode] = useState(readInitialShippingMode);
@@ -52,6 +54,7 @@ export default function Cart({
   });
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const hasOutOfStockItem = cart.some((item) => isCartItemOutOfStock(item));
   const { shippingFee, discountAmount, finalTotal } = calculateOrderTotals(
     shippingMode,
     cartTotal,
@@ -172,10 +175,12 @@ export default function Cart({
                   const lineTotal = Number(
                     (Number(item.price) * Number(item.quantity)).toFixed(2)
                   );
+                  const isItemOos = isCartItemOutOfStock(item);
+
                   return (
                     <article
                       key={`${item.id}-${item.selectedSize}`}
-                      className="gz-cart-item"
+                      className={`gz-cart-item ${isItemOos ? "is-oos-item" : ""}`}
                     >
                       <div className="gz-cart-item-img-wrap">
                         <img
@@ -190,8 +195,24 @@ export default function Cart({
                           <div>
                             <p className="gz-cart-item-meta">
                               Extrait de Parfum • {item.selectedSize || "100ml"}
+                              {isItemOos && (
+                                <span className="gz-cart-oos-badge">
+                                  Out of Stock
+                                </span>
+                              )}
                             </p>
                             <h3 className="gz-cart-item-name">{item.name}</h3>
+                            {isItemOos && typeof switchCartItemTo100ml === "function" && (
+                              <button
+                                type="button"
+                                className="gz-cart-switch-btn"
+                                onClick={() =>
+                                  switchCartItemTo100ml(item.id, item.selectedSize)
+                                }
+                              >
+                                Switch to 100ml
+                              </button>
+                            )}
                           </div>
                           <button
                             type="button"
@@ -223,9 +244,17 @@ export default function Cart({
                             <button
                               type="button"
                               className="gz-qty-btn"
-                              onClick={() =>
-                                updateQuantity(item.id, item.selectedSize, 1)
+                              disabled={isItemOos}
+                              aria-disabled={isItemOos}
+                              title={
+                                isItemOos
+                                  ? "Out of stock item quantity cannot be increased"
+                                  : "Increase quantity"
                               }
+                              onClick={() => {
+                                if (isItemOos) return;
+                                updateQuantity(item.id, item.selectedSize, 1);
+                              }}
                               aria-label="Increase quantity"
                             >
                               +
@@ -389,9 +418,26 @@ export default function Cart({
                 <strong>{formatSgd(finalTotal)}</strong>
               </div>
 
-              <Link to="/checkout" className="gz-checkout-cta">
-                Proceed to Checkout →
-              </Link>
+              {hasOutOfStockItem ? (
+                <div className="gz-cart-oos-blocker" role="alert">
+                  <p>
+                    Your bag contains an out-of-stock <strong>10ml</strong> bottle.
+                    Please remove the 10ml item or switch it to <strong>100ml</strong>{" "}
+                    before proceeding to checkout.
+                  </p>
+                  <button
+                    type="button"
+                    className="gz-checkout-cta is-disabled"
+                    disabled
+                  >
+                    Checkout Unavailable (10ml Out of Stock)
+                  </button>
+                </div>
+              ) : (
+                <Link to="/checkout" className="gz-checkout-cta">
+                  Proceed to Checkout →
+                </Link>
+              )}
 
               <div className="gz-boutique-note">
                 <div

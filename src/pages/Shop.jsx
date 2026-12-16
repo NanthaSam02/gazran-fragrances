@@ -16,6 +16,7 @@ const SCENT_FAMILIES = [
   "Citrus",
   "Fruity",
   "Floral",
+  "Green",
   "Woody",
   "Gourmand",
   "Aromatic",

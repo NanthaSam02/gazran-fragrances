@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { products1 } from "../data/products1";
+import { products1, isCartItemOutOfStock } from "../data/products1";
 import {
   SHIPPING_RATES,
   SHIPPING_PREF_KEY,
@@ -76,6 +76,9 @@ function Checkout({ cart, cartTotal }) {
   const isPickup = shippingMode === "pickup";
   const fulfillmentMode = isPickup ? "pickup" : "delivery";
   const activeRate = SHIPPING_RATES[shippingMode] || SHIPPING_RATES.singapore;
+  const hasOutOfStockItem = (cart || []).some((item) =>
+    isCartItemOutOfStock(item)
+  );
 
   useEffect(() => {
     const syncPrefsFromCart = () => {
@@ -150,6 +153,13 @@ function Checkout({ cart, cartTotal }) {
 
     if (!cart || cart.length === 0) {
       setErrorMsg("Your fragrance bag is empty.");
+      return;
+    }
+
+    if (hasOutOfStockItem) {
+      setErrorMsg(
+        "Your bag contains an out-of-stock 10ml bottle. Please return to your bag to remove the 10ml item or switch to 100ml."
+      );
       return;
     }
 
@@ -265,6 +275,35 @@ function Checkout({ cart, cartTotal }) {
               style={{ textDecoration: "none" }}
             >
               Explore Fragrances
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (hasOutOfStockItem) {
+    return (
+      <section className="gz-checkout-page">
+        <div className="gz-checkout-hero">
+          <div className="gz-checkout-hero-glow" aria-hidden="true" />
+          <p className="gz-checkout-kicker">GAZRAN 1998 • SINGAPORE</p>
+          <h1 className="gz-checkout-title">Action Required in Bag</h1>
+        </div>
+        <div className="gz-checkout-container">
+          <div className="gz-checkout-empty gz-fade-up">
+            <h2>10ml Bottle Currently Out of Stock</h2>
+            <p>
+              Your bag still contains a 10ml bottle, which is currently out of
+              stock. Please return to your bag to remove the 10ml item or switch
+              it to 100ml before proceeding to payment.
+            </p>
+            <Link
+              to="/cart"
+              className="gz-complete-order-btn"
+              style={{ textDecoration: "none" }}
+            >
+              Return to Bag →
             </Link>
           </div>
         </div>

@@ -97,6 +97,20 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Order items cannot be empty." });
     }
 
+    const hasOutOfStockVariant = rawItems.some((it) => {
+      const normalized = String(it?.variant || it?.size || it?.selectedSize || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "");
+      return normalized === "10ml";
+    });
+    if (hasOutOfStockVariant) {
+      return res.status(400).json({
+        error:
+          "The 10ml size is currently out of stock. Please remove 10ml items or switch to 100ml.",
+      });
+    }
+
     const normalizedItems = rawItems.map((it) => {
       const qty = Math.max(1, Math.floor(Number(it.quantity) || 1));
       const price = Math.max(0, Number(it.price) || 0);

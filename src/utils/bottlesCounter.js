@@ -1,11 +1,20 @@
 export const BASE_BOTTLES_SOLD = 3125;
 
-const COUNTER_BASE_URL =
-  "https://api.counterapi.dev/v1/gazran-1998-sg/bottles-sold";
+const COUNTER_NAMESPACE = "gazran-1998-sg";
+const COUNTER_BASE_URL = `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/bottles-sold`;
 const OFFSET_CACHE_KEY = "gazran_live_bottles_offset";
 const COUNTED_INVOICES_KEY = "gazran_counted_invoices";
 
 const inFlightInvoices = new Set();
+
+export function normalizeBottleOrderNumber(rawOrderId) {
+  const cleaned = String(rawOrderId || "")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!cleaned) return "";
+  const stripped = cleaned.replace(/^(INV-|RCP-)?(GZ-)?/i, "");
+  return `GZ-${stripped || cleaned}`;
+}
 
 function readCachedOffset() {
   try {
@@ -36,12 +45,12 @@ function readCountedInvoices() {
   }
 }
 
-function markInvoiceCounted(invoiceId) {
-  if (!invoiceId) return;
+function markInvoiceCounted(orderKey) {
+  if (!orderKey) return;
   try {
     const list = readCountedInvoices();
-    if (!list.includes(invoiceId)) {
-      const next = [...list, invoiceId].slice(-100);
+    if (!list.includes(orderKey)) {
+      const next = [...list, orderKey].slice(-100);
       localStorage.setItem(COUNTED_INVOICES_KEY, JSON.stringify(next));
     }
   } catch {
@@ -66,48 +75,107 @@ export async function fetchLiveBottlesSold() {
   }
 }
 
-export async function incrementLiveBottlesSold(quantity = 1, invoiceId = "") {
-  const cachedOffset = readCachedOffset();
+async function acquireClientBottleLock(orderKey) {
+  if (!orderKey) return true;
+  const safeKey = `bottles-${orderKey}`
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "")
+    .slice(0, 50);
 
-  if (invoiceId) {
+  try {
+    const res = await fetch(
+      `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/wh-lock-${safeKey}/up`,
+      { cache: "no-store" }
+    );
+    if (!res.ok) return true;
+    const data = await res.json();
+    return Number(data?.count) <= 1;
+  } catch {
+    return true;
+  }
+}
+
+export async function incrementLiveBottlesSold(
+  quantity = 1,
+  invoiceId = "",
+  token = ""
+) {
+  const cachedOffset = readCachedOffset();
+  const orderKey = normalizeBottleOrderNumber(invoiceId);
+
+  if (orderKey) {
     const counted = readCountedInvoices();
-    if (counted.includes(invoiceId) || inFlightInvoices.has(invoiceId)) {
+    if (counted.includes(orderKey) || inFlightInvoices.has(orderKey)) {
       return BASE_BOTTLES_SOLD + cachedOffset;
     }
-    inFlightInvoices.add(invoiceId);
+    inFlightInvoices.add(orderKey);
   }
 
   const safeQty = Math.max(1, Math.floor(Number(quantity) || 1));
 
   try {
-    const responses = await Promise.all(
-      Array.from({ length: safeQty }, () =>
-        fetch(`${COUNTER_BASE_URL}/up`, { cache: "no-store" })
-          .then((res) => (res.ok ? res.json() : null))
-          .catch(() => null)
-      )
-    );
+    // 1. Prefer unified Vercel endpoint sharing global counterapi lock with hitpay-webhook
+    if (orderKey || token) {
+      try {
+        const apiRes = await fetch("/api/record-bottle-sale", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: orderKey || invoiceId,
+            quantity: safeQty,
+            token: token || undefined,
+          }),
+        });
+        if (apiRes.ok) {
+          const apiData = await apiRes.json().catch(() => null);
+          if (apiData && apiData.ok) {
+            if (typeof apiData.count === "number" && apiData.count >= 0) {
+              writeCachedOffset(apiData.count);
+              markInvoiceCounted(orderKey);
+              return BASE_BOTTLES_SOLD + apiData.count;
+            }
+            const latestTotal = await fetchLiveBottlesSold();
+            markInvoiceCounted(orderKey);
+            return latestTotal;
+          }
+        }
+      } catch {
+        // Fall through to direct counterapi fallback (e.g. local Vite dev without /api)
+      }
+    }
 
-    const validCounts = responses
-      .map((item) => Number(item?.count))
-      .filter((num) => Number.isFinite(num) && num >= 0);
+    // 2. Direct counterapi.dev fallback respecting the same global order lock
+    const lockAcquired = await acquireClientBottleLock(orderKey);
+    if (!lockAcquired) {
+      const currentTotal = await fetchLiveBottlesSold();
+      markInvoiceCounted(orderKey);
+      return currentTotal;
+    }
 
-    const latestCount =
-      validCounts.length > 0
-        ? Math.max(...validCounts)
-        : cachedOffset + safeQty;
+    let latestCount = null;
+    for (let i = 0; i < safeQty; i += 1) {
+      const upRes = await fetch(`${COUNTER_BASE_URL}/up`, {
+        cache: "no-store",
+      }).catch(() => null);
+      if (upRes && upRes.ok) {
+        const upData = await upRes.json().catch(() => null);
+        const parsed = Number(upData?.count);
+        if (Number.isFinite(parsed) && parsed >= 0) {
+          latestCount = Math.floor(parsed);
+        }
+      }
+    }
 
-    writeCachedOffset(latestCount);
-    markInvoiceCounted(invoiceId);
-    return BASE_BOTTLES_SOLD + latestCount;
+    const resolvedCount =
+      latestCount !== null ? latestCount : cachedOffset + safeQty;
+    writeCachedOffset(resolvedCount);
+    markInvoiceCounted(orderKey);
+    return BASE_BOTTLES_SOLD + resolvedCount;
   } catch {
-    const fallbackOffset = cachedOffset + safeQty;
-    writeCachedOffset(fallbackOffset);
-    markInvoiceCounted(invoiceId);
-    return BASE_BOTTLES_SOLD + fallbackOffset;
+    return BASE_BOTTLES_SOLD + cachedOffset;
   } finally {
-    if (invoiceId) {
-      inFlightInvoices.delete(invoiceId);
+    if (orderKey) {
+      inFlightInvoices.delete(orderKey);
     }
   }
 }

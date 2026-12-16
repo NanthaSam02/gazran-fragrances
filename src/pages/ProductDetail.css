@@ -108,6 +108,15 @@
   touch-action: pan-y;
 }
 
+.gz-pd-main-frame.is-coming-soon .gz-pd-main-img {
+  opacity: 0.88;
+  transition: opacity 0.3s ease;
+}
+
+.gz-pd-main-frame.is-coming-soon:hover .gz-pd-main-img {
+  opacity: 1;
+}
+
 .gz-pd-main-img {
   display: block;
   width: 100%;
@@ -387,6 +396,16 @@
   color: var(--gz-ivory, #F6F1E8);
 }
 
+.gz-pd-size-btn.is-oos {
+  border-style: dashed;
+}
+
+.gz-pd-size-btn.is-oos.active {
+  background: rgba(125, 26, 26, 0.88);
+  border-color: rgba(125, 26, 26, 0.9);
+  color: #f6e7e5;
+}
+
 .gz-pd-price-display {
   margin-left: auto;
   text-align: right;
@@ -395,6 +414,33 @@
   font-weight: 700;
   color: var(--gz-espresso, #33251F);
   line-height: 1;
+  white-space: nowrap;
+}
+
+.gz-pd-oos-price-wrap {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gz-pd-price-display.is-struck {
+  text-decoration: line-through;
+  opacity: 0.52;
+  font-size: 21px;
+}
+
+.gz-pd-oos-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(125, 26, 26, 0.12);
+  border: 1px solid rgba(125, 26, 26, 0.35);
+  color: #7d1a1a;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 

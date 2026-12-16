@@ -4,7 +4,7 @@ import {
   verifyOrderToken,
   buildInvoicePdfBuffer,
   acquireWebhookLock,
-  incrementBottlesCounterServer,
+  recordBottleSaleOnce,
   getReceiptMeta,
   formatSgdSymbol,
   formatSgtReceiptDate,
@@ -587,16 +587,17 @@ export default async function handler(req, res) {
     }
 
     const totalBottles = (resolvedOrder.items || []).reduce(
-      (sum, it) => sum + (Number(it.quantity) || 1),
+      (sum, it) => sum + Math.max(1, Number(it.quantity) || 1),
       0
     );
-    await incrementBottlesCounterServer(totalBottles);
+    const bottleSaleResult = await recordBottleSaleOnce(orderNumber, totalBottles);
 
     return res.status(200).json({
       received: true,
       orderId: orderNumber,
       receiptFilename,
       emailed: Boolean(transporter),
+      bottlesCount: bottleSaleResult?.totalSold ?? null,
     });
   } catch (error) {
     return res.status(500).json({

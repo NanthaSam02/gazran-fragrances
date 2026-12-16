@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { getProductSlug } from "../data/products1";
+import { getProductSlug, isVariantOutOfStock } from "../data/products1";
 import "./ProductCard.css";
 
 export default function ProductCard({ product, addToCart }) {
@@ -14,19 +14,25 @@ export default function ProductCard({ product, addToCart }) {
     ? null
     : product.prices?.[activeSize] ?? product.price ?? null;
   const hasPrice = !isComingSoon && rawPrice !== null && Number(rawPrice) > 0;
+  const isSelectedOutOfStock =
+    !isComingSoon && isVariantOutOfStock(product, activeSize);
   const detailPath = `/product/${getProductSlug(product)}`;
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (isComingSoon || !hasPrice) return;
+    if (isComingSoon || !hasPrice || isSelectedOutOfStock) return;
     addToCart(product, activeSize, 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1200);
   };
 
   return (
-    <div className={`gz-card ${isComingSoon ? "is-coming-soon" : ""}`}>
+    <div
+      className={`gz-card ${isComingSoon ? "is-coming-soon" : ""} ${
+        isSelectedOutOfStock ? "is-variant-oos" : ""
+      }`}
+    >
       <div className="gz-card-img-box">
         <Link
           to={detailPath}
@@ -35,6 +41,9 @@ export default function ProductCard({ product, addToCart }) {
         >
           {isComingSoon && (
             <span className="gz-coming-soon-badge">COMING SOON</span>
+          )}
+          {isSelectedOutOfStock && (
+            <span className="gz-oos-badge">OUT OF STOCK</span>
           )}
 
           <img
@@ -53,25 +62,26 @@ export default function ProductCard({ product, addToCart }) {
           />
         </Link>
 
-        {/* Bottom-Right Add to Cart OR non-clickable Coming Soon pill */}
-        {isComingSoon ? (
-          <span
-            className="gz-corner-coming-soon"
-            aria-disabled="true"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-          >
-            COMING SOON
-          </span>
-        ) : (
+        {/* Bottom-Right Add to Cart for active products only */}
+        {!isComingSoon && (
           <button
             type="button"
             onClick={handleQuickAdd}
-            className={`gz-corner-plus ${added ? "is-added" : ""}`}
-            title={`Add ${activeSize} to Cart`}
-            aria-label={`Add ${product.name} (${activeSize}) to Cart`}
+            disabled={isSelectedOutOfStock}
+            aria-disabled={isSelectedOutOfStock}
+            className={`gz-corner-plus ${added ? "is-added" : ""} ${
+              isSelectedOutOfStock ? "is-disabled" : ""
+            }`}
+            title={
+              isSelectedOutOfStock
+                ? `${activeSize} is currently Out of Stock`
+                : `Add ${activeSize} to Cart`
+            }
+            aria-label={
+              isSelectedOutOfStock
+                ? `${product.name} (${activeSize}) is Out of Stock`
+                : `Add ${product.name} (${activeSize}) to Cart`
+            }
           >
             <span className="gz-plus-icon">{added ? "✓" : "+"}</span>
           </button>
@@ -79,7 +89,9 @@ export default function ProductCard({ product, addToCart }) {
       </div>
 
       <div className="gz-card-info">
-        <p className="gz-card-kicker">{product.kicker}</p>
+        <p className="gz-card-kicker">
+          {isComingSoon ? "Coming Soon" : product.kicker}
+        </p>
         <h3 className="gz-card-title">
           <Link to={detailPath} className="gz-card-title-link">
             {product.name}
@@ -109,7 +121,9 @@ export default function ProductCard({ product, addToCart }) {
             </button>
             <button
               type="button"
-              className={`gz-size-pill ${activeSize === "10ml" ? "active" : ""}`}
+              className={`gz-size-pill is-oos ${
+                activeSize === "10ml" ? "active" : ""
+              }`}
               onClick={(e) => {
                 e.stopPropagation();
                 setSelectedSize("10ml");
@@ -120,7 +134,16 @@ export default function ProductCard({ product, addToCart }) {
           </div>
         )}
         {hasPrice && (
-          <p className="gz-card-price">SGD ${Number(rawPrice).toFixed(2)}</p>
+          isSelectedOutOfStock ? (
+            <div className="gz-card-oos-price-row">
+              <span className="gz-card-price is-struck">
+                SGD ${Number(rawPrice).toFixed(2)}
+              </span>
+              <span className="gz-card-oos-tag">Out of Stock</span>
+            </div>
+          ) : (
+            <p className="gz-card-price">SGD ${Number(rawPrice).toFixed(2)}</p>
+          )
         )}
       </div>
     </div>

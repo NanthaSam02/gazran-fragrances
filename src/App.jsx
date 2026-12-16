@@ -20,6 +20,11 @@ import ScrollToTop from "./components/ScrollToTop";
 import GeoMeta from "./components/GeoMeta";
 import SeoManager from "./components/SeoManager";
 import WelcomePopup from "./components/WelcomePopup";
+import {
+  products1,
+  isVariantOutOfStock,
+  isCartItemOutOfStock,
+} from "./data/products1";
 
 export default function App() {
   // Cart state synced with localStorage
@@ -38,8 +43,9 @@ export default function App() {
     localStorage.setItem("gazran_cart", JSON.stringify(cart));
   }, [cart]);
 
-  // Add item to cart (checks id + selectedSize)
+  // Add item to cart (checks id + selectedSize, blocks out-of-stock variants)
   const addToCart = (product, selectedSize = "100ml", quantity = 1) => {
+    if (isVariantOutOfStock(product, selectedSize)) return;
     const price = Number(product.prices?.[selectedSize] ?? product.price ?? 0);
     setCart((prev) => {
       const existingIndex = prev.findIndex(
@@ -67,17 +73,57 @@ export default function App() {
     });
   };
 
-  // Update quantity (+1 / -1)
+  // Update quantity (+1 / -1, blocks incrementing out-of-stock items)
   const updateQuantity = (id, selectedSize, delta) => {
     setCart((prev) =>
       prev
-        .map((item) =>
-          item.id === id && item.selectedSize === selectedSize
-            ? { ...item, quantity: item.quantity + delta }
-            : item
-        )
+        .map((item) => {
+          if (item.id !== id || item.selectedSize !== selectedSize) return item;
+          if (delta > 0 && isCartItemOutOfStock(item)) return item;
+          return { ...item, quantity: item.quantity + delta };
+        })
         .filter((item) => item.quantity > 0)
     );
+  };
+
+  // Switch an out-of-stock 10ml cart item to 100ml
+  const switchCartItemTo100ml = (id, oldSize) => {
+    const matched = products1.find((p) => p.id === id);
+    const price100 = Number(matched?.prices?.["100ml"] ?? matched?.price ?? 0);
+    if (!matched || isVariantOutOfStock(matched, "100ml") || price100 <= 0) {
+      return;
+    }
+
+    setCart((prev) => {
+      const target = prev.find(
+        (item) => item.id === id && item.selectedSize === oldSize
+      );
+      if (!target) return prev;
+
+      const withoutOld = prev.filter(
+        (item) => !(item.id === id && item.selectedSize === oldSize)
+      );
+      const existing100Index = withoutOld.findIndex(
+        (item) => item.id === id && item.selectedSize === "100ml"
+      );
+
+      if (existing100Index > -1) {
+        return withoutOld.map((item, idx) =>
+          idx === existing100Index
+            ? { ...item, quantity: item.quantity + (target.quantity || 1) }
+            : item
+        );
+      }
+
+      return [
+        ...withoutOld,
+        {
+          ...target,
+          selectedSize: "100ml",
+          price: price100,
+        },
+      ];
+    });
   };
 
   // Remove item
@@ -129,6 +175,7 @@ export default function App() {
                   cartTotal={cartTotal}
                   updateQuantity={updateQuantity}
                   removeFromCart={removeFromCart}
+                  switchCartItemTo100ml={switchCartItemTo100ml}
                 />
               }
             />

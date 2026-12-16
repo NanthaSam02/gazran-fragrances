@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useParams, Link } from "react-router-dom";
-import { products1, getProductSlug } from "../data/products1";
+import { products1, getProductSlug, isVariantOutOfStock } from "../data/products1";
 import { formatSgd } from "../utils/shipping";
 import "./ProductDetail.css";
 import { useNavigate } from "react-router-dom";
@@ -167,9 +167,11 @@ export default function ProductDetail({ addToCart }) {
     ? null
     : product.prices?.[resolvedSize] ?? product.price ?? null;
   const hasPrice = !isComingSoon && activePrice !== null && Number(activePrice) > 0;
+  const isSelectedOutOfStock =
+    !isComingSoon && isVariantOutOfStock(product, resolvedSize);
 
   const handleAdd = () => {
-    if (isComingSoon || !hasPrice) return;
+    if (isComingSoon || !hasPrice || isSelectedOutOfStock) return;
     addToCart(product, resolvedSize, 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
@@ -203,7 +205,7 @@ export default function ProductDetail({ addToCart }) {
           <div className="gz-pd-gallery">
             <div className="gz-pd-stage-card">
               <div
-                className="gz-pd-main-frame"
+                className={`gz-pd-main-frame ${isComingSoon ? "is-coming-soon" : ""}`}
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
               >
@@ -353,7 +355,7 @@ export default function ProductDetail({ addToCart }) {
                           onClick={() =>
                             setSizeState({ slug: normalizedSlug, size: "10ml" })
                           }
-                          className={`gz-pd-size-btn ${
+                          className={`gz-pd-size-btn is-oos ${
                             resolvedSize === "10ml" ? "active" : ""
                           }`}
                         >
@@ -365,9 +367,18 @@ export default function ProductDetail({ addToCart }) {
                   )}
 
                   {hasPrice && (
-                    <div className="gz-pd-price-display">
-                      {formatSgd(activePrice)}
-                    </div>
+                    isSelectedOutOfStock ? (
+                      <div className="gz-pd-oos-price-wrap">
+                        <span className="gz-pd-price-display is-struck">
+                          {formatSgd(activePrice)}
+                        </span>
+                        <span className="gz-pd-oos-pill">Out of Stock</span>
+                      </div>
+                    ) : (
+                      <div className="gz-pd-price-display">
+                        {formatSgd(activePrice)}
+                      </div>
+                    )
                   )}
                 </div>
 
@@ -375,9 +386,15 @@ export default function ProductDetail({ addToCart }) {
                   <button
                     type="button"
                     onClick={handleAdd}
-                    className={`gz-pd-add-btn ${added ? "is-added" : ""}`}
+                    disabled={isSelectedOutOfStock}
+                    aria-disabled={isSelectedOutOfStock}
+                    className={`gz-pd-add-btn ${added ? "is-added" : ""} ${
+                      isSelectedOutOfStock ? "disabled" : ""
+                    }`}
                   >
-                    {added
+                    {isSelectedOutOfStock
+                      ? `OUT OF STOCK — ${resolvedSize.toUpperCase()}`
+                      : added
                       ? `ADDED (${resolvedSize.toUpperCase()}) ✓`
                       : `ADD TO CART — ${resolvedSize.toUpperCase()}`}
                   </button>

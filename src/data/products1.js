@@ -7,7 +7,7 @@ export function getProductSlug(product) {
   return base || String(product?.id || "fragrance");
 }
 
-export const products1 = [
+const rawProducts1 = [
   {
     "id": "gz-01",
     "sku": "GR202600001",
@@ -1282,164 +1282,204 @@ export const products1 = [
     "fullDescription": "Lost Santal is inspired by Emporio Armani Stronger With You Sandalwood, released in 2025. Saffron introduces a gently spiced warmth before lavender and chestnut-like notes bring a soft aromatic sweetness to the heart.\n\nCreamy sandalwood, vanilla and cedar shape the dry-down, giving the fragrance a rounded woody depth. The scent feels warm and comforting, balancing dry texture with a smooth gourmand character. Lost Santal suits those who enjoy sandalwood fragrances with soft sweetness, gentle spice and an elegantly creamy finish.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a convenient 10 ml pocket size, perfect for carrying with you.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-64",
+    "id": "gz-68",
+    "sku": "GR202600068",
     "name": "Vetrano",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Creed Wild Vetiver",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Woody / Floral",
+    "description": "Vetrano inspired by Creed Wild Vetiver",
+    "price": 55,
+    "prices": {
+      "100ml": 55,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/64_GAZRAN_VETRANO_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/64_GAZRAN_VETRANO_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/64_GAZRAN_VETRANO_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "Vetrano inspired by Creed Wild Vetiver",
+    "fullDescription": "Vetrano is inspired by Creed Wild Vetiver, pairing crisp bergamot and aromatic pink pepper with refined iris and earthy Haitian vetiver.\n\nClean mossy woods and sheer amber balance vibrant botanical freshness with understated masculine elegance.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-65",
+    "id": "gz-69",
+    "sku": "GR202600069",
     "name": "Cipher",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Amouage Sequence",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Fruity / Oud",
+    "description": "Cipher inspired by Amouage Sequence",
+    "price": 55,
+    "prices": {
+      "100ml": 55,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/65_GAZRAN_CIPHER_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/65_GAZRAN_CIPHER_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/65_GAZRAN_CIPHER_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "Cipher inspired by Amouage Sequence",
+    "fullDescription": "Cipher is inspired by Amouage Sequence, opening with ripe dark fruit and spiced saffron before unveiling textured leather and smoked oud.\n\nWarm amber resins smooth out the finish for a bold, commanding trail with sculpted depth.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-66",
+    "id": "gz-70",
+    "sku": "GR202600070",
     "name": "Flamin' Ice",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Kilian Paris Angels' Share On The Rocks",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Citrus / Amber",
+    "description": "Flamin' Ice inspired by Kilian Angels' Share On The Rocks",
+    "price": 55,
+    "prices": {
+      "100ml": 55,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/66_GAZRAN_FLAMIN_ICE_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/66_GAZRAN_FLAMIN_ICE_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/66_GAZRAN_FLAMIN_ICE_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "Flamin' Ice inspired by Kilian Angels' Share On The Rocks",
+    "fullDescription": "Flamin' Ice is inspired by Kilian Paris Angels' Share On The Rocks, blending chilled cognac-like brightness and sparkling bitter orange peel with spiced cinnamon.\n\nOak wood, tonka bean, and golden amber create an intoxicating contrast of crisp ice and glowing warmth.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-67",
+    "id": "gz-71",
+    "sku": "GR202600071",
     "name": "Rivaro",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Sospiro Vibrato",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Citrus / Woody",
+    "description": "Rivaro inspired by Sospiro Vibrato",
+    "price": 55,
+    "prices": {
+      "100ml": 55,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/67_GAZRAN_RIVARO_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/67_GAZRAN_RIVARO_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/67_GAZRAN_RIVARO_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "Rivaro inspired by Sospiro Vibrato",
+    "fullDescription": "Rivaro is inspired by Sospiro Vibrato, radiating bright Italian grapefruit and bergamot energized by sparkling fresh ginger.\n\nPowdery herbs, cedarwood, and velvety musk give the sparkling citrus opening lasting depth and effortless sophistication.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-68",
+    "id": "gz-72",
+    "sku": "GR202600072",
     "name": "Shamrock",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Creed Green Irish Tweed",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Green / Woody",
+    "description": "Shamrock inspired by Creed Green Irish Tweed",
+    "price": 50,
+    "prices": {
+      "100ml": 50,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/68_GAZRAN_SHAMROCK_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/68_GAZRAN_SHAMROCK_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/68_GAZRAN_SHAMROCK_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "Shamrock inspired by Creed Green Irish Tweed",
+    "fullDescription": "Shamrock is inspired by Creed Green Irish Tweed, capturing crisp lemon verbena, crushed violet leaf, and fresh iris breeze.\n\nSmooth sandalwood and mineral ambergris anchor the green aromatic heart with timeless tailored poise.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-69",
+    "id": "gz-73",
+    "sku": "GR202600073",
     "name": "Madelle",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Chanel Coco Mademoiselle",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Amber / Floral",
+    "description": "Madelle inspired by Chanel Coco Mademoiselle Eau de Parfum",
+    "price": 50,
+    "prices": {
+      "100ml": 50,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/69_GAZRAN_MADELLE_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/69_GAZRAN_MADELLE_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/69_GAZRAN_MADELLE_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "Madelle inspired by Chanel Coco Mademoiselle Eau de Parfum",
+    "fullDescription": "Madelle is inspired by Chanel Coco Mademoiselle EDP, opening with radiant Sicilian orange and bergamot over luminous rose and jasmine.\n\nRefined patchouli, warm vanilla, and white musk create an effortlessly chic amber-floral signature.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-70",
+    "id": "gz-74",
+    "sku": "GR202600074",
     "name": "Wolfline II",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Dior Sauvage Eau de Parfum",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Aromatic / Amber",
+    "description": "Wolfline II inspired by Dior Sauvage Eau de Parfum",
+    "price": 55,
+    "prices": {
+      "100ml": 55,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/70_GAZRAN_WOLFLINE_II_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/70_GAZRAN_WOLFLINE_II_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/70_GAZRAN_WOLFLINE_II_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "Wolfline II inspired by Dior Sauvage Eau de Parfum",
+    "fullDescription": "Wolfline II is inspired by Dior Sauvage EDP, pairing crisp bergamot and Sichuan pepper with aromatic lavender and warm star anise.\n\nVelvety ambroxan and vanilla spice round out the twilight-toned base with magnetic intensity.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-71",
+    "id": "gz-75",
+    "sku": "GR202600075",
     "name": "Judgement",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Amouage Decision",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Woody / Aromatic",
+    "description": "Judgement inspired by Amouage Decision",
+    "price": 55,
+    "prices": {
+      "100ml": 55,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/71_GAZRAN_JUDGEMENT_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/71_GAZRAN_JUDGEMENT_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/71_GAZRAN_JUDGEMENT_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "Judgement inspired by Amouage Decision",
+    "fullDescription": "Judgement is inspired by Amouage Decision, combining bright pink pepper and juniper berry with frankincense and aromatic resins.\n\nCedarwood, myrrh, and creamy vanilla build a meditative, crisp woody architecture.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-72",
+    "id": "gz-76",
+    "sku": "GR202600076",
     "name": "Supremo",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Creed Absolu Aventus",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Citrus / Woody",
+    "description": "Supremo inspired by Creed Absolu Aventus",
+    "price": 50,
+    "prices": {
+      "100ml": 50,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/72_GAZRAN_SUPREMO_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/72_GAZRAN_SUPREMO_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/72_GAZRAN_SUPREMO_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "Supremo inspired by Creed Absolu Aventus",
+    "fullDescription": "Supremo is inspired by Creed Absolu Aventus, highlighting crisp grapefruit, bergamot, and spiced ginger alongside blackcurrant richness.\n\nPatchouli, vetiver, and smoky woods deepen the base for a bold, refined statement.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
-    "id": "gz-cs-73",
+    "id": "gz-77",
+    "sku": "GR202600077",
     "name": "African Breeze",
-    "kicker": "Coming Soon",
-    "category": "coming-soon",
-    "comingSoon": true,
-    "scentFamily": null,
-    "description": "Inspired by Byredo Bal d'Afrique Absolu",
-    "price": null,
-    "prices": null,
+    "kicker": "Extrait de Parfum • 100ml / 10ml",
+    "category": "inspired-edition",
+    "comingSoon": false,
+    "scentFamily": "Woody / Gourmand",
+    "description": "African Breeze inspired by Byredo Bal d'Afrique Absolu",
+    "price": 55,
+    "prices": {
+      "100ml": 55,
+      "10ml": 12
+    },
     "image": "/images/products/page-1/73_GAZRAN_AFRICAN_BREEZE_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/73_GAZRAN_AFRICAN_BREEZE_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/73_GAZRAN_AFRICAN_BREEZE_PAGE_2_1254x1254.png",
-    "websiteTitle": null,
-    "fullDescription": null
+    "websiteTitle": "African Breeze inspired by Byredo Bal d'Afrique Absolu",
+    "fullDescription": "African Breeze is inspired by Byredo Bal d'Afrique Absolu, pairing radiant bergamot and blackcurrant with warm praline, violet, and crisp vetiver.\n\nCreamy cedarwood and clean musk give the composition a sunlit woody-gourmand warmth.\n\nCrafted in extrait de parfum concentration, this fragrance is available in a 100 ml bottle and a 10 ml pocket size format.\n\nMaster Perfumer Imraan Ghazali"
   },
   {
     "id": "gz-cs-78",
@@ -1447,10 +1487,12 @@ export const products1 = [
     "kicker": "Coming Soon",
     "category": "coming-soon",
     "comingSoon": true,
-    "scentFamily": null,
+    "scentFamily": "Aquatic / Woody",
     "description": "Inspired by Orto Parisi Megamare",
-    "price": null,
-    "prices": null,
+    "price": 55,
+    "prices": {
+      "100ml": 55
+    },
     "image": "/images/products/page-1/78_GAZRAN_MEGAMIND_PAGE_1_1254x1254.png",
     "hoverImage": "/images/products/page-3/78_GAZRAN_MEGAMIND_PAGE_3_1254x1254.png",
     "notesImage": "/images/products/page-2/78_GAZRAN_MEGAMIND_PAGE_2_1254x1254.png",
@@ -1458,3 +1500,55 @@ export const products1 = [
     "fullDescription": null
   }
 ];
+
+export function normalizeVariantSize(size) {
+  return String(size || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "");
+}
+
+export const products1 = rawProducts1.map((item) => {
+  if (item.comingSoon || !item.prices) {
+    return item;
+  }
+
+  return {
+    ...item,
+    stock: {
+      "100ml": { inStock: true, outOfStock: false },
+      ...(item.prices["10ml"] !== undefined
+        ? { "10ml": { inStock: false, outOfStock: true } }
+        : {}),
+    },
+  };
+});
+
+export function isVariantOutOfStock(product, size = "100ml") {
+  const normalizedSize = normalizeVariantSize(size || "100ml");
+  if (!product) {
+    return normalizedSize === "10ml";
+  }
+  if (product.comingSoon) return true;
+
+  const stockEntry = product.stock?.[normalizedSize] || product.stock?.[size];
+  if (stockEntry) {
+    return Boolean(stockEntry.outOfStock || stockEntry.inStock === false);
+  }
+
+  return normalizedSize === "10ml";
+}
+
+export function isCartItemOutOfStock(cartItem) {
+  if (!cartItem) return false;
+  const variant =
+    cartItem.selectedSize || cartItem.variant || cartItem.size || "100ml";
+  if (normalizeVariantSize(variant) === "10ml") return true;
+
+  const matched = products1.find(
+    (p) =>
+      (cartItem.id && p.id === cartItem.id) ||
+      (cartItem.name && p.name === cartItem.name)
+  );
+  return isVariantOutOfStock(matched, variant);
+}

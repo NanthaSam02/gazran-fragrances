@@ -4,6 +4,7 @@ import PDFDocument from "pdfkit";
 
 const TOKEN_SECRET_FALLBACK = "gazran-1998-stateless-token-secret";
 const COUNTER_NAMESPACE = "gazran-1998-sg";
+export const BASE_BOTTLES_SOLD = 3125;
 const BOUTIQUE_COLLECTION_ADDRESS =
   "1 Syed Alwi Road, #03-01, Song Lin Building, Singapore 207628";
 
@@ -597,15 +598,91 @@ export async function acquireWebhookLock(uniqueKey) {
   }
 }
 
+export async function fetchLiveBottlesCountServer() {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+  try {
+    const res = await fetch(
+      `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/bottles-sold`,
+      { signal: controller.signal }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const count = Math.max(0, Math.floor(Number(data?.count) || 0));
+    return { count, totalSold: BASE_BOTTLES_SOLD + count };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export async function incrementBottlesCounterServer(totalBottles) {
   const qty = Math.max(1, Math.floor(Number(totalBottles) || 1));
-  await Promise.all(
-    Array.from({ length: qty }, () =>
-      fetch(
-        `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/bottles-sold/up`
-      )
-        .then((res) => (res.ok ? res.json() : null))
-        .catch(() => null)
-    )
-  );
+  let latestCount = null;
+
+  for (let i = 0; i < qty; i += 1) {
+    let attempt = 0;
+    while (attempt < 3) {
+      attempt += 1;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(
+          `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/bottles-sold/up`,
+          { signal: controller.signal }
+        );
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          const parsed = Number(data?.count);
+          if (Number.isFinite(parsed) && parsed >= 0) {
+            latestCount = Math.floor(parsed);
+          }
+          break;
+        }
+      } catch {
+        clearTimeout(timeoutId);
+      }
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, 120 * attempt));
+      }
+    }
+  }
+
+  if (latestCount === null) {
+    const current = await fetchLiveBottlesCountServer();
+    latestCount = current ? current.count : 0;
+  }
+
+  return {
+    count: latestCount,
+    totalSold: BASE_BOTTLES_SOLD + latestCount,
+  };
+}
+
+export async function recordBottleSaleOnce(rawOrderId, totalBottles = 1) {
+  const { orderNumber } = getReceiptMeta({ orderId: rawOrderId });
+  const lockAcquired = await acquireWebhookLock(`bottles-${orderNumber}`);
+
+  if (!lockAcquired) {
+    const current = await fetchLiveBottlesCountServer();
+    return {
+      recorded: false,
+      duplicate: true,
+      orderNumber,
+      count: current ? current.count : null,
+      totalSold: current ? current.totalSold : null,
+    };
+  }
+
+  const updated = await incrementBottlesCounterServer(totalBottles);
+  return {
+    recorded: true,
+    duplicate: false,
+    orderNumber,
+    count: updated.count,
+    totalSold: updated.totalSold,
+  };
 }
