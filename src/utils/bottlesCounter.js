@@ -1,11 +1,24 @@
-export const BASE_BOTTLES_SOLD = 3125;
+export const BASE_BOTTLES_SOLD = 3128;
 
 const COUNTER_NAMESPACE = "gazran-1998-sg";
-const COUNTER_BASE_URL = `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/bottles-sold`;
+const COUNTERAPI_V2_URL = `https://api.counterapi.dev/v2/${COUNTER_NAMESPACE}/bottles-sold`;
+const MILES_COUNTAPI_BASE = "https://countapi.mileshilliard.com/api/v1";
 const OFFSET_CACHE_KEY = "gazran_live_bottles_offset";
 const COUNTED_INVOICES_KEY = "gazran_counted_invoices";
 
 const inFlightInvoices = new Set();
+
+export function parseCounterValue(json) {
+  const raw = Number(
+    json?.data?.up_count ??
+      json?.data?.count ??
+      json?.up_count ??
+      json?.count ??
+      json?.value ??
+      0
+  );
+  return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
+}
 
 export function normalizeBottleOrderNumber(rawOrderId) {
   const cleaned = String(rawOrderId || "")
@@ -61,18 +74,51 @@ function markInvoiceCounted(orderKey) {
 export async function fetchLiveBottlesSold() {
   const cachedOffset = readCachedOffset();
 
+  // 1. Prefer same-origin serverless route (avoids CORS and supports KV/v2/fallback)
   try {
-    const res = await fetch(COUNTER_BASE_URL, { cache: "no-store" });
-    if (!res.ok) {
-      return BASE_BOTTLES_SOLD + cachedOffset;
+    const apiRes = await fetch("/api/bottles-sold", { cache: "no-store" });
+    if (apiRes.ok) {
+      const apiData = await apiRes.json().catch(() => null);
+      if (apiData && typeof apiData.count === "number") {
+        const safeCount = Math.max(0, Math.floor(apiData.count));
+        writeCachedOffset(safeCount);
+        return BASE_BOTTLES_SOLD + safeCount;
+      }
     }
-    const data = await res.json();
-    const count = Math.max(0, Math.floor(Number(data?.count) || 0));
-    writeCachedOffset(count);
-    return BASE_BOTTLES_SOLD + count;
   } catch {
-    return BASE_BOTTLES_SOLD + cachedOffset;
+    // Fall through on pure static dev without /api
   }
+
+  // 2. Direct CounterAPI v2 read fallback
+  try {
+    const v2Res = await fetch(COUNTERAPI_V2_URL, { cache: "no-store" });
+    if (v2Res.ok) {
+      const v2Data = await v2Res.json();
+      const count = parseCounterValue(v2Data);
+      writeCachedOffset(count);
+      return BASE_BOTTLES_SOLD + count;
+    }
+  } catch {
+    // Fall through
+  }
+
+  // 3. Direct persistent CountAPI fallback
+  try {
+    const milesRes = await fetch(
+      `${MILES_COUNTAPI_BASE}/get/${COUNTER_NAMESPACE}-bottles-sold`,
+      { cache: "no-store" }
+    );
+    if (milesRes.ok) {
+      const milesData = await milesRes.json();
+      const count = parseCounterValue(milesData);
+      writeCachedOffset(count);
+      return BASE_BOTTLES_SOLD + count;
+    }
+  } catch {
+    // Fall through
+  }
+
+  return BASE_BOTTLES_SOLD + cachedOffset;
 }
 
 async function acquireClientBottleLock(orderKey) {
@@ -83,16 +129,32 @@ async function acquireClientBottleLock(orderKey) {
     .slice(0, 50);
 
   try {
-    const res = await fetch(
-      `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/wh-lock-${safeKey}/up`,
+    const v2Res = await fetch(
+      `https://api.counterapi.dev/v2/${COUNTER_NAMESPACE}/wh-lock-${safeKey}/up`,
       { cache: "no-store" }
     );
-    if (!res.ok) return true;
-    const data = await res.json();
-    return Number(data?.count) <= 1;
+    if (v2Res.ok) {
+      const v2Data = await v2Res.json();
+      return parseCounterValue(v2Data) <= 1;
+    }
   } catch {
-    return true;
+    // Fall through
   }
+
+  try {
+    const milesRes = await fetch(
+      `${MILES_COUNTAPI_BASE}/hit/${COUNTER_NAMESPACE}-wh-lock-${safeKey}`,
+      { cache: "no-store" }
+    );
+    if (milesRes.ok) {
+      const milesData = await milesRes.json();
+      return parseCounterValue(milesData) <= 1;
+    }
+  } catch {
+    // Allow fallback
+  }
+
+  return true;
 }
 
 export async function incrementLiveBottlesSold(
@@ -114,7 +176,7 @@ export async function incrementLiveBottlesSold(
   const safeQty = Math.max(1, Math.floor(Number(quantity) || 1));
 
   try {
-    // 1. Prefer unified Vercel endpoint sharing global counterapi lock with hitpay-webhook
+    // 1. Prefer unified Vercel endpoint sharing global lock with hitpay-webhook
     if (orderKey || token) {
       try {
         const apiRes = await fetch("/api/record-bottle-sale", {
@@ -140,11 +202,11 @@ export async function incrementLiveBottlesSold(
           }
         }
       } catch {
-        // Fall through to direct counterapi fallback (e.g. local Vite dev without /api)
+        // Fall through on pure static dev without /api
       }
     }
 
-    // 2. Direct counterapi.dev fallback respecting the same global order lock
+    // 2. Direct fallback respecting the global order lock
     const lockAcquired = await acquireClientBottleLock(orderKey);
     if (!lockAcquired) {
       const currentTotal = await fetchLiveBottlesSold();
@@ -153,16 +215,27 @@ export async function incrementLiveBottlesSold(
     }
 
     let latestCount = null;
+    let useV2 = true;
     for (let i = 0; i < safeQty; i += 1) {
-      const upRes = await fetch(`${COUNTER_BASE_URL}/up`, {
-        cache: "no-store",
-      }).catch(() => null);
-      if (upRes && upRes.ok) {
-        const upData = await upRes.json().catch(() => null);
-        const parsed = Number(upData?.count);
-        if (Number.isFinite(parsed) && parsed >= 0) {
-          latestCount = Math.floor(parsed);
+      if (useV2) {
+        const v2Res = await fetch(`${COUNTERAPI_V2_URL}/up`, {
+          cache: "no-store",
+        }).catch(() => null);
+        if (v2Res && v2Res.ok) {
+          const v2Data = await v2Res.json().catch(() => null);
+          latestCount = parseCounterValue(v2Data);
+          continue;
         }
+        useV2 = false;
+      }
+
+      const milesRes = await fetch(
+        `${MILES_COUNTAPI_BASE}/hit/${COUNTER_NAMESPACE}-bottles-sold`,
+        { cache: "no-store" }
+      ).catch(() => null);
+      if (milesRes && milesRes.ok) {
+        const milesData = await milesRes.json().catch(() => null);
+        latestCount = parseCounterValue(milesData);
       }
     }
 

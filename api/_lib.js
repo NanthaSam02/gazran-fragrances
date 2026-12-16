@@ -4,7 +4,9 @@ import PDFDocument from "pdfkit";
 
 const TOKEN_SECRET_FALLBACK = "gazran-1998-stateless-token-secret";
 const COUNTER_NAMESPACE = "gazran-1998-sg";
-export const BASE_BOTTLES_SOLD = 3125;
+const COUNTERAPI_V2_BASE = `https://api.counterapi.dev/v2/${COUNTER_NAMESPACE}`;
+const MILES_COUNTAPI_BASE = "https://countapi.mileshilliard.com/api/v1";
+export const BASE_BOTTLES_SOLD = 3128;
 const BOUTIQUE_COLLECTION_ADDRESS =
   "1 Syed Alwi Road, #03-01, Song Lin Building, Singapore 207628";
 
@@ -572,6 +574,50 @@ export function buildInvoicePdfBuffer(order) {
   });
 }
 
+export function parseCounterValue(json) {
+  const raw = Number(
+    json?.data?.up_count ??
+      json?.data?.count ??
+      json?.up_count ??
+      json?.count ??
+      json?.value ??
+      0
+  );
+  return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
+}
+
+function getKvConfig() {
+  const url = String(
+    process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  const token = String(
+    process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ""
+  ).trim();
+  return url && token ? { url, token } : null;
+}
+
+function getCounterApiHeaders() {
+  const token = String(
+    process.env.COUNTERAPI_TOKEN ||
+      process.env.COUNTER_API_KEY ||
+      process.env.COUNTERAPI_API_KEY ||
+      ""
+  ).trim();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 3500) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export async function acquireWebhookLock(uniqueKey) {
   const safeKey = String(uniqueKey || "")
     .toLowerCase()
@@ -580,85 +626,204 @@ export async function acquireWebhookLock(uniqueKey) {
 
   if (!safeKey) return true;
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 2500);
+  const kv = getKvConfig();
+  if (kv) {
+    try {
+      const kvRes = await fetchWithTimeout(
+        `${kv.url}/set/gazran:lock:${safeKey}/1/NX/EX/2592000`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${kv.token}` },
+        }
+      );
+      if (kvRes.ok) {
+        const kvData = await kvRes.json();
+        return kvData?.result === "OK";
+      }
+    } catch {
+      // Fall through to HTTP counter backends
+    }
+  }
 
   try {
-    const res = await fetch(
-      `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/wh-lock-${safeKey}/up`,
-      { signal: controller.signal }
+    const v2Res = await fetchWithTimeout(
+      `${COUNTERAPI_V2_BASE}/wh-lock-${safeKey}/up`,
+      { headers: getCounterApiHeaders() },
+      2800
     );
-    if (!res.ok) return true;
-    const data = await res.json();
-    return Number(data?.count) <= 1;
+    if (v2Res.ok) {
+      const v2Data = await v2Res.json();
+      return parseCounterValue(v2Data) <= 1;
+    }
   } catch {
-    return true;
-  } finally {
-    clearTimeout(timeoutId);
+    // Fall through to persistent v1 mirror
   }
+
+  try {
+    const milesRes = await fetchWithTimeout(
+      `${MILES_COUNTAPI_BASE}/hit/${COUNTER_NAMESPACE}-wh-lock-${safeKey}`,
+      {},
+      3000
+    );
+    if (milesRes.ok) {
+      const milesData = await milesRes.json();
+      return parseCounterValue(milesData) <= 1;
+    }
+  } catch {
+    // Allow fallback when all lock providers are unreachable
+  }
+
+  return true;
 }
 
 export async function fetchLiveBottlesCountServer() {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3000);
+  const kv = getKvConfig();
+  if (kv) {
+    try {
+      const kvRes = await fetchWithTimeout(
+        `${kv.url}/get/gazran:bottles-sold`,
+        { headers: { Authorization: `Bearer ${kv.token}` } }
+      );
+      if (kvRes.ok) {
+        const kvData = await kvRes.json();
+        const count = Math.max(0, Math.floor(Number(kvData?.result) || 0));
+        return {
+          count,
+          totalSold: BASE_BOTTLES_SOLD + count,
+          source: "kv",
+        };
+      }
+    } catch {
+      // Fall through
+    }
+  }
 
   try {
-    const res = await fetch(
-      `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/bottles-sold`,
-      { signal: controller.signal }
-    );
-    if (!res.ok) return null;
-    const data = await res.json();
-    const count = Math.max(0, Math.floor(Number(data?.count) || 0));
-    return { count, totalSold: BASE_BOTTLES_SOLD + count };
+    const v2Res = await fetchWithTimeout(`${COUNTERAPI_V2_BASE}/bottles-sold`, {
+      headers: getCounterApiHeaders(),
+    });
+    if (v2Res.ok) {
+      const v2Data = await v2Res.json();
+      const count = parseCounterValue(v2Data);
+      return {
+        count,
+        totalSold: BASE_BOTTLES_SOLD + count,
+        source: "counterapi-v2",
+      };
+    }
   } catch {
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
+    // Fall through
   }
+
+  try {
+    const milesRes = await fetchWithTimeout(
+      `${MILES_COUNTAPI_BASE}/get/${COUNTER_NAMESPACE}-bottles-sold`
+    );
+    if (milesRes.ok) {
+      const milesData = await milesRes.json();
+      const count = parseCounterValue(milesData);
+      return {
+        count,
+        totalSold: BASE_BOTTLES_SOLD + count,
+        source: "countapi",
+      };
+    }
+    if (milesRes.status === 404) {
+      return {
+        count: 0,
+        totalSold: BASE_BOTTLES_SOLD,
+        source: "countapi",
+      };
+    }
+  } catch {
+    // Fall through
+  }
+
+  return null;
+}
+
+async function incrementCounterEndpointWithRetry(url, headers = {}) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const res = await fetchWithTimeout(url, { headers }, 3500);
+      if (res.ok) {
+        const data = await res.json();
+        return { ok: true, count: parseCounterValue(data) };
+      }
+      if (res.status === 404 || res.status === 401 || res.status === 403 || res.status === 410) {
+        return { ok: false, fatal: true, status: res.status };
+      }
+    } catch {
+      // Retry transient error
+    }
+    if (attempt < 3) {
+      await new Promise((resolve) => setTimeout(resolve, 120 * attempt));
+    }
+  }
+  return { ok: false, fatal: false };
 }
 
 export async function incrementBottlesCounterServer(totalBottles) {
   const qty = Math.max(1, Math.floor(Number(totalBottles) || 1));
+
+  const kv = getKvConfig();
+  if (kv) {
+    try {
+      const kvRes = await fetchWithTimeout(
+        `${kv.url}/incrby/gazran:bottles-sold/${qty}`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${kv.token}` },
+        }
+      );
+      if (kvRes.ok) {
+        const kvData = await kvRes.json();
+        const count = Math.max(0, Math.floor(Number(kvData?.result) || 0));
+        return { count, totalSold: BASE_BOTTLES_SOLD + count, source: "kv" };
+      }
+    } catch {
+      // Fall through
+    }
+  }
+
+  // Try CounterAPI v2 sequentially first
   let latestCount = null;
+  let source = "fallback";
+  let v2Available = true;
 
   for (let i = 0; i < qty; i += 1) {
-    let attempt = 0;
-    while (attempt < 3) {
-      attempt += 1;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
-      try {
-        const res = await fetch(
-          `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/bottles-sold/up`,
-          { signal: controller.signal }
-        );
-        clearTimeout(timeoutId);
-        if (res.ok) {
-          const data = await res.json();
-          const parsed = Number(data?.count);
-          if (Number.isFinite(parsed) && parsed >= 0) {
-            latestCount = Math.floor(parsed);
-          }
-          break;
-        }
-      } catch {
-        clearTimeout(timeoutId);
+    if (v2Available) {
+      const v2Step = await incrementCounterEndpointWithRetry(
+        `${COUNTERAPI_V2_BASE}/bottles-sold/up`,
+        getCounterApiHeaders()
+      );
+      if (v2Step.ok) {
+        latestCount = v2Step.count;
+        source = "counterapi-v2";
+        continue;
       }
-      if (attempt < 3) {
-        await new Promise((resolve) => setTimeout(resolve, 120 * attempt));
-      }
+      v2Available = false;
+    }
+
+    const milesStep = await incrementCounterEndpointWithRetry(
+      `${MILES_COUNTAPI_BASE}/hit/${COUNTER_NAMESPACE}-bottles-sold`
+    );
+    if (milesStep.ok) {
+      latestCount = milesStep.count;
+      source = "countapi";
     }
   }
 
   if (latestCount === null) {
     const current = await fetchLiveBottlesCountServer();
     latestCount = current ? current.count : 0;
+    source = current?.source || source;
   }
 
   return {
     count: latestCount,
     totalSold: BASE_BOTTLES_SOLD + latestCount,
+    source,
   };
 }
 
@@ -674,6 +839,7 @@ export async function recordBottleSaleOnce(rawOrderId, totalBottles = 1) {
       orderNumber,
       count: current ? current.count : null,
       totalSold: current ? current.totalSold : null,
+      source: current ? current.source : null,
     };
   }
 
@@ -684,5 +850,6 @@ export async function recordBottleSaleOnce(rawOrderId, totalBottles = 1) {
     orderNumber,
     count: updated.count,
     totalSold: updated.totalSold,
+    source: updated.source,
   };
 }
