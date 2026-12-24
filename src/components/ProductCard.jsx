@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getProductSlug, isVariantOutOfStock } from "../data/products1";
+import { ENABLE_CHRISTMAS_THEME } from "../config/seasonalTheme";
 import "./ProductCard.css";
 
 export default function ProductCard({ product, addToCart }) {
@@ -45,6 +46,12 @@ export default function ProductCard({ product, addToCart }) {
           {isSelectedOutOfStock && (
             <span className="gz-oos-badge">OUT OF STOCK</span>
           )}
+          {ENABLE_CHRISTMAS_THEME &&
+            !isComingSoon &&
+            !isSelectedOutOfStock &&
+            product.category === "own-creations" && (
+              <span className="gz-festive-gift-badge">Festive Gift Pick</span>
+            )}
 
           <img
             src={product.image}

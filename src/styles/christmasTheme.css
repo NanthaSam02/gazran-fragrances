@@ -1,0 +1,539 @@
+/* GAZRAN 1998 — Subtle Luxury Christmas Seasonal Preview
+   Scoped cleanly under .christmas-theme so flipping ENABLE_CHRISTMAS_THEME
+   to false leaves the core storefront aesthetic completely untouched. */
+
+.christmas-theme {
+  --gz-pine: #1F3A2E;
+  --gz-pine-soft: #2A4B3C;
+  --gz-champagne-gold: #C9A96E;
+  --gz-muted-burgundy: #6D2E36;
+}
+
+/* Slim Festive Top Announcement Strip inside Sticky Header */
+.christmas-theme .gz-festive-strip {
+  background: linear-gradient(90deg, #1A3127 0%, #244335 50%, #1A3127 100%);
+  color: #F6F1E8;
+  text-align: center;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  line-height: 1.35;
+  border-bottom: 1px solid rgba(201, 169, 110, 0.48);
+}
+
+/* Header & Footer Subtle Champagne-Gold + Pine Accents */
+.christmas-theme .gz-header {
+  border-bottom-color: rgba(201, 169, 110, 0.52);
+  box-shadow: 0 4px 18px rgba(31, 58, 46, 0.05);
+}
+
+.christmas-theme .gz-nav-container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Subtle Corner Pine/Holly Garland & Hairline Gold Twinkle Bar */
+.christmas-theme .gz-header-festive-garland {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.christmas-theme .gz-header-sprig {
+  position: absolute;
+  top: 0;
+  width: 92px;
+  height: auto;
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.christmas-theme .gz-header-sprig.is-left {
+  left: 2px;
+}
+
+.christmas-theme .gz-header-sprig.is-right {
+  right: 2px;
+}
+
+.christmas-theme .gz-header-twinkle {
+  position: absolute;
+  top: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #C9A96E;
+  box-shadow: 0 0 6px rgba(201, 169, 110, 0.85);
+  pointer-events: none;
+  animation: gzHeaderTwinkle 3.2s ease-in-out infinite;
+}
+
+.christmas-theme .gz-header-twinkle.t1 {
+  left: 28%;
+  animation-delay: 0s;
+}
+
+.christmas-theme .gz-header-twinkle.t2 {
+  left: 52%;
+  animation-delay: 1.1s;
+}
+
+.christmas-theme .gz-header-twinkle.t3 {
+  left: 74%;
+  animation-delay: 2.1s;
+}
+
+@keyframes gzHeaderTwinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.25);
+  }
+}
+
+/* Compact Santa Sleigh & Reindeer Beside Brand Logo (Mirrored Left Towards GAZRAN 1998) */
+.christmas-theme .gz-header-sleigh-wrap {
+  display: inline-flex;
+  align-items: center;
+  width: 112px;
+  height: 30px;
+  overflow: visible;
+  pointer-events: none;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.christmas-theme .gz-header-sleigh-runner {
+  width: 100%;
+  will-change: transform;
+  animation: gzHeaderSleighTrot 3.6s ease-in-out infinite;
+}
+
+.christmas-theme .gz-header-sleigh-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scaleX(-1);
+  filter: drop-shadow(0 1px 2px rgba(246, 241, 232, 0.85))
+    drop-shadow(0 1px 3px rgba(31, 58, 46, 0.22));
+}
+
+@keyframes gzHeaderSleighTrot {
+  0%,
+  100% {
+    transform: translate3d(8px, 0.5px, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(1px, -2px, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(-4px, 0.5px, 0) rotate(0.8deg);
+  }
+  75% {
+    transform: translate3d(2px, -1.5px, 0) rotate(-1deg);
+  }
+}
+
+.christmas-theme .gz-link.active::after,
+.christmas-theme .gz-link:hover::after {
+  background: linear-gradient(90deg, var(--gz-pine, #1F3A2E), var(--gz-champagne-gold, #C9A96E));
+}
+
+.christmas-theme .gz-cart-badge {
+  background: var(--gz-pine, #1F3A2E);
+  border: 1px solid rgba(201, 169, 110, 0.65);
+  color: #F6F1E8;
+}
+
+.christmas-theme .gz-footer {
+  border-top: 1px solid rgba(201, 169, 110, 0.45);
+}
+
+/* Compensate cleanly for slim ~26px announcement bar inside fixed header */
+.christmas-theme .gz-hero-content {
+  margin-top: 22px;
+}
+
+.christmas-theme .gz-shop-hero {
+  padding-top: 122px;
+}
+
+.christmas-theme .gz-cart-hero,
+.christmas-theme .gz-checkout-hero {
+  padding-top: 122px;
+}
+
+.christmas-theme .gz-receipt-page {
+  padding-top: 136px;
+}
+
+.christmas-theme .gz-pd-page {
+  padding-top: 126px;
+}
+
+.christmas-theme .gz-about-hero {
+  padding-top: 148px;
+}
+
+.christmas-theme .gz-contact-page {
+  padding-top: 152px;
+}
+
+/* Subtle Hero Gold-Champagne Glow & Editorial Trims */
+.christmas-theme .gz-hero-glow {
+  background: radial-gradient(circle, rgba(201, 169, 110, 0.26), rgba(31, 58, 46, 0.14) 55%, transparent 72%);
+}
+
+.christmas-theme .gz-collection-subline {
+  background: linear-gradient(90deg, transparent, rgba(201, 169, 110, 0.65), transparent);
+}
+
+.christmas-theme .gz-collection-kicker {
+  color: var(--gz-pine, #1F3A2E);
+}
+
+/* Viewport-Wide Heavy Snowfall Visible on Both White/Ivory & Dark Surfaces */
+.christmas-theme .gz-festive-snow-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Soft subtle atmospheric top gradient so upper snow clusters read crisply on light sections */
+.christmas-theme .gz-festive-snow-viewport::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 180px;
+  background: linear-gradient(to bottom, rgba(31, 58, 46, 0.08), transparent);
+  pointer-events: none;
+}
+
+.christmas-theme .gz-snow-flake {
+  position: absolute;
+  top: -18px;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: gzHeavySnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  user-select: none;
+}
+
+.christmas-theme .gz-snow-flake.is-snow {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 35%,
+    rgba(226, 237, 248, 0.9) 100%
+  );
+  border: 0.5px solid rgba(42, 62, 53, 0.22);
+  filter: drop-shadow(0 1px 2px rgba(20, 28, 24, 0.45))
+    drop-shadow(0 0 1px rgba(180, 147, 91, 0.55));
+}
+
+.christmas-theme .gz-snow-flake.is-gold {
+  background: radial-gradient(
+    circle,
+    rgba(250, 238, 210, 0.96) 25%,
+    rgba(201, 169, 110, 0.88) 100%
+  );
+  filter: drop-shadow(0 1px 2px rgba(20, 28, 24, 0.4))
+    drop-shadow(0 0 2px rgba(180, 147, 91, 0.6));
+}
+
+.christmas-theme .gz-snow-flake.is-crystal {
+  width: auto !important;
+  height: auto !important;
+  background: transparent;
+  line-height: 1;
+  color: rgba(248, 251, 255, 0.96);
+  text-shadow:
+    0 1px 2px rgba(20, 28, 24, 0.55),
+    0 0 3px rgba(180, 147, 91, 0.65);
+}
+
+@keyframes gzHeavySnowFall {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--flake-opacity, 0.8);
+  }
+  50% {
+    transform: translate3d(var(--flake-drift, 18px), 52vh, 0) rotate(90deg);
+    opacity: var(--flake-opacity, 0.8);
+  }
+  92% {
+    opacity: calc(var(--flake-opacity, 0.8) * 0.85);
+  }
+  100% {
+    transform: translate3d(calc(var(--flake-drift, 18px) * -0.45), 106vh, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+/* Tasteful "Festive Gift Pick" Ribbon Pill on Featured Own Creations */
+.christmas-theme .gz-festive-gift-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(31, 58, 46, 0.9);
+  border: 1px solid rgba(201, 169, 110, 0.78);
+  color: #F6E9CE;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(20, 32, 26, 0.24);
+}
+
+/* Santa Cap Heading / Eyebrow / Paragraph Accents */
+.christmas-theme .gz-cap-anchor {
+  display: inline-block;
+  position: relative;
+}
+
+.christmas-theme .gz-santa-cap {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  transform: rotate(-22deg);
+  transform-origin: center bottom;
+  filter: drop-shadow(0 1px 2px rgba(20, 28, 24, 0.28));
+}
+
+.christmas-theme .gz-santa-cap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.christmas-theme .gz-santa-cap.size-sm {
+  width: 18px;
+  top: -10px;
+  left: -8px;
+}
+
+.christmas-theme .gz-santa-cap.size-md {
+  width: 22px;
+  top: -11px;
+  left: -10px;
+}
+
+.christmas-theme .gz-santa-cap.size-lg {
+  width: 26px;
+  top: -13px;
+  left: -11px;
+}
+
+/* Vertical clearance buffers so rotated caps never collide with text above */
+.christmas-theme .gz-legacy-kicker {
+  margin-top: 8px;
+}
+
+.christmas-theme .gz-legacy-title {
+  padding-top: 6px;
+}
+
+.christmas-theme .gz-legacy-copy {
+  padding-top: 4px;
+}
+
+.christmas-theme .gz-collection-kicker,
+.christmas-theme .gz-shop-kicker,
+.christmas-theme .gz-cart-kicker,
+.christmas-theme .gz-checkout-kicker,
+.christmas-theme .gz-about-kicker {
+  padding-top: 8px;
+}
+
+.christmas-theme .gz-cart-title,
+.christmas-theme .gz-checkout-title,
+.christmas-theme .gz-contact-title,
+.christmas-theme .gz-about-title,
+.christmas-theme .gz-about-heading,
+.christmas-theme .gz-cart-empty h2,
+.christmas-theme .gz-checkout-empty h2 {
+  padding-top: 6px;
+}
+
+.christmas-theme .gz-cart-subtitle,
+.christmas-theme .gz-cart-empty p,
+.christmas-theme .gz-checkout-empty p,
+.christmas-theme .gz-about-copy {
+  padding-top: 5px;
+}
+
+.christmas-theme .gz-summary-title,
+.christmas-theme .gz-section-head-row h2 {
+  padding-top: 6px;
+}
+
+/* Unobtrusive Bottom-Left Festive Chimes Control Pill */
+.christmas-theme .gz-festive-audio-pill {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 980;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: rgba(31, 58, 46, 0.92);
+  border: 1px solid rgba(201, 169, 110, 0.72);
+  color: #F6F1E8;
+  font-family: var(--gz-font-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 24px rgba(20, 28, 24, 0.22);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.christmas-theme .gz-festive-audio-pill:hover,
+.christmas-theme .gz-festive-audio-pill:focus-visible {
+  background: #2A4B3C;
+  border-color: #E2C58A;
+  transform: translateY(-1px);
+}
+
+.christmas-theme .gz-festive-audio-pill.is-playing .gz-audio-note-icon {
+  color: #E9CE96;
+  animation: gzChimePulse 1.4s ease-in-out infinite;
+}
+
+@keyframes gzChimePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1080px) {
+  .christmas-theme .gz-header-sleigh-wrap {
+    width: 88px;
+  }
+
+  .christmas-theme .gz-header-sprig {
+    width: 72px;
+    opacity: 0.72;
+  }
+}
+
+@media (max-width: 960px) {
+  .christmas-theme .gz-nav-links {
+    top: 86px;
+    max-height: calc(100vh - 86px);
+  }
+}
+
+/* Mobile Snow Cap (50 flakes on <=640px) & Compact Chimes Pill */
+@media (max-width: 640px) {
+  .christmas-theme .gz-festive-strip {
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    padding: 5px 10px;
+  }
+
+  .christmas-theme .gz-shop-hero {
+    padding-top: 116px;
+  }
+
+  .christmas-theme .gz-about-hero,
+  .christmas-theme .gz-contact-page {
+    padding-top: 132px;
+  }
+
+  .christmas-theme .gz-festive-gift-badge {
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    font-size: 8.5px;
+  }
+
+  .christmas-theme .gz-snow-flake:nth-child(n + 51) {
+    display: none;
+  }
+
+  .christmas-theme .gz-festive-audio-pill {
+    left: 12px;
+    bottom: 12px;
+    padding: 7px 11px;
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .christmas-theme .gz-header-sleigh-wrap {
+    width: 70px;
+  }
+
+  .christmas-theme .gz-header-sprig,
+  .christmas-theme .gz-header-twinkle {
+    display: none;
+  }
+
+  .christmas-theme .gz-santa-cap.is-para {
+    display: none;
+  }
+
+  .christmas-theme .gz-santa-cap.size-sm {
+    width: 15px;
+    top: -8px;
+    left: -6px;
+  }
+
+  .christmas-theme .gz-santa-cap.size-md {
+    width: 18px;
+    top: -9px;
+    left: -7px;
+  }
+
+  .christmas-theme .gz-santa-cap.size-lg {
+    width: 21px;
+    top: -10px;
+    left: -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-theme .gz-festive-snow-viewport,
+  .christmas-theme .gz-snow-flake {
+    display: none;
+    animation: none;
+  }
+
+  .christmas-theme .gz-header-sleigh-runner,
+  .christmas-theme .gz-header-twinkle,
+  .christmas-theme .gz-festive-audio-pill.is-playing .gz-audio-note-icon {
+    animation: none;
+  }
+}

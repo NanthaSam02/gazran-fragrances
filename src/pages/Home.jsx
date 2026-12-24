@@ -6,6 +6,7 @@ import ProductCard from "../components/ProductCard";
 import { Canvas } from "@react-three/fiber";
 import BottleModel from "../components/BottleModel";
 import { ScentJourney } from "../components/ScentPyramid";
+import SantaCap from "../components/SantaCap";
 import {
   BASE_BOTTLES_SOLD,
   fetchLiveBottlesSold,
@@ -143,8 +144,18 @@ useEffect(() => {
       
         {/* Center GAZRAN FRAGRANCES Animated Branding */}
         <div className="gz-hero-content">
-          <p className="gz-hero-kicker">YOUR PRESENCE. BOTTLED.</p>
-          <h1 className="gz-hero-title">FIND YOUR SIGNATURE SCENT</h1>
+          <p className="gz-hero-kicker">
+            <span className="gz-cap-anchor">
+              <SantaCap size="sm" />Y
+            </span>
+            OUR PRESENCE. BOTTLED.
+          </p>
+          <h1 className="gz-hero-title">
+            <span className="gz-cap-anchor">
+              <SantaCap size="lg" />F
+            </span>
+            IND YOUR SIGNATURE SCENT
+          </h1>
           <p className="gz-hero-subtitle">
             From fresh citrus and juicy fruits to warm woods, rich oud and sweet gourmand blends, discover a fragrance that feels like you.
           </p>
@@ -175,13 +186,29 @@ useEffect(() => {
             />
           </div>
           <div className="gz-legacy-content">
-            <span className="gz-legacy-kicker">GAZRAN 1998</span>
-            <h2 className="gz-legacy-title">A Family Legacy in Fragrance</h2>
+            <span className="gz-legacy-kicker">
+              <span className="gz-cap-anchor">
+                <SantaCap size="sm" />G
+              </span>
+              AZRAN 1998
+            </span>
+            <h2 className="gz-legacy-title">
+              <span className="gz-cap-anchor">
+                <SantaCap size="lg" />A
+              </span>{" "}
+              Family Legacy in Fragrance
+            </h2>
             <p className="gz-legacy-copy">
-              Gazran is a family-owned fragrance house based in Singapore, shaped by four generations of perfumery heritage and over 25 years of family business experience.
+              <span className="gz-cap-anchor">
+                <SantaCap size="sm" variant="para" />G
+              </span>
+              azran is a family-owned fragrance house based in Singapore, shaped by four generations of perfumery heritage and over 25 years of family business experience.
             </p>
             <p className="gz-legacy-copy">
-              We specialise in inspired fragrances, original creations, distinctive oud blends and exclusive perfume gift sets. From recreating well-loved scent profiles to crafting something uniquely our own, we carry our family's passion into fragrances to wear, gift and remember.
+              <span className="gz-cap-anchor">
+                <SantaCap size="sm" variant="para" />W
+              </span>
+              e specialise in inspired fragrances, original creations, distinctive oud blends and exclusive perfume gift sets. From recreating well-loved scent profiles to crafting something uniquely our own, we carry our family's passion into fragrances to wear, gift and remember.
             </p>
             <Link to="/our-story" className="gz-legacy-cta">
               DISCOVER OUR STORY →
@@ -192,7 +219,12 @@ useEffect(() => {
      {/* Discover Gazran Section */}
       <section className="gz-collection-section">
         <div className="gz-collection-header">
-          <p className="gz-collection-kicker">GAZRAN 1998</p>
+          <p className="gz-collection-kicker">
+            <span className="gz-cap-anchor">
+              <SantaCap size="sm" />G
+            </span>
+            AZRAN 1998
+          </p>
           {/* <h2 className="gz-collection-title">DISCOVER GAZRAN</h2> */}
         </div>
 
@@ -257,7 +289,12 @@ useEffect(() => {
 
 {/* Shop by Scent Section */}
       <section className="gz-brand-banner gz-animatic-reveal">
-        <h2>Shop by Scent</h2>
+        <h2>
+          <span className="gz-cap-anchor">
+            <SantaCap size="md" />S
+          </span>
+          hop by Scent
+        </h2>
         <p>Follow the notes you love. Discover your next fragrance.</p>
         <div
           style={{
@@ -290,7 +327,12 @@ useEffect(() => {
       <section className="gz-scent-journey gz-animatic-reveal">
         <div className="gz-collection-header">
           <p className="gz-collection-kicker">FRAGRANCE COMPOSITION</p>
-          <h2 className="gz-collection-title">DISCOVER THE NOTES</h2>
+          <h2 className="gz-collection-title">
+            <span className="gz-cap-anchor">
+              <SantaCap size="md" />D
+            </span>
+            ISCOVER THE NOTES
+          </h2>
           <p className="gz-collection-subtitle">
             Select a fragrance to explore its top, heart and base notes.
           </p>
@@ -416,7 +458,10 @@ useEffect(() => {
             </a>
 
             <h2 className="gz-reviews-title">
-              What Our Guests Say on Google
+              <span className="gz-cap-anchor">
+                <SantaCap size="md" />W
+              </span>
+              hat Our Guests Say on Google
             </h2>
             <p className="gz-reviews-subtitle">
               Gazran Fragrances • 1 Syed Alwi Rd, #03-01 Song Lin Building, Singapore

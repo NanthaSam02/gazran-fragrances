@@ -308,7 +308,7 @@ export default function OrderPlaced({ clearCart }) {
       `Subtotal: ${formatReceiptSgd(order.subtotal)}`,
       discountAmount > 0 || order.promoCode
         ? `Discount · ${
-            order.promoCode || "GAZRAN10"
+            order.promoCode || "XMAS10"
           } (${discountPercent}%): -${formatReceiptSgd(discountAmount)}`
         : null,
       `${isPickup ? "Showroom collection" : "Singapore delivery"}: ${
@@ -489,7 +489,7 @@ export default function OrderPlaced({ clearCart }) {
                     {(discountAmount > 0 || order.promoCode) && (
                       <div className="gz-rcp-sum-row is-discount">
                         <span>
-                          Discount · {order.promoCode || "GAZRAN10"} (
+                          Discount · {order.promoCode || "XMAS10"} (
                           {discountPercent}%)
                         </span>
                         <span>-{formatReceiptSgd(discountAmount)}</span>

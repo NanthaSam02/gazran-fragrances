@@ -192,7 +192,7 @@ function buildCustomerConfirmationHtml({
       ? `
       <tr>
         <td style="padding:4px 0;color:#3D4334;font-size:13px;">Discount · ${escapeHtml(
-          promoCode || "GAZRAN10"
+          promoCode || "XMAS10"
         )} (${discountPercent}%)</td>
         <td align="right" style="padding:4px 0;color:#3D4334;font-weight:700;font-size:13px;">-${escapeHtml(
           formatSgdSymbol(discountAmount)
@@ -360,7 +360,7 @@ export function buildReceiptEmails(resolvedOrder) {
     `Subtotal: ${formatSgdSymbol(resolvedOrder.subtotal)}`,
     discountAmount > 0 || resolvedOrder.promoCode
       ? `Discount · ${
-          resolvedOrder.promoCode || "GAZRAN10"
+          resolvedOrder.promoCode || "XMAS10"
         } (${discountPercent}%): -${formatSgdSymbol(discountAmount)}`
       : null,
     `${fulfillmentLabel}: ${fulfillmentValue}`,
@@ -427,7 +427,7 @@ export function buildReceiptEmails(resolvedOrder) {
     `Subtotal: ${formatSgdSymbol(resolvedOrder.subtotal)}`,
     discountAmount > 0 || resolvedOrder.promoCode
       ? `Discount · ${
-          resolvedOrder.promoCode || "GAZRAN10"
+          resolvedOrder.promoCode || "XMAS10"
         } (${discountPercent}%): -${formatSgdSymbol(discountAmount)}`
       : null,
     `${fulfillmentLabel}: ${fulfillmentValue}`,

@@ -77,7 +77,7 @@ export default async function handler(req, res) {
       fulfillmentMode === "pickup" ? "" : String(body.apartment || "").trim();
     const rawItems = Array.isArray(body.items) ? body.items : [];
     const normalizedPromo = String(body.promoCode || "").trim().toUpperCase();
-    const promoCode = normalizedPromo === "GAZRAN10" ? "GAZRAN10" : "";
+    const promoCode = normalizedPromo === "XMAS10" ? "XMAS10" : "";
 
     if (!customerEmail || !customerEmail.includes("@")) {
       return res.status(400).json({ error: "Valid customer email is required." });

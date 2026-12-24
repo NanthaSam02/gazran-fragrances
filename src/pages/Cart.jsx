@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import SantaCap from "../components/SantaCap";
 import { isCartItemOutOfStock } from "../data/products1";
 import {
   SHIPPING_RATES,
@@ -131,12 +132,25 @@ export default function Cart({
       {/* Top Luxury Banner */}
       <section className="gz-cart-hero">
         <div className="gz-cart-hero-glow" />
-        <p className="gz-cart-kicker">Extrait de Parfum • Private Selection</p>
-        <h1 className="gz-cart-title">YOUR FRAGRANCE BAG</h1>
+        <p className="gz-cart-kicker">
+          <span className="gz-cap-anchor">
+            <SantaCap size="sm" />E
+          </span>
+          xtrait de Parfum • Private Selection
+        </p>
+        <h1 className="gz-cart-title">
+          <span className="gz-cap-anchor">
+            <SantaCap size="lg" />Y
+          </span>
+          OUR FRAGRANCE BAG
+        </h1>
         <p className="gz-cart-subtitle">
+          <span className="gz-cap-anchor">
+            <SantaCap size="sm" variant="para" />Y
+          </span>
           {totalItems > 0
-            ? `You have ${totalItems} ${totalItems === 1 ? "bottle" : "bottles"} reserved in your collection.`
-            : "Your boutique selection is currently awaiting its first signature scent."}
+            ? `ou have ${totalItems} ${totalItems === 1 ? "bottle" : "bottles"} reserved in your collection.`
+            : "our boutique selection is currently awaiting its first signature scent."}
         </p>
       </section>
 
@@ -145,9 +159,17 @@ export default function Cart({
           /* Empty Cart State */
           <div className="gz-cart-empty">
             <div className="gz-cart-empty-icon">✦</div>
-            <h2>Your Selection Is Empty</h2>
+            <h2>
+              <span className="gz-cap-anchor">
+                <SantaCap size="md" />Y
+              </span>
+              our Selection Is Empty
+            </h2>
             <p>
-              Explore our small-batch macerated extraits, aged ouds, and signature reserves crafted since 1998.
+              <span className="gz-cap-anchor">
+                <SantaCap size="sm" variant="para" />E
+              </span>
+              xplore our small-batch macerated extraits, aged ouds, and signature reserves crafted since 1998.
             </p>
             <div className="gz-cart-empty-actions">
               <Link to="/shop" className="gz-btn-gold">
@@ -282,7 +304,12 @@ export default function Cart({
             <aside className="gz-cart-summary">
               <div className="gz-summary-header">
                 <div className="gz-summary-heading-group">
-                  <h2 className="gz-summary-title">Order Summary</h2>
+                  <h2 className="gz-summary-title">
+                    <span className="gz-cap-anchor">
+                      <SantaCap size="md" />O
+                    </span>
+                    rder Summary
+                  </h2>
                   <span className="gz-summary-kicker">
                     1998 Reserve Concierge
                   </span>
@@ -353,7 +380,7 @@ export default function Cart({
                       id="gz-cart-promo-input"
                       type="text"
                       className="gz-cart-promo-input"
-                      placeholder="Enter GAZRAN10"
+                      placeholder="Enter XMAS10"
                       value={promoInput}
                       onChange={(e) => {
                         setPromoInput(e.target.value);

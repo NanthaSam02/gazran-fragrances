@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import SantaCap from "../components/SantaCap";
 import { products1, isCartItemOutOfStock } from "../data/products1";
 import {
   SHIPPING_RATES,
@@ -259,14 +260,32 @@ function Checkout({ cart, cartTotal }) {
       <section className="gz-checkout-page">
         <div className="gz-checkout-hero">
           <div className="gz-checkout-hero-glow" aria-hidden="true" />
-          <p className="gz-checkout-kicker">GAZRAN 1998 • SINGAPORE</p>
-          <h1 className="gz-checkout-title">Checkout</h1>
+          <p className="gz-checkout-kicker">
+            <span className="gz-cap-anchor">
+              <SantaCap size="sm" />G
+            </span>
+            AZRAN 1998 • SINGAPORE
+          </p>
+          <h1 className="gz-checkout-title">
+            <span className="gz-cap-anchor">
+              <SantaCap size="lg" />C
+            </span>
+            heckout
+          </h1>
         </div>
         <div className="gz-checkout-container">
           <div className="gz-checkout-empty gz-fade-up">
-            <h2>Your Fragrance Bag is Empty</h2>
+            <h2>
+              <span className="gz-cap-anchor">
+                <SantaCap size="md" />Y
+              </span>
+              our Fragrance Bag is Empty
+            </h2>
             <p>
-              Select a signature bottle from Gazran 1998 before proceeding to
+              <span className="gz-cap-anchor">
+                <SantaCap size="sm" variant="para" />S
+              </span>
+              elect a signature bottle from Gazran 1998 before proceeding to
               checkout.
             </p>
             <Link
@@ -287,14 +306,32 @@ function Checkout({ cart, cartTotal }) {
       <section className="gz-checkout-page">
         <div className="gz-checkout-hero">
           <div className="gz-checkout-hero-glow" aria-hidden="true" />
-          <p className="gz-checkout-kicker">GAZRAN 1998 • SINGAPORE</p>
-          <h1 className="gz-checkout-title">Action Required in Bag</h1>
+          <p className="gz-checkout-kicker">
+            <span className="gz-cap-anchor">
+              <SantaCap size="sm" />G
+            </span>
+            AZRAN 1998 • SINGAPORE
+          </p>
+          <h1 className="gz-checkout-title">
+            <span className="gz-cap-anchor">
+              <SantaCap size="lg" />A
+            </span>
+            ction Required in Bag
+          </h1>
         </div>
         <div className="gz-checkout-container">
           <div className="gz-checkout-empty gz-fade-up">
-            <h2>10ml Bottle Currently Out of Stock</h2>
+            <h2>
+              <span className="gz-cap-anchor">
+                <SantaCap size="md" />1
+              </span>
+              0ml Bottle Currently Out of Stock
+            </h2>
             <p>
-              Your bag still contains a 10ml bottle, which is currently out of
+              <span className="gz-cap-anchor">
+                <SantaCap size="sm" variant="para" />Y
+              </span>
+              our bag still contains a 10ml bottle, which is currently out of
               stock. Please return to your bag to remove the 10ml item or switch
               it to 100ml before proceeding to payment.
             </p>
@@ -315,8 +352,18 @@ function Checkout({ cart, cartTotal }) {
     <section className="gz-checkout-page">
       <div className="gz-checkout-hero">
         <div className="gz-checkout-hero-glow" aria-hidden="true" />
-        <p className="gz-checkout-kicker">GAZRAN 1998 • SINGAPORE CHECKOUT</p>
-        <h1 className="gz-checkout-title">Complete Your Order</h1>
+        <p className="gz-checkout-kicker">
+          <span className="gz-cap-anchor">
+            <SantaCap size="sm" />G
+          </span>
+          AZRAN 1998 • SINGAPORE CHECKOUT
+        </p>
+        <h1 className="gz-checkout-title">
+          <span className="gz-cap-anchor">
+            <SantaCap size="lg" />C
+          </span>
+          omplete Your Order
+        </h1>
       </div>
 
       <div className="gz-checkout-container">
@@ -331,7 +378,13 @@ function Checkout({ cart, cartTotal }) {
               {/* 1. Fulfillment Mode Summary (Synced from Cart) */}
               <div className="gz-form-section">
                 <div className="gz-section-head-row">
-                  <h2>{isPickup ? "Boutique Pickup" : "Singapore Delivery"}</h2>
+                  <h2>
+                    <span className="gz-cap-anchor">
+                      <SantaCap size="md" />
+                      {isPickup ? "B" : "S"}
+                    </span>
+                    {isPickup ? "outique Pickup" : "ingapore Delivery"}
+                  </h2>
                   <div className="gz-fulfillment-head-right">
                     <span className="gz-section-meta-badge">
                       {isPickup
@@ -369,9 +422,13 @@ function Checkout({ cart, cartTotal }) {
               <div className="gz-form-section">
                 <div className="gz-section-head-row">
                   <h2>
+                    <span className="gz-cap-anchor">
+                      <SantaCap size="md" />
+                      {isPickup ? "P" : "C"}
+                    </span>
                     {isPickup
-                      ? "Pickup Contact Details"
-                      : "Contact & Delivery Details"}
+                      ? "ickup Contact Details"
+                      : "ontact & Delivery Details"}
                   </h2>
                 </div>
 
@@ -462,7 +519,12 @@ function Checkout({ cart, cartTotal }) {
               {/* 3. Payment via HitPay */}
               <div className="gz-form-section gz-form-section-last">
                 <div className="gz-section-head-row">
-                  <h2>Payment</h2>
+                  <h2>
+                    <span className="gz-cap-anchor">
+                      <SantaCap size="md" />P
+                    </span>
+                    ayment
+                  </h2>
                   <span className="gz-section-meta-badge">Secured by HitPay</span>
                 </div>
 
@@ -499,7 +561,12 @@ function Checkout({ cart, cartTotal }) {
           <aside className="gz-checkout-right gz-reveal">
             <div className="gz-checkout-card gz-summary-sticky">
               <div className="gz-section-head-row" style={{ marginBottom: 6 }}>
-                <h2>Order Summary</h2>
+                <h2>
+                  <span className="gz-cap-anchor">
+                    <SantaCap size="md" />O
+                  </span>
+                  rder Summary
+                </h2>
                 <Link to="/cart" className="gz-edit-bag-link">
                   Edit Bag
                 </Link>

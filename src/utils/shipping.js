@@ -15,7 +15,7 @@ export const SHIPPING_RATES = {
 
 export const SHIPPING_PREF_KEY = "gz_shipping_mode_v1";
 export const PROMO_PREF_KEY = "gz_promo_code_v1";
-export const PROMO_CODE_TARGET = "GAZRAN10";
+export const PROMO_CODE_TARGET = "XMAS10";
 
 export function normalizePromoCode(code) {
   return String(code || "").trim().toUpperCase() === PROMO_CODE_TARGET

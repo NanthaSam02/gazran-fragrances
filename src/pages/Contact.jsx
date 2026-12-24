@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SantaCap from "../components/SantaCap";
 import "./Contact.css";
 
 const FORMSUBMIT_ENDPOINT =
@@ -80,7 +81,12 @@ export default function Contact() {
   return (
     <div className="gz-contact-page">
       <div className="gz-contact-container">
-        <h1 className="gz-contact-title">CONTACT</h1>
+        <h1 className="gz-contact-title">
+          <span className="gz-cap-anchor">
+            <SantaCap size="lg" />C
+          </span>
+          ONTACT
+        </h1>
 
         <form className="gz-contact-form" onSubmit={handleSubmit}>
           <input

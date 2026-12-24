@@ -20,11 +20,14 @@ import ScrollToTop from "./components/ScrollToTop";
 import GeoMeta from "./components/GeoMeta";
 import SeoManager from "./components/SeoManager";
 import WelcomePopup from "./components/WelcomePopup";
+import FestiveSeasonalEffects from "./components/FestiveSeasonalEffects";
 import {
   products1,
   isVariantOutOfStock,
   isCartItemOutOfStock,
 } from "./data/products1";
+import { ENABLE_CHRISTMAS_THEME } from "./config/seasonalTheme";
+import "./styles/christmasTheme.css";
 
 export default function App() {
   // Cart state synced with localStorage
@@ -151,7 +154,11 @@ export default function App() {
   return (
     <BrowserRouter>
       <WelcomePopup />
-      <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+      <div
+        className={ENABLE_CHRISTMAS_THEME ? "christmas-theme" : undefined}
+        style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}
+      >
+        <FestiveSeasonalEffects />
         {/* Common Header */}
         <Header cartCount={cartCount} />
 

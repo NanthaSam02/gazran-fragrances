@@ -442,7 +442,7 @@ export function buildInvoicePdfBuffer(order) {
         ? Number(order.baseTotal)
         : (Number(order.subtotal) || 0) + (Number(order.deliveryFee) || 0);
     if (discountAmount > 0 || order.promoCode) {
-      const code = order.promoCode || "GAZRAN10";
+      const code = order.promoCode || "XMAS10";
       const pct =
         baseTotal > 0 ? Math.round((discountAmount / baseTotal) * 100) || 10 : 10;
       drawSummaryRow(

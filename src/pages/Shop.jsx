@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
 import "./Shop.css";
 import ProductCard from "../components/ProductCard";
+import SantaCap from "../components/SantaCap";
 import { products1 } from "../data/products1";
 
 const CATEGORIES = [
@@ -204,7 +205,13 @@ const filteredProducts = products1
       <section className="gz-shop-hero">
         <div className="gz-shop-hero-glow" />
         <p className="gz-shop-kicker">{hero.kicker}</p>
-        <h1 className="gz-shop-title">{hero.title}</h1>
+        <h1 className="gz-shop-title">
+          <span className="gz-cap-anchor">
+            <SantaCap size="lg" />
+            {hero.title.slice(0, 1)}
+          </span>
+          {hero.title.slice(1)}
+        </h1>
         <p className="gz-shop-subtitle">{hero.subtitle}</p>
       </section>
 
