@@ -1,9 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import { ENABLE_CHRISTMAS_THEME } from "../config/seasonalTheme";
+import {
+  PROMO_CODE_TARGET,
+  PROMO_PREF_KEY,
+  XMAS10_EXPIRES_MS,
+  getXmas10CountdownParts,
+  isPromoCodeExpired,
+} from "../utils/shipping";
 import "./WelcomePopup.css";
 
 const WELCOME_POPUP_KEY = "gazran_welcome_popup_closed";
-const PROMO_CODE = "XMAS10";
+const PROMO_CODE = PROMO_CODE_TARGET;
 
 export default function WelcomePopup() {
   const [isOpen, setIsOpen] = useState(() => {
@@ -13,11 +20,58 @@ export default function WelcomePopup() {
       return true;
     }
   });
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const isPromoExpired = isPromoCodeExpired(PROMO_CODE, nowMs);
+  const countdown = getXmas10CountdownParts(nowMs);
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef(null);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    const syncPromoExpiry = () => {
+      const current = Date.now();
+      setNowMs(current);
+      const expired = isPromoCodeExpired(PROMO_CODE, current);
+      if (expired) {
+        setCopied(false);
+        document.body.style.overflow = "";
+        try {
+          if (localStorage.getItem(PROMO_PREF_KEY) === PROMO_CODE) {
+            localStorage.removeItem(PROMO_PREF_KEY);
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      return expired;
+    };
+
+    if (syncPromoExpiry() || !isOpen) return undefined;
+
+    const remainingMs = XMAS10_EXPIRES_MS - Date.now();
+    let cutoffTimer = null;
+    if (remainingMs > 0 && remainingMs <= 2147483647) {
+      cutoffTimer = setTimeout(syncPromoExpiry, remainingMs + 250);
+    }
+
+    const tickInterval = setInterval(syncPromoExpiry, 1000);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState !== "hidden") {
+        syncPromoExpiry();
+      }
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+
+    return () => {
+      if (cutoffTimer) clearTimeout(cutoffTimer);
+      clearInterval(tickInterval);
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || isPromoExpired) return undefined;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -25,7 +79,7 @@ export default function WelcomePopup() {
     return () => {
       document.body.style.overflow = prevOverflow;
     };
-  }, [isOpen]);
+  }, [isOpen, isPromoExpired]);
 
   useEffect(() => {
     return () => {
@@ -46,6 +100,11 @@ export default function WelcomePopup() {
   };
 
   const handleCopyCode = async () => {
+    if (isPromoCodeExpired(PROMO_CODE)) {
+      setNowMs(Date.now());
+      setCopied(false);
+      return;
+    }
     let copySucceeded = false;
 
     try {
@@ -82,7 +141,7 @@ export default function WelcomePopup() {
     }, 2200);
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || isPromoExpired) return null;
 
   return (
     <div
@@ -215,6 +274,15 @@ export default function WelcomePopup() {
         <p className="gz-welcome-helper">
           key in promo code at checkout to get your 10% off
         </p>
+
+        <div className="gz-welcome-countdown" aria-live="off">
+          <span className="gz-welcome-countdown-label">
+            Ends Sunday, 23:59 SGT
+          </span>
+          <span className="gz-welcome-countdown-timer">
+            {countdown.formatted}
+          </span>
+        </div>
 
         <button
           type="button"

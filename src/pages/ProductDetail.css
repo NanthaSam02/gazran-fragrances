@@ -145,6 +145,12 @@
   pointer-events: none;
 }
 
+.gz-pd-coming-badge.is-oos {
+  background: rgba(43, 33, 24, 0.92);
+  border-color: rgba(186, 92, 82, 0.68);
+  color: #f6cdc7;
+}
+
 .gz-pd-preview-btn {
   position: absolute;
   top: 10px;

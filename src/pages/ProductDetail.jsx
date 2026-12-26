@@ -167,6 +167,10 @@ export default function ProductDetail({ addToCart }) {
     ? null
     : product.prices?.[resolvedSize] ?? product.price ?? null;
   const hasPrice = !isComingSoon && activePrice !== null && Number(activePrice) > 0;
+  const is100mlOutOfStock =
+    !isComingSoon && isVariantOutOfStock(product, "100ml");
+  const is10mlOutOfStock =
+    !isComingSoon && isVariantOutOfStock(product, "10ml");
   const isSelectedOutOfStock =
     !isComingSoon && isVariantOutOfStock(product, resolvedSize);
 
@@ -211,6 +215,9 @@ export default function ProductDetail({ addToCart }) {
               >
                 {isComingSoon && (
                   <span className="gz-pd-coming-badge">COMING SOON</span>
+                )}
+                {!isComingSoon && isSelectedOutOfStock && (
+                  <span className="gz-pd-coming-badge is-oos">OUT OF STOCK</span>
                 )}
 
                 {activeMedia && (
@@ -342,8 +349,8 @@ export default function ProductDetail({ addToCart }) {
                           setSizeState({ slug: normalizedSlug, size: "100ml" })
                         }
                         className={`gz-pd-size-btn ${
-                          resolvedSize === "100ml" ? "active" : ""
-                        }`}
+                          is100mlOutOfStock ? "is-oos " : ""
+                        }${resolvedSize === "100ml" ? "active" : ""}`}
                       >
                         <span>100 mL</span>
                         <strong>{formatSgd(product.prices["100ml"])}</strong>
@@ -355,9 +362,9 @@ export default function ProductDetail({ addToCart }) {
                           onClick={() =>
                             setSizeState({ slug: normalizedSlug, size: "10ml" })
                           }
-                          className={`gz-pd-size-btn is-oos ${
-                            resolvedSize === "10ml" ? "active" : ""
-                          }`}
+                          className={`gz-pd-size-btn ${
+                            is10mlOutOfStock ? "is-oos " : ""
+                          }${resolvedSize === "10ml" ? "active" : ""}`}
                         >
                           <span>10 mL</span>
                           <strong>{formatSgd(product.prices["10ml"])}</strong>

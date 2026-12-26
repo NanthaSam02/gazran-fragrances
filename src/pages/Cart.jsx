@@ -1,13 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SantaCap from "../components/SantaCap";
-import { isCartItemOutOfStock } from "../data/products1";
+import {
+  products1,
+  isCartItemOutOfStock,
+  isVariantOutOfStock,
+  normalizeVariantSize,
+} from "../data/products1";
 import {
   SHIPPING_RATES,
   SHIPPING_PREF_KEY,
   PROMO_PREF_KEY,
   PROMO_CODE_TARGET,
+  XMAS10_EXPIRES_MS,
+  XMAS10_EXPIRED_MESSAGE,
+  isPromoCodeExpired,
   normalizePromoCode,
+  validatePromoCodeInput,
   calculateShippingFee,
   calculateOrderTotals,
   formatSgd,
@@ -25,11 +34,17 @@ function readInitialShippingMode() {
   }
 }
 
-function readInitialPromoCode() {
+function readStoredPromoState() {
   try {
-    return normalizePromoCode(localStorage.getItem(PROMO_PREF_KEY));
+    const raw = localStorage.getItem(PROMO_PREF_KEY);
+    if (!raw) return { code: "", expired: false };
+    if (isPromoCodeExpired(raw)) {
+      localStorage.removeItem(PROMO_PREF_KEY);
+      return { code: "", expired: true };
+    }
+    return { code: normalizePromoCode(raw), expired: false };
   } catch {
-    return "";
+    return { code: "", expired: false };
   }
 }
 
@@ -42,20 +57,77 @@ export default function Cart({
 }) {
   const navigate = useNavigate();
   const [shippingMode, setShippingMode] = useState(readInitialShippingMode);
-  const [appliedPromo, setAppliedPromo] = useState(readInitialPromoCode);
-  const [promoInput, setPromoInput] = useState(readInitialPromoCode);
+  const [initialPromo] = useState(readStoredPromoState);
+  const [appliedPromo, setAppliedPromo] = useState(initialPromo.code);
+  const [promoInput, setPromoInput] = useState(initialPromo.code);
   const [promoFeedback, setPromoFeedback] = useState(() => {
-    const initial = readInitialPromoCode();
-    return initial
+    if (initialPromo.expired) {
+      return { type: "error", text: XMAS10_EXPIRED_MESSAGE };
+    }
+    return initialPromo.code
       ? {
           type: "success",
-          text: `${initial} applied — 10% off deducted from your total.`,
+          text: `${initialPromo.code} applied — 10% off deducted from your total.`,
         }
       : { type: "", text: "" };
   });
 
+  useEffect(() => {
+    const expireActivePromo = () => {
+      if (!isPromoCodeExpired(PROMO_CODE_TARGET)) return false;
+      let storedExpired = false;
+      try {
+        storedExpired =
+          String(localStorage.getItem(PROMO_PREF_KEY) || "")
+            .trim()
+            .toUpperCase() === PROMO_CODE_TARGET;
+        if (storedExpired) {
+          localStorage.removeItem(PROMO_PREF_KEY);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      if (appliedPromo === PROMO_CODE_TARGET || storedExpired) {
+        setAppliedPromo("");
+        setPromoFeedback({ type: "error", text: XMAS10_EXPIRED_MESSAGE });
+      }
+      return true;
+    };
+
+    if (expireActivePromo()) return undefined;
+
+    const remainingMs = XMAS10_EXPIRES_MS - Date.now();
+    let timerId = null;
+    if (remainingMs > 0 && remainingMs <= 2147483647) {
+      timerId = setTimeout(expireActivePromo, remainingMs + 250);
+    }
+
+    const intervalId = setInterval(expireActivePromo, 15000);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState !== "hidden") {
+        expireActivePromo();
+      }
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    return () => {
+      if (timerId) clearTimeout(timerId);
+      clearInterval(intervalId);
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
+  }, [appliedPromo]);
+
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const hasOutOfStockItem = cart.some((item) => isCartItemOutOfStock(item));
+  const oosItems = cart.filter((item) => isCartItemOutOfStock(item));
+  const hasOutOfStockItem = oosItems.length > 0;
+  const oosWholeProducts = oosItems.filter((item) => {
+    const matched = products1.find(
+      (p) => (item.id && p.id === item.id) || (item.name && p.name === item.name)
+    );
+    return isVariantOutOfStock(matched, "100ml");
+  });
+  const hasWholeProductOos = oosWholeProducts.length > 0;
   const { shippingFee, discountAmount, finalTotal } = calculateOrderTotals(
     shippingMode,
     cartTotal,
@@ -73,33 +145,18 @@ export default function Cart({
   };
 
   const handleApplyPromo = () => {
-    const cleaned = promoInput.trim().toUpperCase();
-    if (!cleaned) {
-      setAppliedPromo("");
+    const result = validatePromoCodeInput(promoInput);
+    if (result.valid) {
+      setPromoInput(result.code);
+      setAppliedPromo(result.code);
       try {
-        localStorage.removeItem(PROMO_PREF_KEY);
-      } catch {
-        // Ignore storage errors
-      }
-      setPromoFeedback({
-        type: "error",
-        text: `Enter promo code ${PROMO_CODE_TARGET} to unlock 10% off.`,
-      });
-      return;
-    }
-
-    const validCode = normalizePromoCode(cleaned);
-    if (validCode) {
-      setPromoInput(validCode);
-      setAppliedPromo(validCode);
-      try {
-        localStorage.setItem(PROMO_PREF_KEY, validCode);
+        localStorage.setItem(PROMO_PREF_KEY, result.code);
       } catch {
         // Ignore storage errors
       }
       setPromoFeedback({
         type: "success",
-        text: `${validCode} applied — 10% off deducted from your total.`,
+        text: result.message,
       });
       return;
     }
@@ -112,7 +169,7 @@ export default function Cart({
     }
     setPromoFeedback({
       type: "error",
-      text: `Invalid promo code. Enter ${PROMO_CODE_TARGET} for 10% off.`,
+      text: result.message,
     });
   };
 
@@ -198,6 +255,19 @@ export default function Cart({
                     (Number(item.price) * Number(item.quantity)).toFixed(2)
                   );
                   const isItemOos = isCartItemOutOfStock(item);
+                  const is10mlVariant =
+                    normalizeVariantSize(
+                      item.selectedSize || item.variant || item.size || "100ml"
+                    ) === "10ml";
+                  const matchedProduct = products1.find(
+                    (p) =>
+                      (item.id && p.id === item.id) ||
+                      (item.name && p.name === item.name)
+                  );
+                  const canSwitchTo100ml =
+                    isItemOos &&
+                    is10mlVariant &&
+                    !isVariantOutOfStock(matchedProduct, "100ml");
 
                   return (
                     <article
@@ -224,17 +294,21 @@ export default function Cart({
                               )}
                             </p>
                             <h3 className="gz-cart-item-name">{item.name}</h3>
-                            {isItemOos && typeof switchCartItemTo100ml === "function" && (
-                              <button
-                                type="button"
-                                className="gz-cart-switch-btn"
-                                onClick={() =>
-                                  switchCartItemTo100ml(item.id, item.selectedSize)
-                                }
-                              >
-                                Switch to 100ml
-                              </button>
-                            )}
+                            {canSwitchTo100ml &&
+                              typeof switchCartItemTo100ml === "function" && (
+                                <button
+                                  type="button"
+                                  className="gz-cart-switch-btn"
+                                  onClick={() =>
+                                    switchCartItemTo100ml(
+                                      item.id,
+                                      item.selectedSize
+                                    )
+                                  }
+                                >
+                                  Switch to 100ml
+                                </button>
+                              )}
                           </div>
                           <button
                             type="button"
@@ -447,17 +521,32 @@ export default function Cart({
 
               {hasOutOfStockItem ? (
                 <div className="gz-cart-oos-blocker" role="alert">
-                  <p>
-                    Your bag contains an out-of-stock <strong>10ml</strong> bottle.
-                    Please remove the 10ml item or switch it to <strong>100ml</strong>{" "}
-                    before proceeding to checkout.
-                  </p>
+                  {hasWholeProductOos ? (
+                    <p>
+                      The following fragrance{oosWholeProducts.length > 1 ? "s are" : " is"}{" "}
+                      currently out of stock:{" "}
+                      <strong>
+                        {oosWholeProducts.map((item) => item.name).join(", ")}
+                      </strong>
+                      . Please remove{" "}
+                      {oosWholeProducts.length > 1 ? "them" : "it"} before proceeding to
+                      checkout.
+                    </p>
+                  ) : (
+                    <p>
+                      Your bag contains an out-of-stock <strong>10ml</strong> bottle.
+                      Please remove the 10ml item or switch it to <strong>100ml</strong>{" "}
+                      before proceeding to checkout.
+                    </p>
+                  )}
                   <button
                     type="button"
                     className="gz-checkout-cta is-disabled"
                     disabled
                   >
-                    Checkout Unavailable (10ml Out of Stock)
+                    {hasWholeProductOos
+                      ? "Checkout Unavailable (Item Out of Stock)"
+                      : "Checkout Unavailable (10ml Out of Stock)"}
                   </button>
                 </div>
               ) : (

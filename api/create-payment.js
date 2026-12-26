@@ -1,5 +1,15 @@
 import { signOrderToken, formatSgtReceiptDate } from "./_lib.js";
 
+const XMAS10_EXPIRES_MS = Date.parse("2026-12-27T23:59:59+08:00");
+const XMAS10_EXPIRED_MESSAGE =
+  "This promo code has expired (valid until Sunday 27 Dec 2026, 23:59 SGT).";
+const OUT_OF_STOCK_PRODUCT_IDS = new Set(["gz-06", "gz-11", "gz-17"]);
+const OUT_OF_STOCK_PRODUCT_NAMES = new Set([
+  "powder theory",
+  "palm money",
+  "mango inferno",
+]);
+
 function cleanEnvUrl(rawValue, fallbackUrl) {
   const value = String(rawValue || fallbackUrl).trim();
   const markdownMatch = value.match(/\((https?:\/\/[^)]+)\)/);
@@ -10,7 +20,7 @@ function cleanEnvUrl(rawValue, fallbackUrl) {
 
 function computeSingaporeShippingFee(mode, subtotal) {
   if (mode === "pickup") return 0;
-  return subtotal > 200 ? 0 : 10;
+  return subtotal >= 200 ? 0 : 10;
 }
 
 export default async function handler(req, res) {
@@ -77,6 +87,9 @@ export default async function handler(req, res) {
       fulfillmentMode === "pickup" ? "" : String(body.apartment || "").trim();
     const rawItems = Array.isArray(body.items) ? body.items : [];
     const normalizedPromo = String(body.promoCode || "").trim().toUpperCase();
+    if (normalizedPromo === "XMAS10" && Date.now() > XMAS10_EXPIRES_MS) {
+      return res.status(400).json({ error: XMAS10_EXPIRED_MESSAGE });
+    }
     const promoCode = normalizedPromo === "XMAS10" ? "XMAS10" : "";
 
     if (!customerEmail || !customerEmail.includes("@")) {
@@ -108,6 +121,22 @@ export default async function handler(req, res) {
       return res.status(400).json({
         error:
           "The 10ml size is currently out of stock. Please remove 10ml items or switch to 100ml.",
+      });
+    }
+
+    const outOfStockProduct = rawItems.find((it) => {
+      const id = String(it?.id || "").trim().toLowerCase();
+      const itemName = String(it?.name || "").trim().toLowerCase();
+      return (
+        OUT_OF_STOCK_PRODUCT_IDS.has(id) ||
+        OUT_OF_STOCK_PRODUCT_NAMES.has(itemName)
+      );
+    });
+    if (outOfStockProduct) {
+      return res.status(400).json({
+        error: `"${String(
+          outOfStockProduct.name || "Selected fragrance"
+        ).trim()}" is currently out of stock. Please remove it from your bag before checking out.`,
       });
     }
 

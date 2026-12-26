@@ -1,11 +1,19 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import SantaCap from "../components/SantaCap";
-import { products1, isCartItemOutOfStock } from "../data/products1";
+import {
+  products1,
+  isCartItemOutOfStock,
+  isVariantOutOfStock,
+} from "../data/products1";
 import {
   SHIPPING_RATES,
   SHIPPING_PREF_KEY,
   PROMO_PREF_KEY,
+  PROMO_CODE_TARGET,
+  XMAS10_EXPIRES_MS,
+  XMAS10_EXPIRED_MESSAGE,
+  isPromoCodeExpired,
   normalizePromoCode,
   calculateOrderTotals,
   formatSgd,
@@ -28,11 +36,17 @@ function readInitialShippingMode() {
   return "singapore";
 }
 
-function readInitialPromoCode() {
+function readInitialPromoState() {
   try {
-    return normalizePromoCode(localStorage.getItem(PROMO_PREF_KEY));
+    const saved = localStorage.getItem(PROMO_PREF_KEY);
+    if (!saved) return { code: "", expired: false };
+    if (isPromoCodeExpired(saved)) {
+      localStorage.removeItem(PROMO_PREF_KEY);
+      return { code: "", expired: true };
+    }
+    return { code: normalizePromoCode(saved), expired: false };
   } catch {
-    return "";
+    return { code: "", expired: false };
   }
 }
 
@@ -69,17 +83,26 @@ function getItemScentFamily(item) {
 
 function Checkout({ cart, cartTotal }) {
   const [shippingMode, setShippingMode] = useState(readInitialShippingMode);
-  const [appliedPromo, setAppliedPromo] = useState(readInitialPromoCode);
+  const [initialPromo] = useState(readInitialPromoState);
+  const [appliedPromo, setAppliedPromo] = useState(initialPromo.code);
   const [customer, setCustomer] = useState(readDraftCustomer);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState(() =>
+    initialPromo.expired ? XMAS10_EXPIRED_MESSAGE : ""
+  );
   const [isCreatingPayment, setIsCreatingPayment] = useState(false);
 
   const isPickup = shippingMode === "pickup";
   const fulfillmentMode = isPickup ? "pickup" : "delivery";
   const activeRate = SHIPPING_RATES[shippingMode] || SHIPPING_RATES.singapore;
-  const hasOutOfStockItem = (cart || []).some((item) =>
-    isCartItemOutOfStock(item)
-  );
+  const oosItems = (cart || []).filter((item) => isCartItemOutOfStock(item));
+  const hasOutOfStockItem = oosItems.length > 0;
+  const oosWholeProducts = oosItems.filter((item) => {
+    const matched = products1.find(
+      (p) => (item.id && p.id === item.id) || (item.name && p.name === item.name)
+    );
+    return isVariantOutOfStock(matched, "100ml");
+  });
+  const hasWholeProductOos = oosWholeProducts.length > 0;
 
   useEffect(() => {
     const syncPrefsFromCart = () => {
@@ -88,7 +111,14 @@ function Checkout({ cart, cartTotal }) {
         if (saved && SHIPPING_RATES[saved]) {
           setShippingMode(saved);
         }
-        setAppliedPromo(normalizePromoCode(localStorage.getItem(PROMO_PREF_KEY)));
+        const savedPromo = localStorage.getItem(PROMO_PREF_KEY);
+        if (savedPromo && isPromoCodeExpired(savedPromo)) {
+          localStorage.removeItem(PROMO_PREF_KEY);
+          setAppliedPromo("");
+          setErrorMsg(XMAS10_EXPIRED_MESSAGE);
+        } else {
+          setAppliedPromo(normalizePromoCode(savedPromo));
+        }
       } catch {
         // Ignore storage read errors
       }
@@ -96,6 +126,54 @@ function Checkout({ cart, cartTotal }) {
     window.addEventListener("storage", syncPrefsFromCart);
     return () => window.removeEventListener("storage", syncPrefsFromCart);
   }, []);
+
+  useEffect(() => {
+    const expireActivePromo = () => {
+      if (!isPromoCodeExpired(PROMO_CODE_TARGET)) return false;
+      let storedExpired = false;
+      try {
+        storedExpired =
+          String(localStorage.getItem(PROMO_PREF_KEY) || "")
+            .trim()
+            .toUpperCase() === PROMO_CODE_TARGET;
+        if (storedExpired) {
+          localStorage.removeItem(PROMO_PREF_KEY);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      if (appliedPromo === PROMO_CODE_TARGET || storedExpired) {
+        setAppliedPromo("");
+        setErrorMsg(
+          `${XMAS10_EXPIRED_MESSAGE} Your order total has been updated.`
+        );
+      }
+      return true;
+    };
+
+    if (expireActivePromo()) return undefined;
+
+    const remainingMs = XMAS10_EXPIRES_MS - Date.now();
+    let timerId = null;
+    if (remainingMs > 0 && remainingMs <= 2147483647) {
+      timerId = setTimeout(expireActivePromo, remainingMs + 250);
+    }
+
+    const intervalId = setInterval(expireActivePromo, 15000);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState !== "hidden") {
+        expireActivePromo();
+      }
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    return () => {
+      if (timerId) clearTimeout(timerId);
+      clearInterval(intervalId);
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
+  }, [appliedPromo]);
 
   useEffect(() => {
     try {
@@ -159,7 +237,27 @@ function Checkout({ cart, cartTotal }) {
 
     if (hasOutOfStockItem) {
       setErrorMsg(
-        "Your bag contains an out-of-stock 10ml bottle. Please return to your bag to remove the 10ml item or switch to 100ml."
+        hasWholeProductOos
+          ? `Unavailable item in your bag: ${oosWholeProducts
+              .map((item) => item.name)
+              .join(", ")} is currently out of stock. Please remove it from your bag first.`
+          : "Your bag contains an out-of-stock 10ml bottle. Please return to your bag to remove the 10ml item or switch to 100ml."
+      );
+      return;
+    }
+
+    if (
+      appliedPromo === PROMO_CODE_TARGET &&
+      isPromoCodeExpired(appliedPromo)
+    ) {
+      setAppliedPromo("");
+      try {
+        localStorage.removeItem(PROMO_PREF_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      setErrorMsg(
+        `${XMAS10_EXPIRED_MESSAGE} Your order total has been updated.`
       );
       return;
     }
@@ -323,17 +421,25 @@ function Checkout({ cart, cartTotal }) {
           <div className="gz-checkout-empty gz-fade-up">
             <h2>
               <span className="gz-cap-anchor">
-                <SantaCap size="md" />1
+                <SantaCap size="md" />
+                {hasWholeProductOos ? "O" : "1"}
               </span>
-              0ml Bottle Currently Out of Stock
+              {hasWholeProductOos
+                ? "ut of Stock Fragrance in Bag"
+                : "0ml Bottle Currently Out of Stock"}
             </h2>
             <p>
               <span className="gz-cap-anchor">
-                <SantaCap size="sm" variant="para" />Y
+                <SantaCap size="sm" variant="para" />
+                {hasWholeProductOos ? "T" : "Y"}
               </span>
-              our bag still contains a 10ml bottle, which is currently out of
-              stock. Please return to your bag to remove the 10ml item or switch
-              it to 100ml before proceeding to payment.
+              {hasWholeProductOos
+                ? `he following item${oosWholeProducts.length > 1 ? "s are" : " is"} currently out of stock: ${oosWholeProducts
+                    .map((item) => item.name)
+                    .join(", ")}. Please return to your bag and remove ${
+                    oosWholeProducts.length > 1 ? "them" : "it"
+                  } before proceeding to payment.`
+                : "our bag still contains a 10ml bottle, which is currently out of stock. Please return to your bag to remove the 10ml item or switch it to 100ml before proceeding to payment."}
             </p>
             <Link
               to="/cart"
@@ -412,8 +518,8 @@ function Checkout({ cart, cartTotal }) {
                  <div className="gz-pickup-box">
                     <strong>Local Islandwide Courier:</strong>{" "}
                     {shippingFee === 0
-                      ? "Complimentary Singapore delivery unlocked (Orders above SGD $200)."
-                      : "Standard SGD $10.00 Singapore courier (Free above SGD $200)."}
+                      ? "Complimentary Singapore delivery unlocked (Orders SGD $200 & above)."
+                      : "Standard SGD $10.00 Singapore courier (Free on orders SGD $200 & above)."}
                   </div>
                 )}
               </div>
@@ -622,7 +728,7 @@ function Checkout({ cart, cartTotal }) {
                   }`}
                 >
                   {freeShippingStatus.qualified
-                    ? "Free Singapore courier unlocked on orders above SGD $200."
+                    ? "Free Singapore courier unlocked on orders SGD $200 & above."
                     : `Add ${formatSgd(
                         freeShippingStatus.remaining
                       )} more to unlock free Singapore delivery.`}

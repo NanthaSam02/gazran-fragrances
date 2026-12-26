@@ -15,6 +15,10 @@ export default function ProductCard({ product, addToCart }) {
     ? null
     : product.prices?.[activeSize] ?? product.price ?? null;
   const hasPrice = !isComingSoon && rawPrice !== null && Number(rawPrice) > 0;
+  const is100mlOutOfStock =
+    !isComingSoon && isVariantOutOfStock(product, "100ml");
+  const is10mlOutOfStock =
+    !isComingSoon && isVariantOutOfStock(product, "10ml");
   const isSelectedOutOfStock =
     !isComingSoon && isVariantOutOfStock(product, activeSize);
   const detailPath = `/product/${getProductSlug(product)}`;
@@ -118,7 +122,9 @@ export default function ProductCard({ product, addToCart }) {
           >
             <button
               type="button"
-              className={`gz-size-pill ${activeSize === "100ml" ? "active" : ""}`}
+              className={`gz-size-pill ${is100mlOutOfStock ? "is-oos " : ""}${
+                activeSize === "100ml" ? "active" : ""
+              }`}
               onClick={(e) => {
                 e.stopPropagation();
                 setSelectedSize("100ml");
@@ -128,7 +134,7 @@ export default function ProductCard({ product, addToCart }) {
             </button>
             <button
               type="button"
-              className={`gz-size-pill is-oos ${
+              className={`gz-size-pill ${is10mlOutOfStock ? "is-oos " : ""}${
                 activeSize === "10ml" ? "active" : ""
               }`}
               onClick={(e) => {

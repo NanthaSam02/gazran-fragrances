@@ -111,6 +111,7 @@ const rawProducts1 = [
     "category": "inspired-edition",
     "scentFamily": "Gourmand / Woody",
     "description": "Powder Theory inspired by Matiere Premiere Vanilla Powder",
+    "outOfStock": true,
     "price": 50,
     "prices": {
       "100ml": 50,
@@ -206,6 +207,7 @@ const rawProducts1 = [
     "category": "inspired-edition",
     "scentFamily": "Fruity / Woody",
     "description": "Palm Money inspired by Jean Paul Gaultier Le Beau Le Parfum",
+    "outOfStock": true,
     "price": 45,
     "prices": {
       "100ml": 45,
@@ -320,6 +322,7 @@ const rawProducts1 = [
     "category": "inspired-edition",
     "scentFamily": "Fruity / Woody",
     "description": "Mango Inferno inspired by Stéphane Humbert Lucas 777 God of Fire",
+    "outOfStock": true,
     "price": 55,
     "prices": {
       "100ml": 55,
@@ -1513,10 +1516,16 @@ export const products1 = rawProducts1.map((item) => {
     return item;
   }
 
+  const isWholeProductOos = Boolean(item.outOfStock || item.inStock === false);
+
   return {
     ...item,
+    outOfStock: isWholeProductOos,
+    inStock: !isWholeProductOos,
     stock: {
-      "100ml": { inStock: true, outOfStock: false },
+      "100ml": isWholeProductOos
+        ? { inStock: false, outOfStock: true }
+        : { inStock: true, outOfStock: false },
       ...(item.prices["10ml"] !== undefined
         ? { "10ml": { inStock: false, outOfStock: true } }
         : {}),
@@ -1524,12 +1533,32 @@ export const products1 = rawProducts1.map((item) => {
   };
 });
 
+export function isProductOutOfStock(product) {
+  if (!product) return false;
+  if (product.comingSoon) return true;
+  if (product.outOfStock || product.inStock === false) return true;
+
+  if (product.stock) {
+    const entries = Object.values(product.stock);
+    if (
+      entries.length > 0 &&
+      entries.every((entry) => entry && (entry.outOfStock || entry.inStock === false))
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export function isVariantOutOfStock(product, size = "100ml") {
   const normalizedSize = normalizeVariantSize(size || "100ml");
   if (!product) {
     return normalizedSize === "10ml";
   }
-  if (product.comingSoon) return true;
+  if (product.comingSoon || product.outOfStock || product.inStock === false) {
+    return true;
+  }
 
   const stockEntry = product.stock?.[normalizedSize] || product.stock?.[size];
   if (stockEntry) {
