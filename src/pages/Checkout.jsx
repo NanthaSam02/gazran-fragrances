@@ -10,10 +10,7 @@ import {
   SHIPPING_RATES,
   SHIPPING_PREF_KEY,
   PROMO_PREF_KEY,
-  PROMO_CODE_TARGET,
-  XMAS10_EXPIRES_MS,
-  XMAS10_EXPIRED_MESSAGE,
-  isPromoCodeExpired,
+  PROMO_DISCOUNT_PERCENT,
   normalizePromoCode,
   calculateOrderTotals,
   formatSgd,
@@ -36,17 +33,16 @@ function readInitialShippingMode() {
   return "singapore";
 }
 
-function readInitialPromoState() {
+function readInitialPromoCode() {
   try {
     const saved = localStorage.getItem(PROMO_PREF_KEY);
-    if (!saved) return { code: "", expired: false };
-    if (isPromoCodeExpired(saved)) {
+    const valid = normalizePromoCode(saved);
+    if (saved && !valid) {
       localStorage.removeItem(PROMO_PREF_KEY);
-      return { code: "", expired: true };
     }
-    return { code: normalizePromoCode(saved), expired: false };
+    return valid;
   } catch {
-    return { code: "", expired: false };
+    return "";
   }
 }
 
@@ -83,12 +79,9 @@ function getItemScentFamily(item) {
 
 function Checkout({ cart, cartTotal }) {
   const [shippingMode, setShippingMode] = useState(readInitialShippingMode);
-  const [initialPromo] = useState(readInitialPromoState);
-  const [appliedPromo, setAppliedPromo] = useState(initialPromo.code);
+  const [appliedPromo, setAppliedPromo] = useState(readInitialPromoCode);
   const [customer, setCustomer] = useState(readDraftCustomer);
-  const [errorMsg, setErrorMsg] = useState(() =>
-    initialPromo.expired ? XMAS10_EXPIRED_MESSAGE : ""
-  );
+  const [errorMsg, setErrorMsg] = useState("");
   const [isCreatingPayment, setIsCreatingPayment] = useState(false);
 
   const isPickup = shippingMode === "pickup";
@@ -111,14 +104,7 @@ function Checkout({ cart, cartTotal }) {
         if (saved && SHIPPING_RATES[saved]) {
           setShippingMode(saved);
         }
-        const savedPromo = localStorage.getItem(PROMO_PREF_KEY);
-        if (savedPromo && isPromoCodeExpired(savedPromo)) {
-          localStorage.removeItem(PROMO_PREF_KEY);
-          setAppliedPromo("");
-          setErrorMsg(XMAS10_EXPIRED_MESSAGE);
-        } else {
-          setAppliedPromo(normalizePromoCode(savedPromo));
-        }
+        setAppliedPromo(normalizePromoCode(localStorage.getItem(PROMO_PREF_KEY)));
       } catch {
         // Ignore storage read errors
       }
@@ -126,54 +112,6 @@ function Checkout({ cart, cartTotal }) {
     window.addEventListener("storage", syncPrefsFromCart);
     return () => window.removeEventListener("storage", syncPrefsFromCart);
   }, []);
-
-  useEffect(() => {
-    const expireActivePromo = () => {
-      if (!isPromoCodeExpired(PROMO_CODE_TARGET)) return false;
-      let storedExpired = false;
-      try {
-        storedExpired =
-          String(localStorage.getItem(PROMO_PREF_KEY) || "")
-            .trim()
-            .toUpperCase() === PROMO_CODE_TARGET;
-        if (storedExpired) {
-          localStorage.removeItem(PROMO_PREF_KEY);
-        }
-      } catch {
-        // Ignore storage errors
-      }
-      if (appliedPromo === PROMO_CODE_TARGET || storedExpired) {
-        setAppliedPromo("");
-        setErrorMsg(
-          `${XMAS10_EXPIRED_MESSAGE} Your order total has been updated.`
-        );
-      }
-      return true;
-    };
-
-    if (expireActivePromo()) return undefined;
-
-    const remainingMs = XMAS10_EXPIRES_MS - Date.now();
-    let timerId = null;
-    if (remainingMs > 0 && remainingMs <= 2147483647) {
-      timerId = setTimeout(expireActivePromo, remainingMs + 250);
-    }
-
-    const intervalId = setInterval(expireActivePromo, 15000);
-    const onFocusOrVisible = () => {
-      if (document.visibilityState !== "hidden") {
-        expireActivePromo();
-      }
-    };
-    window.addEventListener("focus", onFocusOrVisible);
-    document.addEventListener("visibilitychange", onFocusOrVisible);
-    return () => {
-      if (timerId) clearTimeout(timerId);
-      clearInterval(intervalId);
-      window.removeEventListener("focus", onFocusOrVisible);
-      document.removeEventListener("visibilitychange", onFocusOrVisible);
-    };
-  }, [appliedPromo]);
 
   useEffect(() => {
     try {
@@ -242,22 +180,6 @@ function Checkout({ cart, cartTotal }) {
               .map((item) => item.name)
               .join(", ")} is currently out of stock. Please remove it from your bag first.`
           : "Your bag contains an out-of-stock 10ml bottle. Please return to your bag to remove the 10ml item or switch to 100ml."
-      );
-      return;
-    }
-
-    if (
-      appliedPromo === PROMO_CODE_TARGET &&
-      isPromoCodeExpired(appliedPromo)
-    ) {
-      setAppliedPromo("");
-      try {
-        localStorage.removeItem(PROMO_PREF_KEY);
-      } catch {
-        // Ignore storage errors
-      }
-      setErrorMsg(
-        `${XMAS10_EXPIRED_MESSAGE} Your order total has been updated.`
       );
       return;
     }
@@ -715,7 +637,7 @@ function Checkout({ cart, cartTotal }) {
                 </div>
                 {discountAmount > 0 && (
                   <div className="gz-summary-line gz-summary-discount-line">
-                    <span>Promo ({promoCode} — 10% OFF)</span>
+                    <span>Promo ({promoCode} — {PROMO_DISCOUNT_PERCENT}% OFF)</span>
                     <span>-{formatSgd(discountAmount)}</span>
                   </div>
                 )}

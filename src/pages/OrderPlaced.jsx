@@ -236,8 +236,8 @@ export default function OrderPlaced({ clearCart }) {
       : (Number(order?.subtotal) || 0) + (Number(order?.deliveryFee) || 0);
   const discountPercent =
     discountAmount > 0 && baseTotal > 0
-      ? Math.round((discountAmount / baseTotal) * 100) || 10
-      : 10;
+      ? Math.round((discountAmount / baseTotal) * 100) || 5
+      : 5;
   const finalTotal =
     order?.finalTotal !== undefined
       ? Number(order.finalTotal)
@@ -308,7 +308,7 @@ export default function OrderPlaced({ clearCart }) {
       `Subtotal: ${formatReceiptSgd(order.subtotal)}`,
       discountAmount > 0 || order.promoCode
         ? `Discount · ${
-            order.promoCode || "XMAS10"
+            order.promoCode || "GAZRAN5"
           } (${discountPercent}%): -${formatReceiptSgd(discountAmount)}`
         : null,
       `${isPickup ? "Showroom collection" : "Singapore delivery"}: ${
@@ -489,7 +489,7 @@ export default function OrderPlaced({ clearCart }) {
                     {(discountAmount > 0 || order.promoCode) && (
                       <div className="gz-rcp-sum-row is-discount">
                         <span>
-                          Discount · {order.promoCode || "XMAS10"} (
+                          Discount · {order.promoCode || "GAZRAN5"} (
                           {discountPercent}%)
                         </span>
                         <span>-{formatReceiptSgd(discountAmount)}</span>

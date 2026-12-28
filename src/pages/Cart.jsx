@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SantaCap from "../components/SantaCap";
 import {
@@ -11,10 +11,7 @@ import {
   SHIPPING_RATES,
   SHIPPING_PREF_KEY,
   PROMO_PREF_KEY,
-  PROMO_CODE_TARGET,
-  XMAS10_EXPIRES_MS,
-  XMAS10_EXPIRED_MESSAGE,
-  isPromoCodeExpired,
+  PROMO_DISCOUNT_PERCENT,
   normalizePromoCode,
   validatePromoCodeInput,
   calculateShippingFee,
@@ -34,17 +31,16 @@ function readInitialShippingMode() {
   }
 }
 
-function readStoredPromoState() {
+function readInitialPromoCode() {
   try {
     const raw = localStorage.getItem(PROMO_PREF_KEY);
-    if (!raw) return { code: "", expired: false };
-    if (isPromoCodeExpired(raw)) {
+    const valid = normalizePromoCode(raw);
+    if (raw && !valid) {
       localStorage.removeItem(PROMO_PREF_KEY);
-      return { code: "", expired: true };
     }
-    return { code: normalizePromoCode(raw), expired: false };
+    return valid;
   } catch {
-    return { code: "", expired: false };
+    return "";
   }
 }
 
@@ -57,66 +53,17 @@ export default function Cart({
 }) {
   const navigate = useNavigate();
   const [shippingMode, setShippingMode] = useState(readInitialShippingMode);
-  const [initialPromo] = useState(readStoredPromoState);
-  const [appliedPromo, setAppliedPromo] = useState(initialPromo.code);
-  const [promoInput, setPromoInput] = useState(initialPromo.code);
+  const [appliedPromo, setAppliedPromo] = useState(readInitialPromoCode);
+  const [promoInput, setPromoInput] = useState(readInitialPromoCode);
   const [promoFeedback, setPromoFeedback] = useState(() => {
-    if (initialPromo.expired) {
-      return { type: "error", text: XMAS10_EXPIRED_MESSAGE };
-    }
-    return initialPromo.code
+    const initial = readInitialPromoCode();
+    return initial
       ? {
           type: "success",
-          text: `${initialPromo.code} applied — 10% off deducted from your total.`,
+          text: `${initial} applied — ${PROMO_DISCOUNT_PERCENT}% off deducted from your total.`,
         }
       : { type: "", text: "" };
   });
-
-  useEffect(() => {
-    const expireActivePromo = () => {
-      if (!isPromoCodeExpired(PROMO_CODE_TARGET)) return false;
-      let storedExpired = false;
-      try {
-        storedExpired =
-          String(localStorage.getItem(PROMO_PREF_KEY) || "")
-            .trim()
-            .toUpperCase() === PROMO_CODE_TARGET;
-        if (storedExpired) {
-          localStorage.removeItem(PROMO_PREF_KEY);
-        }
-      } catch {
-        // Ignore storage errors
-      }
-      if (appliedPromo === PROMO_CODE_TARGET || storedExpired) {
-        setAppliedPromo("");
-        setPromoFeedback({ type: "error", text: XMAS10_EXPIRED_MESSAGE });
-      }
-      return true;
-    };
-
-    if (expireActivePromo()) return undefined;
-
-    const remainingMs = XMAS10_EXPIRES_MS - Date.now();
-    let timerId = null;
-    if (remainingMs > 0 && remainingMs <= 2147483647) {
-      timerId = setTimeout(expireActivePromo, remainingMs + 250);
-    }
-
-    const intervalId = setInterval(expireActivePromo, 15000);
-    const onFocusOrVisible = () => {
-      if (document.visibilityState !== "hidden") {
-        expireActivePromo();
-      }
-    };
-    window.addEventListener("focus", onFocusOrVisible);
-    document.addEventListener("visibilitychange", onFocusOrVisible);
-    return () => {
-      if (timerId) clearTimeout(timerId);
-      clearInterval(intervalId);
-      window.removeEventListener("focus", onFocusOrVisible);
-      document.removeEventListener("visibilitychange", onFocusOrVisible);
-    };
-  }, [appliedPromo]);
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const oosItems = cart.filter((item) => isCartItemOutOfStock(item));
@@ -454,7 +401,7 @@ export default function Cart({
                       id="gz-cart-promo-input"
                       type="text"
                       className="gz-cart-promo-input"
-                      placeholder="Enter XMAS10"
+                      placeholder="Enter GAZRAN5"
                       value={promoInput}
                       onChange={(e) => {
                         setPromoInput(e.target.value);
@@ -498,7 +445,7 @@ export default function Cart({
 
                 {discountAmount > 0 && (
                   <div className="gz-summary-row gz-cart-discount-row">
-                    <span>Promo ({appliedPromo} — 10% OFF)</span>
+                    <span>Promo ({appliedPromo} — {PROMO_DISCOUNT_PERCENT}% OFF)</span>
                     <strong>-{formatSgd(discountAmount)}</strong>
                   </div>
                 )}

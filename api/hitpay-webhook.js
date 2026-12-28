@@ -192,7 +192,7 @@ function buildCustomerConfirmationHtml({
       ? `
       <tr>
         <td style="padding:4px 0;color:#3D4334;font-size:13px;">Discount · ${escapeHtml(
-          promoCode || "XMAS10"
+          promoCode || "GAZRAN5"
         )} (${discountPercent}%)</td>
         <td align="right" style="padding:4px 0;color:#3D4334;font-weight:700;font-size:13px;">-${escapeHtml(
           formatSgdSymbol(discountAmount)
@@ -332,8 +332,8 @@ export function buildReceiptEmails(resolvedOrder) {
         (Number(resolvedOrder.deliveryFee) || 0);
   const discountPercent =
     discountAmount > 0 && baseTotal > 0
-      ? Math.round((discountAmount / baseTotal) * 100) || 10
-      : 10;
+      ? Math.round((discountAmount / baseTotal) * 100) || 5
+      : 5;
 
   const finalPayable =
     resolvedOrder.finalTotal !== undefined
@@ -360,7 +360,7 @@ export function buildReceiptEmails(resolvedOrder) {
     `Subtotal: ${formatSgdSymbol(resolvedOrder.subtotal)}`,
     discountAmount > 0 || resolvedOrder.promoCode
       ? `Discount · ${
-          resolvedOrder.promoCode || "XMAS10"
+          resolvedOrder.promoCode || "GAZRAN5"
         } (${discountPercent}%): -${formatSgdSymbol(discountAmount)}`
       : null,
     `${fulfillmentLabel}: ${fulfillmentValue}`,
@@ -427,7 +427,7 @@ export function buildReceiptEmails(resolvedOrder) {
     `Subtotal: ${formatSgdSymbol(resolvedOrder.subtotal)}`,
     discountAmount > 0 || resolvedOrder.promoCode
       ? `Discount · ${
-          resolvedOrder.promoCode || "XMAS10"
+          resolvedOrder.promoCode || "GAZRAN5"
         } (${discountPercent}%): -${formatSgdSymbol(discountAmount)}`
       : null,
     `${fulfillmentLabel}: ${fulfillmentValue}`,

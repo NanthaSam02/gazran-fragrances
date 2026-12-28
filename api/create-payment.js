@@ -1,8 +1,5 @@
 import { signOrderToken, formatSgtReceiptDate } from "./_lib.js";
 
-const XMAS10_EXPIRES_MS = Date.parse("2026-12-27T23:59:59+08:00");
-const XMAS10_EXPIRED_MESSAGE =
-  "This promo code has expired (valid until Sunday 27 Dec 2026, 23:59 SGT).";
 const OUT_OF_STOCK_PRODUCT_IDS = new Set(["gz-06", "gz-11", "gz-17"]);
 const OUT_OF_STOCK_PRODUCT_NAMES = new Set([
   "powder theory",
@@ -87,10 +84,7 @@ export default async function handler(req, res) {
       fulfillmentMode === "pickup" ? "" : String(body.apartment || "").trim();
     const rawItems = Array.isArray(body.items) ? body.items : [];
     const normalizedPromo = String(body.promoCode || "").trim().toUpperCase();
-    if (normalizedPromo === "XMAS10" && Date.now() > XMAS10_EXPIRES_MS) {
-      return res.status(400).json({ error: XMAS10_EXPIRED_MESSAGE });
-    }
-    const promoCode = normalizedPromo === "XMAS10" ? "XMAS10" : "";
+    const promoCode = normalizedPromo === "GAZRAN5" ? "GAZRAN5" : "";
 
     if (!customerEmail || !customerEmail.includes("@")) {
       return res.status(400).json({ error: "Valid customer email is required." });
@@ -164,7 +158,7 @@ export default async function handler(req, res) {
       (computedSubtotal + computedDeliveryFee).toFixed(2)
     );
     const discountAmount = promoCode
-      ? Number((baseTotal * 0.1).toFixed(2))
+      ? Number((baseTotal * 0.05).toFixed(2))
       : 0;
     const finalTotal = Number((baseTotal - discountAmount).toFixed(2));
     if (finalTotal <= 0) {
@@ -226,7 +220,7 @@ export default async function handler(req, res) {
         phone,
         purpose: `Gazran 1998 Order ${orderId} (${totalBottles} ${
           totalBottles === 1 ? "bottle" : "bottles"
-        })${promoCode ? ` [${promoCode} 10% OFF]` : ""}`,
+        })${promoCode ? ` [${promoCode} 5% OFF]` : ""}`,
         reference_number: orderId,
         redirect_url: redirectUrl,
         webhook: webhookUrl,
